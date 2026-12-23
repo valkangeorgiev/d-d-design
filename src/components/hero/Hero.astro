@@ -93,13 +93,19 @@ const small = await getImage({ src: finalPhoto, width: 720, format: 'webp', qual
   }
   @media (max-width: 1179.98px) { .stsena { width: min(50vw, calc((100svh - var(--hedar) - 9rem) * var(--ar))); } }
 
-  @media (min-width: 900px) and (max-width: 1179.98px) { .deystviya .telefon { display: none; } .pod { margin-top: 1rem; font-size: 1rem; line-height: 1.5; } .deystviya { margin-top: 1.4rem; } }
+  @media (min-width: 900px) and (max-width: 1299.98px) { .deystviya .telefon { display: none; } .pod { margin-top: 1rem; font-size: 1rem; line-height: 1.5; } .deystviya { margin-top: 1.4rem; } }
   /* Нисък прозорец на лаптоп: текстът да остане между линията на тавана и пода */
   @media (min-width: 900px) and (max-height: 740px) {
     .stsena { width: min(52vw, calc((100svh - var(--hedar) - 7rem) * var(--ar))); }
     h1 { font-size: clamp(2rem, 3vw, 2.75rem); }
     .pod { margin-top: 1rem; font-size: 1.0625rem; line-height: 1.5; }
     .deystviya { margin-top: 1.4rem; }
+  }
+
+  @media (min-width: 900px) and (max-width: 1023.98px) {
+    h1 { font-size: 1.75rem; }
+    .pod { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.4; }
+    .deystviya { margin-top: 0.9rem; }
   }
 
   /* Телефон и изправен таблет: текстът горе, цялата кухня под него */
@@ -116,6 +122,8 @@ const small = await getImage({ src: finalPhoto, width: 720, format: 'webp', qual
     .razmer, .gotova { top: calc(100% + 0.75rem); font-size: 1.125rem; }
     .na-mebel { font-size: 1.0625rem; }
     .visochina { display: none; }
+    /* Няма ли място над кухнята, бележката би стъпила върху текста */
+    @container (min-aspect-ratio: 4 / 5) { .vratichki { display: none; } }
   }
   @media (max-width: 899.98px) and (prefers-reduced-motion: no-preference) {
     :global(.js) .hero, .hero[data-aktiven] { height: 250svh; }

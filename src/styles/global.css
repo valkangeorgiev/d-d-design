@@ -39,7 +39,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 /* На големите монитори всичко расте заедно с екрана, вместо да се разтяга */
-html { font-size: clamp(100%, 0.59rem + 0.366vw, 137.5%); -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--hedar) + 1rem); }
+html { font-size: clamp(100%, 0.59rem + 0.366vw, 137.5%); -webkit-text-size-adjust: 100%; scroll-padding-block: calc(var(--hedar) + 1rem) calc(var(--lenta) + 1rem); }
 body { margin: 0; background: var(--krem); color: var(--grafit); font: 400 1.0625rem/1.62 var(--tekst); overflow-x: clip; font-kerning: normal; accent-color: var(--grafit); caret-color: var(--dab-tamen); }
 h1, h2, h3, p, ul, ol, dl, dd, figure, blockquote { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
