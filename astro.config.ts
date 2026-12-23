@@ -11,6 +11,8 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'always',
   adapter: vercel(),
+  // 4321 (по подразбиране) се ползва от друг проект на същия компютър
+  server: { port: 4410 },
   // Стиловете са малко: вътре в страницата тя се показва с една заявка по-рано
   build: { inlineStylesheets: 'always' },
 });

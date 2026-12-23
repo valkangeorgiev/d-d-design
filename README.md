@@ -75,7 +75,7 @@ npm run hero -- "път до видеото.mp4"
 
 ```
 npm install
-npm run dev        # работна версия на http://localhost:4321
+npm run dev        # работна версия на http://localhost:4410
 npm run build      # истинският билд
 npm run preview    # показва билда на http://localhost:4400, заедно с формуляра
 npm run check      # проверка на типовете
