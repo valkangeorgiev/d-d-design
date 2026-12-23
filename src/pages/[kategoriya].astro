@@ -1,0 +1,123 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import Klipove from '@/components/Klipove.astro';
+import Mostri from '@/components/Mostri.astro';
+import Podredba from '@/components/Podredba.astro';
+import ProektKarta from '@/components/ProektKarta.astro';
+import Risunka from '@/components/Risunka.astro';
+import Snimka from '@/components/Snimka.astro';
+import Trohi from '@/components/Trohi.astro';
+import Vaprosi from '@/components/Vaprosi.astro';
+import Zapitvane from '@/components/Zapitvane.astro';
+import { KATEGORII, type Kategoriya } from '@/data/kategorii';
+import { kategoriiTekst } from '@/data/kategorii-tekst';
+import { klipove } from '@/data/klipove';
+import { vaprosi } from '@/data/vaprosi';
+import { materiali, otKategoriya, proektPo } from '@/lib/proekti';
+
+export function getStaticPaths() {
+  return Object.keys(KATEGORII).map((kategoriya) => ({ params: { kategoriya } }));
+}
+const kategoriya = Astro.params.kategoriya as Kategoriya;
+const t = kategoriiTekst[kategoriya];
+const list = otKategoriya(kategoriya);
+const edin = list.length === 1 ? list[0] : undefined;
+const kuhni = kategoriya === 'kuhni';
+const trohi = [{ ime: KATEGORII[kategoriya], href: `/${kategoriya}/` }];
+const grupi = [
+  { ime: 'Дърво', vid: 'darvo' },
+  { ime: 'Камък и бетон', vid: 'kamak' },
+  { ime: 'Цветове', vid: 'tsvyat' },
+] as const;
+const bar = proektPo('kuhnya-hikori-navona');
+---
+
+<Layout title={t.title} description={t.description} trohi={trohi}>
+  <div class="obvivka">
+    <Trohi trohi={trohi} />
+    <header class="glava">
+      <div>
+        <h1>{t.h1}</h1>
+        <p class="uvod">{t.uvod}</p>
+      </div>
+      <Risunka ime={t.risunka} class="glava-risunka" dorisuva={false} />
+    </header>
+
+    {edin ? (
+      <div class="edin">
+        <div class="edin-snimki">
+          {edin.snimki.map((s, i) => <Snimka src={s.src} alt={s.alt} sizes="(min-width: 900px) 40vw, 92vw" nezabavno={i === 0} />)}
+        </div>
+        <div class="edin-tekst">
+          <h2><a href={edin.href}>{edin.ime}</a></h2>
+          <p>{edin.tekst}</p>
+          {edin.materiali.length > 0 && <Mostri materiali={edin.materiali} />}
+          <a class="buton" href={`${edin.href}#zapitvane`}>Искам подобно</a>
+        </div>
+      </div>
+    ) : (
+      <Podredba koloni={list.length === 2 ? 2 : 3}>
+        {list.map((p, i) => <li><ProektKarta proekt={p} kategoriya={kategoriya} nivo="h2" nezabavno={i === 0} sizes="(min-width: 1200px) 30vw, (min-width: 561px) 44vw, 92vw" /></li>)}
+      </Podredba>
+    )}
+  </div>
+
+  <section class="sektsiya saveti">
+    <div class="obvivka">
+      <h2>{t.zaglavieSaveti}</h2>
+      <dl style={`--k:${t.saveti.length}`}>
+        {t.saveti.map((s) => <div><dt>{s.ime}</dt><dd>{s.tekst}</dd></div>)}
+      </dl>
+    </div>
+  </section>
+
+  {kuhni && (
+    <>
+      <section class="sektsiya katalog" id="materiali">
+        <div class="obvivka">
+          <h2>Материалите от нашите проекти</h2>
+          <p class="uvod">Това са материали, които сме влагали в мебелите от снимките. Изборът е по-голям и се уточнява с проекта.</p>
+          {grupi.map((g) => (
+            <div class="grupa"><h3>{g.ime}</h3><Mostri materiali={materiali.filter((m) => m.vid === g.vid)} /></div>
+          ))}
+        </div>
+      </section>
+      <section class="sektsiya otvatre">
+        <div class="obvivka">
+          <h2>Отворени шкафове</h2>
+          <p class="uvod">Кадри от две готови кухни, едната е <a href={bar.href}>тази с бара</a>.</p>
+          <Klipove ids={Object.keys(klipove)} />
+        </div>
+      </section>
+    </>
+  )}
+
+  <Vaprosi vaprosi={kuhni ? vaprosi : vaprosi.filter((_, i) => [0, 1, 5].includes(i))} />
+  <Zapitvane zaglavie={t.forma} nuzhda={t.nuzhda} />
+</Layout>
+
+<style>
+  .glava { display: flex; justify-content: space-between; align-items: end; gap: 2rem; padding-block: clamp(1.5rem, 4vw, 4rem) clamp(2.5rem, 5vw, 4.5rem); }
+  h1 { font-size: var(--t-xl); }
+  .glava :global(.glava-risunka) { flex: none; width: clamp(9rem, 19vw, 21rem); }
+  .edin { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 2rem clamp(1.5rem, 5vw, 6rem); align-items: start; }
+  .edin-snimki { display: grid; gap: clamp(1rem, 2vw, 2rem); grid-template-columns: 1fr 1fr; align-items: start; }
+  .edin-snimki :global(picture:first-child:nth-last-child(odd)) { grid-column: 1 / -1; }
+  .edin-snimki :global(img) { width: 100%; }
+  .edin-tekst { position: sticky; top: calc(var(--hedar) + 1.5rem); display: grid; gap: 1.25rem; justify-items: start; }
+  .edin-tekst h2 { font-size: var(--t-l); }
+  .edin-tekst :global(.mostri) { width: 100%; }
+  .saveti { background: var(--len); margin-top: var(--sektsiya); }
+  dl { display: grid; grid-template-columns: repeat(var(--k), minmax(0, 1fr)); gap: 2rem clamp(1.5rem, 3.5vw, 4.5rem); margin-top: clamp(2rem, 4vw, 3.5rem); }
+  dt { font-family: var(--zaglavie); font-weight: 500; font-size: var(--t-m); line-height: 1.25; }
+  dd { margin-top: 0.5rem; }
+  .katalog { background: var(--pudra); }
+  .katalog .uvod { color: var(--grafit); }
+  .grupa { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: 1.25rem 2rem; margin-top: clamp(2.25rem, 4vw, 3.75rem); }
+  .otvatre { background: var(--grafit); color: var(--krem); }
+  .otvatre .uvod { color: var(--len); margin-bottom: 3rem; }
+  .otvatre :global(:focus-visible) { outline-color: var(--len); }
+  @media (max-width: 1099.98px) { dl { grid-template-columns: 1fr 1fr; } .grupa { grid-template-columns: 1fr; } }
+  @media (max-width: 899.98px) { .edin { grid-template-columns: 1fr; } .edin-tekst { position: static; } }
+  @media (max-width: 640px) { dl { grid-template-columns: 1fr; } .glava { display: grid; } .glava :global(.glava-risunka) { width: 11rem; } }
+</style>

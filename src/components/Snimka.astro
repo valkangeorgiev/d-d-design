@@ -1,0 +1,21 @@
+---
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+interface Props { src: ImageMetadata; alt: string; sizes: string; class?: string; nezabavno?: boolean }
+const { src, alt, sizes, class: klas, nezabavno = false } = Astro.props;
+const widths = [320, 480, 720, 960, src.width].filter((w, i, all) => w <= src.width && all.indexOf(w) === i);
+---
+
+<Picture
+  src={src}
+  alt={alt}
+  widths={widths}
+  sizes={sizes}
+  formats={['avif', 'webp']}
+  fallbackFormat="jpg"
+  quality={72}
+  class={klas}
+  loading={nezabavno ? 'eager' : 'lazy'}
+  fetchpriority={nezabavno ? 'high' : undefined}
+  decoding="async"
+/>

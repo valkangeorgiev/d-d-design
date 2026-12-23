@@ -1,8 +1,30 @@
 ---
 import Layout from '@/layouts/Layout.astro';
 import Hero from '@/components/hero/Hero.astro';
+import Vaprosi from '@/components/Vaprosi.astro';
+import Zapitvane from '@/components/Zapitvane.astro';
+import Doverie from '@/components/nachalo/Doverie.astro';
+import IzbraniKuhni from '@/components/nachalo/IzbraniKuhni.astro';
+import NeSamoKuhni from '@/components/nachalo/NeSamoKuhni.astro';
+import Otvatre from '@/components/nachalo/Otvatre.astro';
+import Otzivi from '@/components/nachalo/Otzivi.astro';
+import Protses from '@/components/nachalo/Protses.astro';
+import Tsvetove from '@/components/nachalo/Tsvetove.astro';
+import { vaprosi } from '@/data/vaprosi';
 ---
-<Layout title="Кухни и мебели по поръчка | D&D Design" description="Демо">
+
+<Layout
+  title="Кухни и мебели по поръчка в Хасково | D&D Design"
+  description="Кухни, гардероби и мебели по поръчка от собствен цех. Първо виждате 3D проект, после изработваме, доставяме и монтираме в Хасково и цяла България."
+>
   <Hero />
-  <section class="sektsiya obvivka" id="zapitvane"><h2>Следва</h2></section>
+  <Doverie />
+  <IzbraniKuhni />
+  <NeSamoKuhni />
+  <Protses />
+  <Tsvetove />
+  <Otvatre />
+  <Otzivi />
+  <Vaprosi vaprosi={vaprosi} />
+  <Zapitvane />
 </Layout>

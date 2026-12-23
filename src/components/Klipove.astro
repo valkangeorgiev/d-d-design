@@ -1,0 +1,47 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Ikona from './Ikona.astro';
+import { klipove } from '@/data/klipove';
+/** Кратки клипове без звук. Файлът се тегли чак когато клипът се покаже. */
+interface Props { ids: string[] }
+const { ids } = Astro.props;
+const covers = import.meta.glob<{ default: ImageMetadata }>('/src/assets/klipove/*.jpg', { eager: true });
+---
+
+<ul class="klipove" data-broy={ids.length}>
+  {ids.map((id) => (
+    <li>
+      <div class="klip" data-klip={`/klipove/${id}.mp4`}>
+        <Image src={covers[`/src/assets/klipove/${id}.jpg`].default} alt={klipove[id].ime} width={480} quality={70} loading="lazy" />
+        <button type="button" aria-label={`Пусни клипа: ${klipove[id].ime}`} data-ime={klipove[id].ime}>
+          <span class="pusni"><Ikona ime="pusni" /></span><span class="pauza"><Ikona ime="pauza" /></span>
+        </button>
+      </div>
+      <h3>{klipove[id].ime}</h3>
+      <p>{klipove[id].tekst}</p>
+    </li>
+  ))}
+</ul>
+
+<script>
+  import '@/scripts/klipove';
+</script>
+
+<style>
+  .klipove { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 2.25rem); }
+  .klipove[data-broy='2'] { grid-template-columns: repeat(2, minmax(0, 20rem)); }
+  .klip { position: relative; aspect-ratio: 9 / 14; overflow: hidden; background: #2a241f; }
+  .klip :global(img), .klip :global(video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  button { position: absolute; right: 0.6rem; bottom: 0.6rem; width: 2.75rem; height: 2.75rem; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: var(--krem); color: var(--grafit); cursor: pointer; }
+  button > span { grid-area: 1 / 1; }
+  .pauza, .klip[data-varvi] .pusni { visibility: hidden; }
+  .klip[data-varvi] .pauza { visibility: visible; }
+  h3 { margin-top: 1rem; }
+  p { margin-top: 0.35rem; font-size: 1rem; max-width: 28rem; }
+  @media (min-width: 900px) { .klipove[data-broy='4'] li:nth-child(even) { margin-top: 3.5rem; } }
+  @media (max-width: 899.98px) {
+    .klipove, .klipove[data-broy='2'] { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: min(66%, 17rem); overflow-x: auto; scroll-snap-type: x proximity; margin-inline: calc(-1 * var(--pole)); padding-inline: var(--pole); padding-bottom: 0.75rem; scroll-padding-inline: var(--pole); }
+    li { scroll-snap-align: start; }
+  }
+</style>

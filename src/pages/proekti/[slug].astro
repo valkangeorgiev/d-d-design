@@ -1,0 +1,106 @@
+---
+import { getImage } from 'astro:assets';
+import Layout from '@/layouts/Layout.astro';
+import Klipove from '@/components/Klipove.astro';
+import Mostri from '@/components/Mostri.astro';
+import ProektKarta from '@/components/ProektKarta.astro';
+import Snimka from '@/components/Snimka.astro';
+import Trohi from '@/components/Trohi.astro';
+import Zapitvane from '@/components/Zapitvane.astro';
+import { KATEGORII } from '@/data/kategorii';
+import { kategoriiTekst } from '@/data/kategorii-tekst';
+import { site } from '@/lib/site';
+import { proekti, type Proekt } from '@/lib/proekti';
+
+export function getStaticPaths() {
+  return proekti.map((proekt) => ({ params: { slug: proekt.slug }, props: { proekt } }));
+}
+interface Props { proekt: Proekt }
+const { proekt } = Astro.props;
+const [glavna] = proekt.kategorii;
+const trohi = [
+  { ime: KATEGORII[glavna], href: `/${glavna}/` },
+  { ime: proekt.ime, href: proekt.href },
+];
+// Следващите три от същия вид, после от останалите
+const i = proekti.indexOf(proekt);
+const vRed = [...proekti.slice(i + 1), ...proekti.slice(0, i)];
+const oshte = [...vRed.filter((p) => p.kategorii.includes(glavna)), ...vRed.filter((p) => !p.kategorii.includes(glavna))].slice(0, 3);
+const og = await getImage({ src: proekt.snimki[0].src, width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 80 });
+const [parva, ...drugi] = proekt.snimki;
+---
+
+<Layout title={`${proekt.ime} | D&D Design`} description={proekt.opisanie} trohi={trohi} ogImage={og.src}>
+  <article class="obvivka">
+    <Trohi trohi={trohi} />
+    <div class="gore">
+      <div class="parva"><Snimka src={parva.src} alt={parva.alt} sizes="(min-width: 900px) 52vw, 92vw" nezabavno /></div>
+      <div class="tekst">
+        <h1>{proekt.ime}</h1>
+        <p>{proekt.tekst}</p>
+        {proekt.materiali.length > 0 && (
+          <>
+            <h2>Материали</h2>
+            <Mostri materiali={proekt.materiali} />
+          </>
+        )}
+        <div class="deystviya">
+          <a class="buton" href="#zapitvane">Искам подобна</a>
+          <a class="telefon" href={site.phoneHref} data-sabitie="phone">{site.phone}</a>
+        </div>
+      </div>
+    </div>
+    {drugi.length > 0 && (
+      <ul class="drugi" data-broy={drugi.length}>
+        {drugi.map((s) => <li><Snimka src={s.src} alt={s.alt} sizes={drugi.length === 1 ? '(min-width: 900px) 60vw, 92vw' : '(min-width: 900px) 44vw, 92vw'} /></li>)}
+      </ul>
+    )}
+    {proekt.klipove.length > 0 && (
+      <section class="klip-red" aria-labelledby="otvatre">
+        <h2 id="otvatre">Отвътре</h2>
+        <Klipove ids={proekt.klipove} />
+      </section>
+    )}
+  </article>
+
+  <Zapitvane zaglavie="Искате подобна?" uvod="Кажете ни какво харесвате тук и какво да е различно при вас. Проектът вече е отбелязан във формуляра." nuzhda={kategoriiTekst[glavna].nuzhda} proekt={proekt.ime} />
+
+  <section class="sektsiya obvivka">
+    <h2>Още проекти</h2>
+    <ul class="oshte">
+      {oshte.map((p) => <li><ProektKarta proekt={p} sizes="(min-width: 900px) 29vw, 62vw" /></li>)}
+    </ul>
+  </section>
+</Layout>
+
+<style>
+  .gore { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 2rem clamp(2rem, 5vw, 6rem); align-items: start; padding-top: clamp(1.25rem, 2.5vw, 2.5rem); }
+  .parva :global(img) { width: 100%; max-height: calc(100svh - var(--hedar) - 3rem); object-fit: cover; }
+  .tekst { position: sticky; top: calc(var(--hedar) + 1.5rem); }
+  h1 { font-size: var(--t-xl); }
+  .tekst > p { margin-top: 1.25rem; max-width: 36rem; }
+  .tekst h2 { margin-block: 2rem 1rem; font-size: var(--t-m); }
+  .tekst :global(.mostri) { max-width: 34rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .deystviya { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem 1.75rem; margin-top: 2rem; }
+  .deystviya .telefon { font-size: 1.1875rem; padding-block: 0.5rem; }
+  .drugi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.25rem, 3vw, 3.5rem); align-items: start; margin-top: clamp(1.25rem, 3vw, 3.5rem); }
+  .drugi :global(img) { width: 100%; }
+  .drugi[data-broy='1'] { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+  .drugi[data-broy='3'] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .klip-red { padding-top: var(--sektsiya); }
+  .klip-red { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2rem clamp(2rem, 5vw, 6rem); }
+  article { padding-bottom: var(--sektsiya); }
+  .oshte { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.25rem, 3vw, 3.5rem); margin-top: clamp(2rem, 4vw, 3.5rem); align-items: start; }
+  @media (max-width: 899.98px) {
+    .gore { grid-template-columns: minmax(0, 1fr); }
+    .tekst { position: static; }
+    .parva { order: 2; }
+    .tekst { display: contents; }
+    .tekst > :global(*) { order: 3; margin-block: 0; }
+    .tekst h1 { order: 1; }
+    .gore { gap: 1.25rem; }
+    .klip-red { grid-template-columns: minmax(0, 1fr); }
+    .drugi, .drugi[data-broy] { grid-template-columns: minmax(0, 1fr); }
+    .oshte { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: min(68%, 18rem); overflow-x: auto; margin-inline: calc(-1 * var(--pole)); padding-inline: var(--pole); padding-block: 0.25rem 1rem; }
+  }
+</style>

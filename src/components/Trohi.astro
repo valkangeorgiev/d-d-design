@@ -1,0 +1,21 @@
+---
+import type { Troha } from '@/lib/jsonld';
+interface Props { trohi: Troha[] }
+const { trohi } = Astro.props;
+---
+
+<nav class="trohi" aria-label="Къде се намирате">
+  <ol>
+    <li><a href="/">Начало</a></li>
+    {trohi.map((t, i) => <li>{i === trohi.length - 1 ? <span aria-current="page">{t.ime}</span> : <a href={t.href}>{t.ime}</a>}</li>)}
+  </ol>
+</nav>
+
+<style>
+  .trohi { padding-top: 1.5rem; font-size: 0.9375rem; color: var(--grafit-mek); }
+  ol { display: flex; flex-wrap: wrap; align-items: baseline; }
+  li + li::before { content: '/'; margin-inline: 0.6rem; }
+  a { display: inline-block; padding-block: 0.4rem; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  @media (max-width: 560px) { li:last-child:not(:nth-child(2)) { display: none; } }
+</style>

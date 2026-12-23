@@ -1,0 +1,50 @@
+---
+import Risunka from '../Risunka.astro';
+import Snimka from '../Snimka.astro';
+import { proektPo } from '@/lib/proekti';
+const redove = [
+  { href: '/garderobi/', ime: 'Гардероби', tekst: 'До тавана, в ъгъла или с плъзгащи врати.', risunka: 'garderob', snimka: proektPo('ugloy-garderob-byal-mat').snimki[0] },
+  { href: '/spalni/', ime: 'Спални и детски', tekst: 'Легла, нощни шкафчета и бюра под прозореца.', risunka: 'leglo', snimka: proektPo('detska-staya-pudra-dab').snimki[1] },
+  { href: '/antreta/', ime: 'Антрета', tekst: 'Пейка, закачалки и място за обувките на всички.', risunka: 'antre', snimka: proektPo('antre-s-peyka').snimki[0] },
+  { href: '/tv-sektsii/', ime: 'ТВ секции', tekst: 'С летви, скрита светлина и окачени шкафове.', risunka: 'tv', snimka: proektPo('tv-sektsiya-s-letvi').snimki[0] },
+] as const;
+---
+
+<section class="sektsiya tselia">
+  <div class="obvivka">
+    <div class="glava">
+      <h2>И всичко останало вкъщи</h2>
+      <p class="uvod">Когато кухнята и гардеробът се правят на едно място, дървото е едно и също в целия дом. Работим и за офиси: изберете „Мебели за офис“ във формуляра и ни разкажете.</p>
+    </div>
+    <ul>
+      {redove.map((r) => (
+        <li>
+          <Risunka ime={r.risunka} class="varhu" />
+          <div class="ramka"><Snimka src={r.snimka.src} alt={r.snimka.alt} sizes="(min-width: 900px) 23vw, 44vw" /></div>
+          <h3><a href={r.href}>{r.ime}</a></h3>
+          <p>{r.tekst}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .tselia { background: var(--chay); }
+  .glava { max-width: 44rem; }
+  .uvod { color: var(--grafit); }
+  ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3rem clamp(1rem, 2.2vw, 2.75rem); align-items: end; margin-top: clamp(2rem, 4vw, 3.5rem); }
+  li { position: relative; display: grid; grid-template-rows: subgrid; grid-row: span 4; row-gap: 0; }
+  ul { grid-template-rows: auto auto auto auto; }
+  /* Рисунката стъпва на горния ръб на снимката */
+  li :global(.varhu) { width: 78%; margin-inline: auto; align-self: end; stroke: var(--grafit); margin-bottom: -2px; }
+  .ramka { overflow: hidden; }
+  .ramka :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; transition: transform 0.9s var(--ease); }
+  li:hover .ramka :global(img) { transform: scale(1.025); }
+  h3 { margin-top: 0.9rem; }
+  h3 a { text-decoration: none; }
+  h3 a::after { content: ''; position: absolute; inset: 0; }
+  li:hover h3 a { text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--dab-tamen); }
+  p:not(.uvod) { margin-top: 0.3rem; font-size: 1rem; line-height: 1.45; }
+  @media (max-width: 899.98px) { ul { grid-template-columns: 1fr 1fr; grid-template-rows: none; row-gap: 2.25rem; } }
+</style>

@@ -1,0 +1,33 @@
+---
+import Ikona from './Ikona.astro';
+import type { Vapros } from '@/data/vaprosi';
+interface Props { vaprosi: Vapros[]; zaglavie?: string }
+const { vaprosi, zaglavie = 'Въпроси, преди да поръчате' } = Astro.props;
+---
+
+<section class="sektsiya">
+  <div class="obvivka red">
+    <h2>{zaglavie}</h2>
+    <div>
+      {vaprosi.map(({ v, o }) => (
+        <details>
+          <summary><h3>{v}</h3><Ikona ime="nadolu" /></summary>
+          <p>{o}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .red { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 2rem clamp(2rem, 6vw, 7rem); align-items: start; }
+  details { border-bottom: 1px solid color-mix(in srgb, var(--grafit) 28%, transparent); }
+  details:first-child { border-top: 1px solid color-mix(in srgb, var(--grafit) 28%, transparent); }
+  summary { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; padding-block: 1.15rem; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover h3 { text-decoration: underline; text-decoration-color: var(--dab); text-decoration-thickness: 2px; text-underline-offset: 0.25em; }
+  summary :global(.ikona) { transition: transform 0.25s var(--ease); }
+  details[open] summary :global(.ikona) { transform: rotate(180deg); }
+  p { max-width: 42rem; padding-bottom: 1.5rem; color: var(--grafit-mek); }
+  @media (max-width: 899.98px) { .red { grid-template-columns: 1fr; } }
+</style>

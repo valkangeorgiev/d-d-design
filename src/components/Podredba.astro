@@ -1,0 +1,15 @@
+---
+/** Снимки с различна височина в колони, подредени отляво надясно. */
+interface Props { koloni?: 2 | 3 }
+const { koloni = 3 } = Astro.props;
+---
+
+<ul class="podredba" style={`--k:${koloni}`} data-podredba><slot /></ul>
+
+<style>
+  .podredba { display: grid; grid-template-columns: repeat(var(--k), minmax(0, 1fr)); gap: clamp(2.5rem, 4.5vw, 5rem) clamp(1.5rem, 3.5vw, 4.5rem); align-items: start; }
+  @media (min-width: 900px) and (max-width: 1199.98px) { .podredba { --k: 2 !important; } }
+  @media (min-width: 900px) { .podredba > :global(li:nth-child(even):not([hidden])) { margin-top: clamp(0rem, 3.5vw, 4rem); } }
+  @media (max-width: 899.98px) { .podredba { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.25rem 1.25rem; } }
+  @media (max-width: 560px) { .podredba { grid-template-columns: 1fr; } }
+</style>

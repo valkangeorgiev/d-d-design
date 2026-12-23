@@ -1,0 +1,49 @@
+---
+import { Image } from 'astro:assets';
+import Ikona from '../Ikona.astro';
+import { proektPo } from '@/lib/proekti';
+const redove = ['kuhnya-hikori-navona', 'kuhnya-canella-dusk-blue', 'kuhnya-spalnya-dab-taros', 'kuhnya-siv-beton-kesten'].map(proektPo);
+---
+
+<section class="sektsiya tsvetove">
+  <div class="obvivka">
+    <div class="glava">
+      <h2>Цветове, които вече стоят добре заедно</h2>
+      <p class="uvod">Всяка редица е от една готова кухня. Отворете я и вижте как изглеждат същите материали на стената, на дневна светлина и под лампите.</p>
+    </div>
+    <ul>
+      {redove.map((p) => (
+        <li>
+          <a href={p.href}>
+            <span class="parcheta">
+              {p.materiali.map((m) => (
+                <span class="parche">
+                  <Image src={m.src} alt="" width={300} quality={75} loading="lazy" />
+                  <span class="ime">{m.ime} {m.kod && <span class="kod">{m.kod}</span>}</span>
+                </span>
+              ))}
+            </span>
+            <span class="kuhnya">{p.ime} <Ikona ime="strelka" razmer="1.25rem" /></span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .tsvetove { background: var(--pudra); }
+  .glava { max-width: 46rem; }
+  .uvod { color: var(--grafit); }
+  ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2.25rem, 4vw, 4rem) clamp(1.5rem, 6vw, 7rem); margin-top: clamp(2.5rem, 5vw, 4.5rem); }
+  a { display: block; text-decoration: none; }
+  .parcheta { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .parche :global(img) { width: 100%; aspect-ratio: 5 / 6; object-fit: cover; }
+  .ime { display: block; margin-top: 0.55rem; padding-right: 0.5rem; font-size: 0.9375rem; line-height: 1.3; font-weight: 600; }
+  .kod { font-weight: 400; }
+  .kuhnya { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 0.9rem; padding-top: 0.8rem; border-top: 1.5px solid var(--grafit); font-family: var(--zaglavie); font-weight: 500; font-size: var(--t-m); line-height: 1.25; }
+  .kuhnya :global(.ikona) { transition: translate 0.3s var(--ease); }
+  a:hover .kuhnya :global(.ikona) { translate: 0.35rem 0; }
+  @media (min-width: 900px) { li:nth-child(even) { margin-top: 4rem; margin-bottom: -4rem; } ul { padding-bottom: 4rem; } }
+  @media (max-width: 699.98px) { ul { grid-template-columns: 1fr; } }
+</style>

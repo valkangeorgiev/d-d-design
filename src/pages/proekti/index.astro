@@ -1,0 +1,69 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import Podredba from '@/components/Podredba.astro';
+import ProektKarta from '@/components/ProektKarta.astro';
+import Trohi from '@/components/Trohi.astro';
+import Obadete from '@/components/Obadete.astro';
+import Zapitvane from '@/components/Zapitvane.astro';
+import { KATEGORII } from '@/data/kategorii';
+import { otKategoriya, proekti } from '@/lib/proekti';
+const trohi = [{ ime: 'Проекти', href: '/proekti/' }];
+const vidove = Object.entries(KATEGORII).map(([id, ime]) => ({ id, ime, broy: otKategoriya(id as keyof typeof KATEGORII).length })).filter((v) => v.broy > 0);
+---
+
+<Layout title="Готови проекти: кухни, гардероби, спални | D&D Design" description="Разгледайте готови кухни, гардероби, антрета, спални и ТВ секции на D&D Design със снимки от място и имената на вложените материали." trohi={trohi}>
+  <div class="obvivka">
+    <Trohi trohi={trohi} />
+    <header class="glava">
+      <h1>Готови проекти</h1>
+      <p class="uvod">Снимките са от домовете на клиентите. При повечето проекти ще намерите и имената на материалите, за да ги посочите направо.</p>
+    </header>
+    <div class="filtar" role="group" aria-label="Покажи само" data-filtar hidden>
+      <button type="button" data-vid="" aria-pressed="true">Всички</button>
+      {vidove.map((v) => <button type="button" data-vid={v.id} aria-pressed="false">{v.ime}</button>)}
+    </div>
+    <p class="vizualno-skrito" role="status" data-broy></p>
+    <Podredba>
+      {proekti.map((p, i) => <li data-kategorii={p.kategorii.join(' ')}><ProektKarta proekt={p} nivo="h2" nezabavno={i === 0} sizes="(min-width: 1200px) 30vw, (min-width: 561px) 44vw, 92vw" /></li>)}
+    </Podredba>
+    <div class="kray"><Obadete tekst="Не виждате точно вашата стая? Разкажете ни за нея." /></div>
+  </div>
+  <Zapitvane />
+</Layout>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-filtar]')!;
+  const buttons = [...bar.querySelectorAll<HTMLButtonElement>('button')];
+  const items = [...document.querySelectorAll<HTMLElement>('[data-kategorii]')];
+  const status = document.querySelector<HTMLElement>('[data-broy]')!;
+
+  const apply = (kind: string, announce: boolean) => {
+    const known = buttons.some((b) => b.dataset.vid === kind) ? kind : '';
+    for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.vid === known));
+    for (const li of items) li.hidden = known !== '' && !li.dataset.kategorii!.split(' ').includes(known);
+    const shown = items.filter((li) => !li.hidden).length;
+    if (announce) status.textContent = shown === 1 ? 'Показан е 1 проект' : `Показани са ${shown} проекта`;
+  };
+  const fromUrl = () => new URLSearchParams(location.search).get('vid') ?? '';
+
+  bar.hidden = false;
+  apply(fromUrl(), false);
+  bar.addEventListener('click', (event) => {
+    const button = (event.target as Element).closest('button');
+    if (!button) return;
+    const kind = button.dataset.vid!;
+    history.replaceState(null, '', kind ? `?vid=${kind}` : location.pathname);
+    apply(kind, true);
+  });
+</script>
+
+<style>
+  .glava { padding-block: clamp(1.5rem, 4vw, 4rem) clamp(1.5rem, 3vw, 2.5rem); }
+  h1 { font-size: var(--t-xl); }
+  .filtar { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: clamp(2rem, 4vw, 3.5rem); }
+  .filtar[hidden] { display: none; }
+  .filtar button { min-height: 2.75rem; padding: 0.4rem 1.1rem; border: 1.5px solid var(--grafit); border-radius: 3px; background: none; font-weight: 600; cursor: pointer; }
+  .filtar button:hover { background: var(--len); }
+  .filtar button[aria-pressed='true'] { background: var(--grafit); color: var(--krem); }
+  .kray { padding-block: var(--sektsiya); }
+</style>

@@ -1,0 +1,26 @@
+---
+import Klipove from '../Klipove.astro';
+import Obadete from '../Obadete.astro';
+import { klipove } from '@/data/klipove';
+---
+
+<section class="sektsiya otvatre">
+  <div class="obvivka">
+    <div class="glava">
+      <h2>Най-удобното е зад вратичките</h2>
+      <p class="uvod">Снимахме две от кухните отвътре. Такива механизми могат да се предвидят и във вашата, докато е още на проект.</p>
+    </div>
+    <Klipove ids={Object.keys(klipove)} />
+    <Obadete tekst="Знаете какво ви дразни в сегашната кухня? Започнете оттам." />
+  </div>
+</section>
+
+<style>
+  .otvatre { background: var(--grafit); color: var(--krem); }
+  .glava { max-width: 44rem; margin-bottom: clamp(2.25rem, 4.5vw, 4rem); }
+  .uvod { color: var(--len); }
+  .otvatre :global(.obadete) { margin-top: clamp(3rem, 6vw, 6rem); }
+  .otvatre :global(.buton) { background: var(--krem); color: var(--grafit); border-color: var(--krem); }
+  .otvatre :global(.buton:hover) { background: #fff; }
+  .otvatre :global(:focus-visible) { outline-color: var(--len); }
+</style>

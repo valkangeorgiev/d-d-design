@@ -1,0 +1,23 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import Risunka from '@/components/Risunka.astro';
+---
+
+<Layout title="Тази страница я няма | D&D Design" description="Страницата не е намерена. Разгледайте кухните или ни се обадете." forma={false} noindex>
+  <section class="obvivka">
+    <Risunka ime="garderob" class="r" dorisuva={false} />
+    <div>
+      <h1>Отворихте празен шкаф</h1>
+      <p class="uvod">Страницата, която търсите, я няма или е преместена.</p>
+      <p class="red"><a class="buton" href="/kuhni/">Към кухните</a><a href="/">Начална страница</a></p>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  section { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(2rem, 6vw, 7rem); align-items: center; padding-block: var(--sektsiya); min-height: 65svh; }
+  section :global(.r) { width: 100%; }
+  h1 { font-size: var(--t-xl); }
+  .red { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; margin-top: 2rem; }
+  @media (max-width: 640px) { section { grid-template-columns: 1fr; align-content: center; } section :global(.r) { width: 12rem; } }
+</style>

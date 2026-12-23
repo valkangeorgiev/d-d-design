@@ -1,0 +1,74 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import Risunka from '@/components/Risunka.astro';
+import Snimka from '@/components/Snimka.astro';
+import Trohi from '@/components/Trohi.astro';
+import Vaprosi from '@/components/Vaprosi.astro';
+import Zapitvane from '@/components/Zapitvane.astro';
+import { stapki } from '@/data/stapki';
+import { vaprosi } from '@/data/vaprosi';
+import { proektPo } from '@/lib/proekti';
+const trohi = [{ ime: 'Как работим', href: '/kak-rabotim/' }];
+const tv = proektPo('tv-sektsiya-s-letvi').snimki;
+---
+
+<Layout title="Как работим: от замерването до монтажа | D&D Design" description="Пет стъпки до готовите мебели: разговор, оглед и замерване, 3D проект, изработка в собствен цех, доставка и монтаж. Вижте какво става на всяка." trohi={trohi}>
+  <div class="obvivka">
+    <Trohi trohi={trohi} />
+    <header class="glava">
+      <h1>Как работим</h1>
+      <p class="uvod">Пет стъпки от първото обаждане до готовите мебели. На третата вече виждате какво ще получите.</p>
+    </header>
+    <ol class="stapki">
+      {stapki.map((s) => (
+        <li>
+          <Risunka ime={s.risunka} class="r" />
+          <div><h2>{s.ime}</h2><p>{s.dalgo}</p></div>
+        </li>
+      ))}
+    </ol>
+  </div>
+
+  <section class="sektsiya sravnenie">
+    <div class="obvivka">
+      <h2>Първо на екрана, после на стената</h2>
+      <p class="uvod">Вляво е визуализацията на една ТВ секция, вдясно е същата секция след монтажа.</p>
+      <div class="dve">
+        <figure><Snimka src={tv[2].src} alt={tv[2].alt} sizes="(min-width: 900px) 40vw, 44vw" /><figcaption class="belezhka">на проекта</figcaption></figure>
+        <figure><Snimka src={tv[1].src} alt={tv[1].alt} sizes="(min-width: 900px) 40vw, 44vw" /><figcaption class="belezhka">вкъщи</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="sektsiya obvivka prigotvi">
+    <h2>Какво да подготвите за разговора</h2>
+    <ul>
+      <li><strong>Размерите на стаята,</strong> дори приблизителни. Точните взимаме ние.</li>
+      <li><strong>Снимка или скица,</strong> на която се виждат прозорецът, вратата и тръбите.</li>
+      <li><strong>Списък на уредите,</strong> които остават, и на тези, които ще купувате.</li>
+      <li><strong>Нещо, което харесвате:</strong> проект от сайта или снимка отдругаде.</li>
+    </ul>
+  </section>
+
+  <Vaprosi vaprosi={vaprosi} />
+  <Zapitvane zaglavie="Да започнем с първата стъпка" />
+</Layout>
+
+<style>
+  .glava { padding-block: clamp(1.5rem, 4vw, 4rem) clamp(1rem, 3vw, 2.5rem); }
+  h1 { font-size: var(--t-xl); }
+  .stapki { position: relative; max-width: 72rem; }
+  .stapki li { display: grid; grid-template-columns: clamp(6rem, 22vw, 18rem) minmax(0, 1fr); gap: clamp(1.25rem, 6vw, 7rem); align-items: center; padding-block: clamp(1.5rem, 3.5vw, 3.25rem); }
+  .stapki li + li { border-top: 1px solid color-mix(in srgb, var(--moliv) 45%, transparent); }
+  .stapki h2 { font-size: var(--t-l); }
+  .stapki p { margin-top: 0.6rem; max-width: 40rem; }
+  .stapki :global(.r) { width: 100%; }
+  .sravnenie { background: var(--len); margin-top: var(--sektsiya); }
+  .dve { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(0.75rem, 3vw, 3.5rem); margin-top: clamp(2rem, 4vw, 3.5rem); align-items: end; }
+  .dve :global(img) { width: 100%; aspect-ratio: 1 / 1.1; object-fit: cover; }
+  .dve figcaption { margin-top: 0.6rem; }
+  .prigotvi { padding-bottom: 0; }
+  .prigotvi ul { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem clamp(2rem, 6vw, 7rem); margin-top: 2rem; max-width: 72rem; }
+  .prigotvi li { padding-top: 1rem; border-top: 1.5px solid var(--moliv); }
+  @media (max-width: 640px) { .prigotvi ul { grid-template-columns: 1fr; } .stapki li { align-items: start; } }
+</style>

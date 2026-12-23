@@ -1,0 +1,148 @@
+---
+import Ikona from './Ikona.astro';
+import { site } from '@/lib/site';
+import { LIMITS, NUZHDI } from '@/lib/zapitvane';
+interface Props { zaglavie?: string; uvod?: string; nuzhda?: (typeof NUZHDI)[number]; proekt?: string; nivo?: 'h1' | 'h2' }
+const {
+  zaglavie = 'Разкажете ни какво ви трябва',
+  uvod = 'Стигат няколко думи и приблизителни размери. Ако имате снимка или скица на стаята, приложете я.',
+  nuzhda,
+  proekt,
+  nivo: Zaglavie = 'h2',
+} = Astro.props;
+---
+
+<section class="sektsiya zapitvane" id="zapitvane" data-forma>
+  <div class="obvivka red">
+    <div class="vod">
+      <Zaglavie>{zaglavie}</Zaglavie>
+      <p class="uvod">{uvod}</p>
+      <div class="kontakt">
+        <p>Ако ви е по-лесно с разговор:</p>
+        <a class="telefon golyam" href={site.phoneHref} data-sabitie="phone">{site.phone}</a>
+        {site.email && <a class="imeyl" href={`mailto:${site.email}`} data-sabitie="email">{site.email}</a>}
+        {(site.city || site.hours) && <p class="kade">{[site.city, site.hours].filter(Boolean).join(', ')}</p>}
+      </div>
+    </div>
+
+    <form method="post" action="/api/zapitvane/" enctype="multipart/form-data" data-zapitvane>
+      {proekt && (
+        <p class="haresan" data-haresan>
+          <span>Искате подобна на: <strong>{proekt}</strong></span>
+          <input type="hidden" name="proekt" value={proekt} />
+          <button type="button" data-mahni-proekt aria-label="Махни избрания проект"><Ikona ime="zatvori" razmer="1.1rem" /></button>
+        </p>
+      )}
+      <div class="dve">
+        <div class="pole">
+          <label for="ime">Име</label>
+          <input id="ime" name="ime" type="text" autocomplete="name" maxlength={LIMITS.ime} required aria-describedby="ime-g" />
+          <p class="greshka" id="ime-g" data-greshka="ime"></p>
+        </div>
+        <div class="pole">
+          <label for="telefon">Телефон</label>
+          <input id="telefon" name="telefon" type="tel" inputmode="tel" autocomplete="tel" maxlength={LIMITS.telefon} required aria-describedby="telefon-g" />
+          <p class="greshka" id="telefon-g" data-greshka="telefon"></p>
+        </div>
+      </div>
+      <div class="pole">
+        <label for="nuzhda">Какво ви трябва</label>
+        <div class="izbor">
+          <select id="nuzhda" name="nuzhda" required aria-describedby="nuzhda-g">
+            <option value="">Изберете</option>
+            {NUZHDI.map((n) => <option selected={n === nuzhda}>{n}</option>)}
+          </select>
+          <Ikona ime="nadolu" razmer="1.15rem" />
+        </div>
+        <p class="greshka" id="nuzhda-g" data-greshka="nuzhda"></p>
+      </div>
+      <div class="pole">
+        <label for="saobshtenie">Съобщение <span>(по желание)</span></label>
+        <textarea id="saobshtenie" name="saobshtenie" rows="4" maxlength={LIMITS.saobshtenie} aria-describedby="saobshtenie-p saobshtenie-g"></textarea>
+        <p class="podskazka" id="saobshtenie-p">Например: ъглова кухня, около 3 на 2 метра, газта остава.</p>
+        <p class="greshka" id="saobshtenie-g" data-greshka="saobshtenie"></p>
+      </div>
+      <div class="pole">
+        <label for="snimka">Снимка или скица <span>(по желание)</span></label>
+        <div class="fayl">
+          <input id="snimka" name="snimka" type="file" accept="image/*" aria-describedby="snimka-ime snimka-g" />
+          <span class="fayl-buton" aria-hidden="true">Изберете снимка</span>
+          <span class="fayl-ime" id="snimka-ime" data-fayl-ime></span>
+        </div>
+        <p class="greshka" id="snimka-g" data-greshka="snimka"></p>
+      </div>
+      <div class="pole">
+        <label class="saglasie"><input type="checkbox" name="saglasie" value="da" required aria-describedby="saglasie-g" /><span>Съгласен/на съм D&amp;D Design да използва данните ми, за да ми се обади. <a href="/poveritelnost/" target="_blank">Как пазим данните</a></span></label>
+        <p class="greshka" id="saglasie-g" data-greshka="saglasie"></p>
+      </div>
+      <div class="kapan" aria-hidden="true">
+        <label>Не попълвайте<input type="text" name="uebsayt" tabindex="-1" autocomplete="off" /></label>
+        <input type="hidden" name="vreme" value="" />
+      </div>
+      <button class="buton izprati" type="submit" data-izprati>Изпратете запитването</button>
+      <p class="kakvo">Ще ви се обадим на този телефон в работно време{site.hours && ` (${site.hours})`}.</p>
+      <div class="sastoyanie" data-sastoyanie role="alert"></div>
+    </form>
+
+    <div class="uspeh" data-uspeh tabindex="-1" hidden>
+      <h3 data-uspeh-zaglavie></h3>
+      <p data-uspeh-tekst></p>
+      <p><a class="telefon" href={site.phoneHref} data-sabitie="phone">{site.phone}</a></p>
+      <button type="button" class="buton buton--leko" data-novo>Ново запитване</button>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '@/scripts/zapitvane';
+</script>
+
+<style>
+  .zapitvane { background: var(--chay); }
+  .red { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 2.5rem clamp(2rem, 7vw, 8rem); align-items: start; }
+  h1 { font-size: var(--t-xl); }
+  .uvod { color: var(--grafit); }
+  .kontakt { margin-top: clamp(1.75rem, 4vw, 3.5rem); }
+  .kontakt a { display: block; width: fit-content; padding-block: 0.3rem; }
+  .golyam { font-family: var(--zaglavie); font-size: var(--t-l); text-decoration: none; }
+  .golyam:hover { text-decoration: underline; }
+  .kade { padding-top: 0.3rem; }
+  form, .uspeh { background: var(--krem); padding: clamp(1.25rem, 3vw, 2.75rem); border-radius: 3px; }
+  form { display: grid; gap: 1.15rem; }
+  .dve { display: grid; grid-template-columns: 1fr 1fr; gap: 1.15rem; align-items: start; }
+  .pole label:not(.saglasie) { display: block; margin-bottom: 0.4rem; font-weight: 600; }
+  .pole label > span { font-weight: 400; }
+  .pole > input:not([type='file']), select, textarea { width: 100%; min-height: 3.1rem; padding: 0.65rem 0.85rem; border: 1.5px solid #85786a; border-radius: 3px; background: #fffdf9; }
+  textarea { display: block; resize: vertical; }
+  select { appearance: none; padding-right: 2.6rem; }
+  .izbor { position: relative; }
+  .izbor :global(.ikona) { position: absolute; right: 0.9rem; top: 50%; translate: 0 -50%; pointer-events: none; }
+  /* Истинското поле лежи невидимо върху бутона, защото браузърът пише в него на своя език */
+  .fayl { position: relative; display: flex; align-items: center; gap: 0.9rem; min-height: 2.9rem; }
+  .fayl input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .fayl-buton { flex: none; padding: 0.6rem 1.1rem; border: 1.5px solid var(--grafit); border-radius: 3px; font-weight: 600; line-height: 1.3; }
+  .fayl:hover .fayl-buton { background: var(--len); }
+  .fayl input:focus-visible ~ .fayl-buton { outline: 3px solid var(--dab-tamen); outline-offset: 3px; }
+  .fayl-ime { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1rem; }
+  [aria-invalid='true'] { border-color: var(--greshka) !important; box-shadow: 0 0 0 1px var(--greshka); }
+  .podskazka, .kakvo { margin-top: 0.4rem; font-size: 0.9375rem; color: var(--grafit-mek); }
+  .kakvo { margin-top: -0.4rem; }
+  .greshka { color: var(--greshka); font-weight: 600; font-size: 0.9375rem; }
+  .greshka:not(:empty) { margin-top: 0.4rem; }
+  .saglasie { display: flex; gap: 0.75rem; align-items: flex-start; font-size: 1rem; line-height: 1.45; cursor: pointer; }
+  .saglasie input { flex: none; width: 1.4rem; height: 1.4rem; margin: 0.05rem 0 0; }
+  .kapan { position: absolute; left: -200vw; }
+  .izprati[aria-disabled='true'] { opacity: 0.7; cursor: progress; }
+  .sastoyanie:empty { display: none; }
+  .sastoyanie { padding: 0.9rem 1rem; border: 1.5px solid var(--greshka); border-radius: 3px; color: var(--greshka); font-weight: 600; }
+  .haresan { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.55rem 0.55rem 0.55rem 1rem; background: var(--pudra); border-radius: 3px; }
+  .haresan button { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; background: none; cursor: pointer; }
+  .uspeh { padding-block: clamp(2rem, 5vw, 4rem); }
+  .uspeh h3 { font-size: var(--t-l); }
+  .uspeh p { margin-top: 0.9rem; }
+  .uspeh .buton { margin-top: 1.5rem; }
+  .uspeh:focus { outline: none; }
+  [hidden] { display: none !important; }
+  @media (max-width: 899.98px) { .red { grid-template-columns: 1fr; } form, .uspeh { margin-inline: calc(-0.5 * var(--pole)); } }
+  @media (max-width: 520px) { .dve { grid-template-columns: 1fr; } }
+</style>

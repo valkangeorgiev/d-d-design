@@ -1,0 +1,31 @@
+# Материалите от реалните проекти. Името на реда е името на файла в src/assets/mostri (без .jpg).
+# vid: darvo (дърво), kamak (камък и бетон), tsvyat (цвят)
+maslo-oreh: { ime: Орех с масло, vid: darvo }
+kantri-med-7752: { ime: Кънтри мед, kod: '7752', vid: darvo }
+k087-dark-rockford-hickory: { ime: Dark Rockford Hickory, kod: K087, vid: darvo }
+k689-natural-canella: { ime: Natural Canella, kod: K689, vid: darvo }
+6692-alpiyski-kesten: { ime: Алпийски кестен, kod: '6692', vid: darvo }
+6660-dab-delano: { ime: Дъб Делано, kod: '6660', vid: darvo }
+7785-dab-taros: { ime: Дъб Тарос, kod: '7785', vid: darvo }
+dab-royal: { ime: Дъб Роял, vid: darvo }
+rosi-6650: { ime: ROSI, kod: '6650', vid: darvo }
+6681-mramor-kalkuta: { ime: Мрамор Калкута, kod: '6681', vid: kamak }
+svetlo-siv-marbal-glants: { ime: Светло сив марбъл гланц, vid: kamak }
+k367-cream-navona: { ime: Cream Navona, kod: K367, vid: kamak }
+7743d-tamno-siv-beton: { ime: Тъмно сив бетон, kod: 7743D, vid: kamak }
+k217-white-andromeda: { ime: White Andromeda, kod: K217, vid: kamak }
+rosi-3029a: { ime: ROSI, kod: 3029A, vid: tsvyat }
+k097-dusk-blue: { ime: Dusk Blue, kod: K097, vid: tsvyat }
+agt-3015a: { ime: AGT, kod: 3015A, vid: tsvyat }
+tsvyat-po-ral: { ime: Цвят по RAL, vid: tsvyat }
+9014-krem: { ime: Крем, kod: '9014', vid: tsvyat }
+agt-krem-mat: { ime: AGT Крем мат, vid: tsvyat }
+k7045-hg-satin: { ime: HG Satin, kod: K7045, vid: tsvyat }
+byal-mat: { ime: Бял мат, vid: tsvyat }
+byal-glants: { ime: Бял гланц, vid: tsvyat }
+membrana-byal-mat: { ime: Мембрана бял мат, vid: tsvyat }
+7760-edelvais: { ime: Еделвайс, kod: '7760', vid: tsvyat }
+399-studio-sivo: { ime: Студио сиво, kod: '399', vid: tsvyat }
+svetlo-sivo-supramat: { ime: Светло сиво мат Supramat, vid: tsvyat }
+granitno-sivo-supramat: { ime: Гранитно сиво мат Supramat, vid: tsvyat }
+agt-6022: { ime: AGT, kod: '6022', vid: tsvyat }
