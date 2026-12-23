@@ -181,25 +181,27 @@ def build_maps(frames, direction):
     return np.clip(start / last, 0, 1), np.clip(end / last, 0, 1), direction
 
 
-def replace_frames(tmp, manifest):
-    """Новите кадри се копират до старите и чак тогава се разменят. При грешка старите се връщат."""
-    new, old = OUT.with_name("hero-novo"), OUT.with_name("hero-staro")
-    for d in (new, old):
-        shutil.rmtree(d, ignore_errors=True)
-    try:
-        shutil.copytree(tmp, new)
+def fill(source):
+    """Оставя в public/hero точно файловете от source. Самата папка не се пипа: работната версия на сайта я държи отворена."""
+    OUT.mkdir(parents=True, exist_ok=True)
+    wanted = {f.relative_to(source) for f in source.rglob("*") if f.is_file()}
+    for f in [f for f in OUT.rglob("*") if f.is_file() and f.relative_to(OUT) not in wanted]:
+        f.unlink()
+    shutil.copytree(source, OUT, dirs_exist_ok=True)
+
+
+def replace_frames(new, manifest):
+    """Сменя кадрите. Ако нещо не може да се запише, връща старите."""
+    with tempfile.TemporaryDirectory(prefix="hero-staro-") as backup:
+        old = Path(backup)
         if OUT.exists():
-            OUT.rename(old)
-        new.rename(OUT)
-        MANIFEST.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-    except OSError:
-        if old.exists():
-            shutil.rmtree(OUT, ignore_errors=True)
-            old.rename(OUT)
-        raise
-    finally:
-        shutil.rmtree(new, ignore_errors=True)
-    shutil.rmtree(old, ignore_errors=True)
+            shutil.copytree(OUT, old, dirs_exist_ok=True)
+        try:
+            fill(new)
+            MANIFEST.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+        except OSError:
+            fill(old)
+            raise
 
 
 class Parser(argparse.ArgumentParser):
@@ -251,7 +253,7 @@ def main():
         digest = hashlib.sha1(b"".join(f.read_bytes() for f in sorted(tmp.rglob("*.*")))).hexdigest()[:8]
         replace_frames(tmp, {"frames": len(frames), "version": digest})
     except OSError as e:
-        fail(f"Файловете не могат да се запишат: {e}\n  Затворете работната версия на сайта и опитайте пак.")
+        fail(f"Файловете не могат да се запишат: {e}\n  Затворете програмите, в които е отворена някоя от картинките, и опитайте пак.")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
