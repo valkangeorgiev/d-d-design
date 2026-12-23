@@ -5,6 +5,9 @@ import { z } from 'astro/zod';
 import { parse } from 'yaml';
 import { KATEGORII, type Kategoriya } from './data/kategorii';
 import { klipove } from './data/klipove';
+import { checkFolders } from './lib/papki';
+
+checkFolders();
 
 const mostri = Object.keys(parse(readFileSync('src/data/materiali.yaml', 'utf8')));
 const kategorii = Object.keys(KATEGORII) as [Kategoriya, ...Kategoriya[]];

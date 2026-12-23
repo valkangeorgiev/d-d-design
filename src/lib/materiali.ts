@@ -2,6 +2,7 @@ import type { ImageMetadata } from 'astro';
 import { z } from 'astro/zod';
 import { parse } from 'yaml';
 import materialiRaw from '@/data/materiali.yaml?raw';
+import { fail } from './papki';
 
 const VIDOVE = ['darvo', 'kamak', 'tsvyat'] as const;
 export interface Material { id: string; ime: string; kod?: string; vid: (typeof VIDOVE)[number]; src: ImageMetadata }
@@ -12,8 +13,6 @@ const red = z.strictObject({
   vid: z.enum(VIDOVE, { error: `vid трябва да е едно от: ${VIDOVE.join(', ')}` }),
 });
 const swatchFiles = import.meta.glob<{ default: ImageMetadata }>('/src/assets/mostri/*.jpg', { eager: true });
-
-const fail = (message: string): never => { throw new Error(`\n\n✗ ${message}\n`); };
 
 const all = new Map(
   Object.entries(parse(materialiRaw) as Record<string, unknown>).map(([id, raw]): [string, Material] => {
