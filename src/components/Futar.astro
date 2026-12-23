@@ -8,7 +8,7 @@ const socials = [
 ].filter((s) => s.href);
 ---
 
-<footer class="futar">
+<footer class="futar tamno cherta">
   <div class="obvivka mrezha">
     <div class="za">
       <Logo />
@@ -35,16 +35,15 @@ const socials = [
 </footer>
 
 <style>
-  .futar { background: var(--grafit); color: var(--krem); padding-block: clamp(3rem, 6vw, 5.5rem) calc(2rem + var(--lenta)); }
+  .futar { padding-block: clamp(3rem, 6vw, 5.5rem) calc(2rem + var(--lenta)); }
   .mrezha { display: grid; grid-template-columns: 1.7fr 1fr 1fr 1.4fr; gap: 2.5rem clamp(1.5rem, 4vw, 5rem); }
-  .za p { max-width: 24rem; margin-top: 1.25rem; color: var(--len); }
+  .za p { max-width: 24rem; margin-top: 1.25rem; }
   h2 { font-size: 1.125rem; margin-bottom: 0.6rem; }
   a { text-decoration: none; }
   a:hover { text-decoration: underline; }
   nav a, .vrazka > a { display: block; padding-block: 0.32rem; width: fit-content; }
   .vrazka p { padding-block: 0.32rem; }
   .sotsialni { display: flex; gap: 1.25rem; }
-  .dolu { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; margin-top: clamp(2.5rem, 5vw, 4.5rem); font-size: 0.9375rem; color: var(--len); }
-  .futar :focus-visible { outline-color: var(--len); }
+  .dolu { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; margin-top: clamp(2.5rem, 5vw, 4.5rem); font-size: 0.9375rem; }
   @media (max-width: 899.98px) { .mrezha { grid-template-columns: 1fr 1fr; } .za, .vrazka { grid-column: 1 / -1; } nav a, .vrazka > a { padding-block: 0.55rem; } }
 </style>

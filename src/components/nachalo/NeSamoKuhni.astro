@@ -11,7 +11,7 @@ const redove = [
 ] as const;
 ---
 
-<section class="sektsiya tselia">
+<section class="sektsiya tamno">
   <div class="obvivka">
     <div class="glava">
       <h2>И всичко останало вкъщи</h2>
@@ -31,21 +31,19 @@ const redove = [
 </section>
 
 <style>
-  .tselia { background: var(--chay); }
   .glava { max-width: 44rem; }
-  .uvod { color: var(--grafit); }
   ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3rem clamp(1rem, 2.2vw, 2.75rem); align-items: end; margin-top: clamp(2rem, 4vw, 3.5rem); }
   li { position: relative; display: grid; grid-template-rows: subgrid; grid-row: span 4; row-gap: 0; }
   ul { grid-template-rows: auto auto auto auto; }
   /* Рисунката стъпва на горния ръб на снимката */
-  li :global(.varhu) { width: 78%; margin-inline: auto; align-self: end; stroke: var(--grafit); margin-bottom: -2px; }
+  li :global(.varhu) { width: 78%; margin-inline: auto; align-self: end; margin-bottom: -2px; }
   .ramka { overflow: hidden; }
   .ramka :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; transition: transform 0.9s var(--ease); }
   li:hover .ramka :global(img) { transform: scale(1.025); }
   h3 { margin-top: 0.9rem; }
   h3 a { text-decoration: none; }
   h3 a::after { content: ''; position: absolute; inset: 0; }
-  li:hover h3 a { text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--dab-tamen); }
+  li:hover h3 a { text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--dab); }
   p:not(.uvod) { margin-top: 0.3rem; font-size: 1rem; line-height: 1.45; }
   @media (max-width: 899.98px) { ul { grid-template-columns: 1fr 1fr; grid-template-rows: none; row-gap: 2.25rem; } }
 </style>

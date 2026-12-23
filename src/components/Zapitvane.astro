@@ -13,7 +13,7 @@ const {
 const Podzaglavie = Zaglavie === 'h1' ? 'h2' : 'h3';
 ---
 
-<section class="sektsiya zapitvane" id="zapitvane" data-forma>
+<section class="sektsiya tamno" id="zapitvane" data-forma>
   <div class="obvivka red">
     <div class="vod">
       <Zaglavie>{zaglavie}</Zaglavie>
@@ -101,21 +101,19 @@ const Podzaglavie = Zaglavie === 'h1' ? 'h2' : 'h3';
 </script>
 
 <style>
-  .zapitvane { background: var(--chay); }
   .red { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 2.5rem clamp(2rem, 7vw, 8rem); align-items: start; }
   h1 { font-size: var(--t-xl); }
-  .uvod { color: var(--grafit); }
   .kontakt { margin-top: clamp(1.75rem, 4vw, 3.5rem); }
   .kontakt a { display: block; width: fit-content; padding-block: 0.3rem; }
   .golyam { font-family: var(--zaglavie); font-size: var(--t-l); text-decoration: none; }
   .golyam:hover { text-decoration: underline; }
   .kade { padding-top: 0.3rem; }
-  form, .uspeh { background: var(--krem); padding: clamp(1.25rem, 3vw, 2.75rem); border-radius: 3px; }
+  form, .uspeh { --fon: var(--krem); --lice: var(--grafit); background: var(--fon); color: var(--lice); padding: clamp(1.25rem, 3vw, 2.75rem); border-radius: 3px; }
   form { display: grid; gap: 1.15rem; }
   .dve { display: grid; grid-template-columns: 1fr 1fr; gap: 1.15rem; align-items: start; }
   .pole label:not(.saglasie) { display: block; margin-bottom: 0.4rem; font-weight: 600; }
   .pole label > span { font-weight: 400; }
-  .pole > input:not([type='file']), select, textarea { width: 100%; min-height: 3.1rem; padding: 0.65rem 0.85rem; border: 1.5px solid var(--ramka-pole); border-radius: 3px; background: var(--pole-fon); }
+  .pole > input:not([type='file']), select, textarea { width: 100%; min-height: 3.1rem; padding: 0.65rem 0.85rem; border: 1.5px solid color-mix(in srgb, var(--grafit) 70%, transparent); border-radius: 3px; background: var(--krem); }
   textarea { display: block; resize: vertical; }
   select { appearance: none; padding-right: 2.6rem; }
   .izbor { position: relative; }
@@ -124,22 +122,25 @@ const Podzaglavie = Zaglavie === 'h1' ? 'h2' : 'h3';
   .fayl { position: relative; display: flex; align-items: center; gap: 0.9rem; min-height: 2.9rem; }
   .fayl input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
   .fayl-buton { flex: none; padding: 0.6rem 1.1rem; border: 1.5px solid var(--grafit); border-radius: 3px; font-weight: 600; line-height: 1.3; }
-  .fayl:hover .fayl-buton { background: var(--len); }
-  .fayl input:focus-visible ~ .fayl-buton { outline: 3px solid var(--dab-tamen); outline-offset: 3px; }
+  .fayl:hover .fayl-buton { background: var(--grafit); color: var(--krem); }
+  .fayl input:focus-visible ~ .fayl-buton { outline: 3px solid var(--lice); outline-offset: 3px; }
   .mahni-snimka { margin-top: 0.4rem; padding: 0.35rem 0; border: 0; background: none; font-size: 0.9375rem; text-decoration: underline; text-underline-offset: 0.22em; cursor: pointer; }
   .fayl-ime { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1rem; }
-  [aria-invalid='true'] { border-color: var(--greshka) !important; box-shadow: 0 0 0 1px var(--greshka); }
-  .podskazka, .kakvo { margin-top: 0.4rem; font-size: 0.9375rem; color: var(--grafit-mek); }
+  [aria-invalid='true'] { border-color: var(--grafit) !important; box-shadow: 0 0 0 1.5px var(--grafit); }
+  .podskazka, .kakvo { margin-top: 0.4rem; font-size: 0.9375rem; }
   .kakvo { margin-top: -0.4rem; }
-  .greshka { color: var(--greshka); font-weight: 600; font-size: 0.9375rem; }
-  .greshka:not(:empty) { margin-top: 0.4rem; }
+  .greshka { font-weight: 600; font-size: 0.9375rem; }
+  .greshka:not(:empty) { margin-top: 0.5rem; padding-left: 0.65rem; border-left: 4px solid var(--dab); }
   .saglasie { display: flex; gap: 0.75rem; align-items: flex-start; font-size: 1rem; line-height: 1.45; cursor: pointer; }
-  .saglasie input { flex: none; width: 1.4rem; height: 1.4rem; margin: 0.05rem 0 0; }
+  .saglasie input { appearance: none; flex: none; display: grid; place-items: center; width: 1.4rem; height: 1.4rem; margin: 0.05rem 0 0; border: 1.5px solid var(--grafit); border-radius: 3px; background: var(--krem); cursor: pointer; }
+  .saglasie input:checked { background: var(--grafit); }
+  .saglasie input:checked::before { content: ''; width: 0.4rem; height: 0.75rem; margin-top: -0.15rem; border: solid var(--krem); border-width: 0 2px 2px 0; rotate: 45deg; }
+  @media (forced-colors: active) { .saglasie input { appearance: auto; } }
   .kapan { position: absolute; left: -200vw; }
   .izprati[aria-disabled='true'] { opacity: 0.7; cursor: progress; }
   .sastoyanie:empty { display: none; }
-  .sastoyanie { padding: 0.9rem 1rem; border: 1.5px solid var(--greshka); border-radius: 3px; color: var(--greshka); font-weight: 600; }
-  .haresan { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.55rem 0.55rem 0.55rem 1rem; background: var(--pudra); border-radius: 3px; }
+  .sastoyanie { padding: 0.9rem 1rem; border: 3px solid var(--dab); border-radius: 3px; font-weight: 600; }
+  .haresan { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.55rem 0.55rem 0.55rem 1rem; border: 1.5px solid var(--dab); border-radius: 3px; }
   .haresan button { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; background: none; cursor: pointer; }
   .uspeh { padding-block: clamp(2rem, 5vw, 4rem); }
   .uspeh :is(h2, h3) { font-size: var(--t-l); }

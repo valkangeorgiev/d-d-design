@@ -67,7 +67,7 @@ const small = await getImage({ src: finalPhoto, width: 720, format: 'webp', qual
   .myasto { display: grid; place-items: center; min-width: 0; padding-inline-end: min(7vw, 8rem); }
   .stsena { position: relative; width: min(56vw, calc((100svh - var(--hedar) - 9rem) * var(--ar)), 94rem); aspect-ratio: var(--ar); }
   .skitsa, canvas { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
-  .skitsa { overflow: visible; fill: none; stroke: var(--moliv); stroke-linecap: round; stroke-linejoin: round; --m: 1; }
+  .skitsa { overflow: visible; fill: none; stroke: var(--grafit); stroke-linecap: round; stroke-linejoin: round; --m: 1; }
   .skitsa :global(path) { stroke-width: calc(var(--w, 1) * var(--m) * 1px); }
   .hero[data-aktiven] .detayli :global(path) { stroke-dasharray: 1 1.1; stroke-dashoffset: 1.05; }
   .razmer, .gotova { position: absolute; top: calc(100% + 3.9%); left: 50%; translate: -50% 0; padding-inline: 0.8rem; background: var(--krem); white-space: nowrap; }
@@ -76,7 +76,7 @@ const small = await getImage({ src: finalPhoto, width: 720, format: 'webp', qual
   /* Бележките на майстора по скицата */
   .na-mebel { position: absolute; white-space: nowrap; opacity: var(--razmer, 1); }
   .vratichki { left: 37%; bottom: 103%; }
-  .vratichki svg { position: absolute; left: calc(100% + 0.3rem); top: 0.7em; width: 2rem; fill: none; stroke: var(--moliv); stroke-width: 1.6; stroke-linecap: round; }
+  .vratichki svg { position: absolute; left: calc(100% + 0.3rem); top: 0.7em; width: 2rem; fill: none; stroke: var(--grafit); stroke-width: 1.6; stroke-linecap: round; }
   /* Отстъпва, щом се нарисува шарката на дървото */
   .plot { left: 33%; top: 44.5%; opacity: var(--belezhka-plot, 0); }
   .visochina { left: 109.5%; top: 50%; rotate: -90deg; translate: -50% -50%; transform-origin: center; padding-inline: 0.6rem; background: var(--krem); }

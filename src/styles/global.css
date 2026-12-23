@@ -7,19 +7,14 @@
 @font-face { font-family: 'Manrope fallback'; src: local('Segoe UI'), local('Roboto'), local('Arial'); size-adjust: 105%; ascent-override: 101%; descent-override: 28%; line-gap-override: 0%; }
 
 :root {
+  /* Само три цвята: двата от логото и бежовото. Други не се добавят. */
   --krem: #f6f0e6;
-  --len: #e9dfd0;
-  --chay: #c3cbb8;
-  --pudra: #e3cbc1;
-  --dab: #b98f5e;
-  --dab-tamen: #7a5528;
   --grafit: #3b332c;
-  --grafit-mek: #574c42;
-  --moliv: #5d5349;
-  --grafit-tamen: #221c17;
-  --greshka: #97321f;
-  --ramka-pole: #85786a;
-  --pole-fon: #fffdf9;
+  --dab: #b98f5e; /* само за линии и рисунки: за дребен текст контрастът не стига */
+
+  /* Фон и текст на мястото, където сме; .tamno ги разменя */
+  --fon: var(--krem);
+  --lice: var(--grafit);
 
   --zaglavie: 'Commissioner', 'Commissioner fallback', sans-serif;
   --tekst: 'Manrope', 'Manrope fallback', sans-serif;
@@ -40,7 +35,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 /* На големите монитори всичко расте заедно с екрана, вместо да се разтяга */
 html { font-size: clamp(100%, 0.59rem + 0.366vw, 137.5%); -webkit-text-size-adjust: 100%; scroll-padding-block: calc(var(--hedar) + 1rem) calc(var(--lenta) + 1rem); }
-body { margin: 0; background: var(--krem); color: var(--grafit); font: 400 1.0625rem/1.62 var(--tekst); overflow-x: clip; font-kerning: normal; accent-color: var(--grafit); caret-color: var(--dab-tamen); }
+body { margin: 0; background: var(--krem); color: var(--grafit); font: 400 1.0625rem/1.62 var(--tekst); overflow-x: clip; font-kerning: normal; accent-color: var(--grafit); caret-color: var(--grafit); }
 h1, h2, h3, p, ul, ol, dl, dd, figure, blockquote { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
 img, video, svg, canvas { display: block; max-width: 100%; }
@@ -52,24 +47,28 @@ p { text-wrap: pretty; }
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.22em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
 a:hover { text-decoration-color: currentColor; }
 button, input, select, textarea { font: inherit; color: inherit; }
-::selection { background: var(--dab); color: #fff; }
-:focus-visible { outline: 3px solid var(--dab-tamen); outline-offset: 3px; border-radius: 2px; }
-html { scrollbar-color: var(--dab) var(--len); }
+::selection { background: var(--dab); color: var(--grafit); }
+:focus-visible { outline: 3px solid var(--lice); outline-offset: 3px; border-radius: 2px; }
+html { scrollbar-color: var(--dab) var(--krem); }
 
 .obvivka { width: 100%; max-width: calc(var(--shirina) + 2 * var(--pole)); margin-inline: auto; padding-inline: var(--pole); }
 .sektsiya { padding-block: var(--sektsiya); position: relative; }
-.uvod { max-width: 38rem; margin-top: 1.1rem; color: var(--grafit-mek); font-size: var(--t-m); line-height: 1.5; }
-.belezhka { font-family: var(--raka); font-size: 1.3125rem; line-height: 1.35; color: var(--moliv); -webkit-text-stroke: 0.25px currentColor; }
+.tamno { --fon: var(--grafit); --lice: var(--krem); background: var(--fon); color: var(--lice); }
+.tamno .risunka { stroke: var(--dab); }
+/* Дели две съседни секции на един и същ фон */
+.cherta { border-top: 1.5px solid var(--dab); }
+.uvod { max-width: 38rem; margin-top: 1.1rem; font-size: var(--t-m); line-height: 1.5; }
+.belezhka { font-family: var(--raka); font-size: 1.3125rem; line-height: 1.35; -webkit-text-stroke: 0.25px currentColor; }
 .vizualno-skrito { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-.buton { display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 3.25rem; padding: 0.7rem 1.6rem; border: 1.5px solid var(--grafit); border-radius: 3px; background: var(--grafit); color: var(--krem); font-weight: 600; text-decoration: none; line-height: 1.25; cursor: pointer; transition: background 0.2s, color 0.2s; }
-.buton:hover { background: var(--grafit-tamen); }
-.buton--leko { background: transparent; color: var(--grafit); }
-.buton--leko:hover { background: var(--grafit); color: var(--krem); }
+.buton { display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 3.25rem; padding: 0.7rem 1.6rem; border: 1.5px solid var(--lice); border-radius: 3px; background: var(--lice); color: var(--fon); font-weight: 600; text-decoration: none; line-height: 1.25; cursor: pointer; transition: background 0.2s, color 0.2s; }
+.buton:hover { background: var(--fon); color: var(--lice); }
+.buton--leko { background: transparent; color: var(--lice); }
+.buton--leko:hover { background: var(--lice); color: var(--fon); }
 .telefon { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 /* Рисунките: линиите се дорисуват веднъж, когато влязат в екрана (виж scripts/app.ts) */
-.risunka { fill: none; stroke: var(--moliv); stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.risunka { fill: none; stroke: var(--grafit); stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
 .risunka .mek { opacity: 0.55; }
 @media (prefers-reduced-motion: no-preference) {
   .js .risunka[data-risuva] path { stroke-dasharray: 1 1.1; stroke-dashoffset: 1.05; }

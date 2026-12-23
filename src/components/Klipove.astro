@@ -38,7 +38,7 @@ const clips = ids.map((id) => {
 <style>
   .klipove { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 2.25rem); }
   .klipove[data-broy='2'] { grid-template-columns: repeat(2, minmax(0, 20rem)); }
-  .klip { position: relative; aspect-ratio: 9 / 14; overflow: hidden; background: var(--grafit-tamen); }
+  .klip { position: relative; aspect-ratio: 9 / 14; overflow: hidden; background: var(--grafit); }
   .klip :global(img), .klip :global(video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   button { position: absolute; right: 0.6rem; bottom: 0.6rem; width: 2.75rem; height: 2.75rem; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: var(--krem); color: var(--grafit); cursor: pointer; }
   button > span { grid-area: 1 / 1; }

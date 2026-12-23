@@ -62,7 +62,7 @@ const vidove = Object.entries(KATEGORII).map(([id, ime]) => ({ id, ime, broy: in
   /* Без JavaScript филтърът не работи и не се показва. Мястото му е запазено още преди скриптът да тръгне */
   :global(.js) .filtar { display: flex; }
   .filtar button { min-height: 2.75rem; padding: 0.4rem 1.1rem; border: 1.5px solid var(--grafit); border-radius: 3px; background: none; font-weight: 600; cursor: pointer; }
-  .filtar button:hover { background: var(--len); }
+  .filtar button:hover { border-color: var(--dab); }
   .filtar button[aria-pressed='true'] { background: var(--grafit); color: var(--krem); }
   .kray { height: var(--sektsiya); }
 </style>

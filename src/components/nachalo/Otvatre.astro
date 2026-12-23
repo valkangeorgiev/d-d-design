@@ -7,7 +7,7 @@ import { photoOf, projectBySlug } from '@/lib/proekti';
 const kadri = otvoreno.map((o) => ({ ...o, href: projectBySlug(o.proekt, 'src/data/klipove.ts').href, foto: photoOf(o.proekt, o.snimka, 'src/data/klipove.ts') }));
 ---
 
-<section class="sektsiya otvatre">
+<section class="sektsiya tamno otvatre">
   <div class="obvivka">
     <div class="glava">
       <h2>Най-удобното е зад вратичките</h2>
@@ -27,16 +27,11 @@ const kadri = otvoreno.map((o) => ({ ...o, href: projectBySlug(o.proekt, 'src/da
 </section>
 
 <style>
-  .otvatre { background: var(--grafit); color: var(--krem); }
   .glava { max-width: 44rem; margin-bottom: clamp(2.25rem, 4.5vw, 4rem); }
-  .uvod { color: var(--len); }
   .kadri { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem clamp(1.5rem, 5vw, 6rem); margin-top: clamp(2.5rem, 5vw, 5rem); }
   .kadri li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1rem, 2vw, 2rem); align-items: end; }
   .kadri :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
-  .kadri p { margin: 0.4rem 0 0.7rem; color: var(--len); }
+  .kadri p { margin: 0.4rem 0 0.7rem; }
   @media (max-width: 1099.98px) { .kadri { grid-template-columns: 1fr; } }
   .otvatre :global(.obadete) { margin-top: clamp(3rem, 6vw, 6rem); }
-  .otvatre :global(.buton) { background: var(--krem); color: var(--grafit); border-color: var(--krem); }
-  .otvatre :global(.buton:hover) { background: #fff; }
-  .otvatre :global(:focus-visible) { outline-color: var(--len); }
 </style>

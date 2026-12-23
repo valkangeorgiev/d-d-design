@@ -31,7 +31,7 @@ const vkashti = photoOf('tv-sektsiya-s-letvi', 2, here);
     </ol>
   </div>
 
-  <section class="sektsiya sravnenie">
+  <section class="sektsiya tamno sravnenie">
     <div class="obvivka">
       <h2>Първо на екрана, после на стената</h2>
       <p class="uvod">Вляво е визуализацията на една ТВ секция, вдясно е готовата секция на стената.</p>
@@ -61,16 +61,16 @@ const vkashti = photoOf('tv-sektsiya-s-letvi', 2, here);
   h1 { font-size: var(--t-xl); }
   .stapki { position: relative; max-width: 72rem; }
   .stapki li { display: grid; grid-template-columns: clamp(6rem, 22vw, 18rem) minmax(0, 1fr); gap: clamp(1.25rem, 6vw, 7rem); align-items: center; padding-block: clamp(1.5rem, 3.5vw, 3.25rem); }
-  .stapki li + li { border-top: 1px solid color-mix(in srgb, var(--moliv) 45%, transparent); }
+  .stapki li + li { border-top: 1px solid var(--dab); }
   .stapki h2 { font-size: var(--t-l); }
   .stapki p { margin-top: 0.6rem; max-width: 40rem; }
   .stapki :global(.r) { width: 100%; }
-  .sravnenie { background: var(--len); margin-top: var(--sektsiya); }
+  .sravnenie { margin-top: var(--sektsiya); }
   .dve { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(0.75rem, 3vw, 3.5rem); margin-top: clamp(2rem, 4vw, 3.5rem); align-items: end; }
   .dve :global(img) { width: 100%; aspect-ratio: 1 / 1.1; object-fit: cover; }
   .dve figcaption { margin-top: 0.6rem; }
   .prigotvi { padding-bottom: 0; }
   .prigotvi ul { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem clamp(2rem, 6vw, 7rem); margin-top: 2rem; max-width: 72rem; }
-  .prigotvi li { padding-top: 1rem; border-top: 1.5px solid var(--moliv); }
+  .prigotvi li { padding-top: 1rem; border-top: 1.5px solid var(--dab); }
   @media (max-width: 640px) { .prigotvi ul { grid-template-columns: 1fr; } .stapki li { align-items: start; } }
 </style>

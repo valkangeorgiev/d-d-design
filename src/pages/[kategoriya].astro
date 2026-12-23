@@ -65,7 +65,7 @@ const bar = projectBySlug('kuhnya-hikori-navona', 'src/pages/[kategoriya].astro'
     )}
   </div>
 
-  <section class="sektsiya saveti">
+  <section class="sektsiya cherta saveti">
     <div class="obvivka">
       <h2>{t.zaglavieSaveti}</h2>
       <dl style={`--k:${t.saveti.length}`}>
@@ -76,7 +76,7 @@ const bar = projectBySlug('kuhnya-hikori-navona', 'src/pages/[kategoriya].astro'
 
   {kuhni && (
     <>
-      <section class="sektsiya katalog" id="materiali">
+      <section class="sektsiya cherta" id="materiali">
         <div class="obvivka">
           <h2>Материалите от нашите проекти</h2>
           <p class="uvod">Това са материали, които сме влагали в мебелите от снимките. Изборът е по-голям и се уточнява с проекта.</p>
@@ -85,7 +85,7 @@ const bar = projectBySlug('kuhnya-hikori-navona', 'src/pages/[kategoriya].astro'
           ))}
         </div>
       </section>
-      <section class="sektsiya otvatre">
+      <section class="sektsiya tamno otvatre">
         <div class="obvivka">
           <h2>Отворени шкафове</h2>
           <p class="uvod">Кадри от две готови кухни, едната е <a href={bar.href}>тази с бара</a>.</p>
@@ -111,16 +111,12 @@ const bar = projectBySlug('kuhnya-hikori-navona', 'src/pages/[kategoriya].astro'
   .edin-tekst h2 { font-size: var(--t-l); }
   .edin-tekst :global(.mostri) { width: 100%; }
   .nyama { max-width: 38rem; font-size: var(--t-m); }
-  .saveti { background: var(--len); margin-top: var(--sektsiya); }
+  .saveti { margin-top: var(--sektsiya); }
   dl { display: grid; grid-template-columns: repeat(var(--k), minmax(0, 1fr)); gap: 2rem clamp(1.5rem, 3.5vw, 4.5rem); margin-top: clamp(2rem, 4vw, 3.5rem); }
   dt { font-family: var(--zaglavie); font-weight: 500; font-size: var(--t-m); line-height: 1.25; }
   dd { margin-top: 0.5rem; }
-  .katalog { background: var(--pudra); }
-  .katalog .uvod { color: var(--grafit); }
   .grupa { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: 1.25rem 2rem; margin-top: clamp(2.25rem, 4vw, 3.75rem); }
-  .otvatre { background: var(--grafit); color: var(--krem); }
-  .otvatre .uvod { color: var(--len); margin-bottom: 3rem; }
-  .otvatre :global(:focus-visible) { outline-color: var(--len); }
+  .otvatre .uvod { margin-bottom: 3rem; }
   @media (max-width: 1099.98px) { dl { grid-template-columns: 1fr 1fr; } .grupa { grid-template-columns: 1fr; } }
   @media (max-width: 899.98px) { .edin { grid-template-columns: 1fr; } .edin-tekst { position: static; } }
   @media (max-width: 640px) { dl { grid-template-columns: 1fr; } .glava { display: grid; } .glava :global(.glava-risunka) { width: 11rem; } }
