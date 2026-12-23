@@ -67,12 +67,28 @@ html { scrollbar-color: var(--dab) var(--krem); }
 .cherta { position: relative; }
 .cherta::before { content: ''; position: absolute; inset: -0.55rem max(var(--pole), calc((100% - var(--shirina)) / 2)) auto; height: 1.1rem; background: var(--dab); mask: var(--merka-shirina); }
 /* След светла секция смяната на фона стига, линията е само между две тъмни */
-main:not(:has(> .tamno:last-child)) + .cherta::before { display: none; }
+main:not(:has(> section.tamno:last-of-type)) + .cherta::before, .tamno + .cherta::before { display: none; }
+/* Преходи между секциите (scripts/prehodi.ts) */
+.cherta { --izteglena: 1; --otstap: max(var(--pole), calc((100% - var(--shirina)) / 2)); }
+.cherta::before { clip-path: inset(0 calc((1 - var(--izteglena)) * 100%) 0 0); }
+.rab { position: absolute; inset: 0 0 auto; width: 100%; height: 8rem; max-width: none; overflow: visible; pointer-events: none; }
+.rab line { stroke: var(--dab); stroke-width: 1.5; }
+.moliv { display: none; position: absolute; top: 0; left: min(var(--otstap, 0px) + (100% - 2 * var(--otstap, 0px)) * var(--izteglena, 0), 100% - 1.9rem); width: 1.9rem; height: 1.9rem; margin-top: -1.9rem; overflow: visible; pointer-events: none; opacity: 0; fill: var(--fon); stroke: var(--lice); stroke-width: 1.3; stroke-linejoin: round; }
+/* В тъмната секция моливът е под линията, за да не го реже ръбът */
+.moliv.otdolu { margin-top: 0; scale: 1 -1; }
+main > .tamno { position: relative; }
 /* Заглавие с чертеж до него. Частите минават зад снимките, докато се сглобяват */
 .s-chertezh { display: grid; grid-template-columns: minmax(0, 46rem) auto; justify-content: space-between; align-items: end; gap: 2rem clamp(2rem, 6vw, 7rem); max-width: none; }
 .sektsiya:has(.chertezh) { isolation: isolate; }
 .s-chertezh > .chertezh { width: var(--w); z-index: -1; position: relative; }
 @media (max-width: 899.98px) { .s-chertezh { grid-template-columns: minmax(0, 1fr); } .s-chertezh > .chertezh { width: min(var(--wm, 17rem), 100%); margin: 1.25rem auto 0.5rem; } }
+/* Текстове, които се появяват при скрол (scripts/tekstove.ts слага и маха класовете) */
+.chaka { opacity: 0; }
+/* Изрязването е само по време на движението: напълно изрязан текст не се засича при скрол */
+.chaka.poyava { animation: izdigane 0.9s var(--ease) var(--sled, 0s) both; }
+:is(h2, h3).chaka.poyava { animation: izpisvane 1.1s cubic-bezier(0.5, 0, 0.2, 1) var(--sled, 0s) both; }
+@keyframes izdigane { from { opacity: 0; translate: 0 1.1rem; } to { opacity: 1; translate: none; } }
+@keyframes izpisvane { from { opacity: 1; clip-path: inset(-0.3em 100% -0.3em -0.3em); } to { opacity: 1; clip-path: inset(-0.3em); } }
 .merka { display: block; height: 1.1rem; pointer-events: none; }
 .merka::before { content: ''; display: block; width: 100%; height: 100%; background: var(--dab); mask: var(--merka-shirina); }
 .merka.visochina { width: 1.1rem; height: auto; }

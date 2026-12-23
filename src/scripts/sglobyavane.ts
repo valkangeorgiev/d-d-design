@@ -1,8 +1,8 @@
-/** Чертежите се сглобяват, докато страницата минава през тях, и се разглобяват обратно при скрол нагоре. */
+/** Чертежите се изчертават и сглобяват, докато страницата минава през тях, и се разглобяват обратно при скрол нагоре. */
 import { doorPath, type Vrata } from '@/lib/vrata';
 
 type Point = [number, number];
-interface Part { el: SVGGElement; from: Point; span: Point; after: Point; door?: Vrata }
+interface Part { el: SVGGElement; paths: SVGPathElement[]; drawn: number; from: Point; span: Point; after: Point; door?: Vrata }
 interface Drawing { svg: SVGSVGElement; parts: Part[]; now: number; visible: boolean }
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
@@ -11,18 +11,22 @@ const ease = (t: number) => 1 - (1 - t) ** 3;
 const END = 1.5;
 
 function place({ parts }: Drawing, p: number) {
-  for (const { el, from, span, after, door } of parts) {
+  for (const part of parts) {
+    const { el, from, span, after, door } = part;
     const t = clamp((p - span[0]) / (span[1] - span[0]));
-    const away = 1 - ease(t);
+    // Частта се изчертава встрани и докато се довършва, тръгва към мястото си
+    const moves = from[0] !== 0 || from[1] !== 0;
+    const drawn = moves ? clamp(t / 0.6) : t;
+    const away = 1 - ease(clamp((t - 0.4) / 0.6));
     const open = ease(clamp((p - 1.05) / (END - 1.05)));
     el.setAttribute('transform', `translate(${(from[0] * away + after[0] * open).toFixed(2)} ${(from[1] * away + after[1] * open).toFixed(2)})`);
-    if (door) el.firstElementChild!.setAttribute('d', doorPath(door, open));
-    el.style.opacity = String(0.3 + 0.7 * clamp(t * 1.6));
-    // Част без преместване е линия от план: тя се изчертава
-    if (!from[0] && !from[1]) {
-      el.style.opacity = t > 0 ? '1' : '0';
-      (el.firstElementChild as SVGElement).style.strokeDasharray = `${t} 1.1`;
-    }
+    if (door) part.paths[0]!.setAttribute('d', doorPath(door, open));
+    if (drawn === part.drawn) continue;
+    part.drawn = drawn;
+    el.style.visibility = drawn > 0 ? 'visible' : 'hidden';
+    // Недовършената част е прозрачна, готовата закрива това зад нея
+    el.style.fillOpacity = String(clamp((drawn - 0.7) / 0.3));
+    for (const path of part.paths) path.style.strokeDasharray = drawn < 1 ? `${drawn.toFixed(3)} 1.1` : 'none';
   }
 }
 
@@ -31,7 +35,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     svg, now: 0, visible: false,
     parts: [...svg.querySelectorAll<SVGGElement>('[data-chast]')].map((el) => {
       const [from, span, after, door] = JSON.parse(el.dataset.chast!) as [Point, Point, Point, Vrata?];
-      return { el, from, span, after, door };
+      return { el, paths: [...el.querySelectorAll('path')], drawn: -1, from, span, after, door };
     }),
   }));
 
@@ -54,8 +58,8 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     drawings.forEach((d, i) => {
       const goal = goals[i];
       if (goal === null || goal === d.now) return;
-      // Догонва скрола плавно, но цялото сглобяване трае поне около 2 секунди, за да се види
-      const max = dt * 0.0008;
+      // Догонва скрола плавно, но цялото сглобяване трае поне около 3 секунди, за да се види
+      const max = dt * 0.00045;
       const next = d.now + Math.min(max, Math.max(-max, (goal - d.now) * (1 - Math.exp(-dt / 110))));
       d.now = Math.abs(goal - next) < 0.002 ? goal : next;
       place(d, d.now);
