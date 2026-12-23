@@ -1,0 +1,7 @@
+---
+/** Размерна линия като в чертеж: тънка черта с чертички в краищата. Акцент, най-много две в секция. */
+interface Props { posoka?: 'shirina' | 'visochina'; class?: string }
+const { posoka = 'shirina', class: klas } = Astro.props;
+---
+
+<span class:list={['merka', posoka, klas]} data-risuva aria-hidden="true"></span>

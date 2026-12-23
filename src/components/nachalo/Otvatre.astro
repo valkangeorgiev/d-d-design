@@ -1,5 +1,6 @@
 ---
 import Klipove from '../Klipove.astro';
+import Merka from '../Merka.astro';
 import Obadete from '../Obadete.astro';
 import Snimka from '../Snimka.astro';
 import { klipove, otvoreno } from '@/data/klipove';
@@ -14,6 +15,7 @@ const kadri = otvoreno.map((o) => ({ ...o, href: projectBySlug(o.proekt, 'src/da
       <p class="uvod">Снимахме няколко от кухните отвътре. Такива механизми могат да се предвидят и във вашата, докато е още на проект.</p>
     </div>
     <Klipove ids={Object.keys(klipove)} />
+    <Merka class="mezhdu" />
     <ul class="kadri">
       {kadri.map((k) => (
         <li>
@@ -28,7 +30,8 @@ const kadri = otvoreno.map((o) => ({ ...o, href: projectBySlug(o.proekt, 'src/da
 
 <style>
   .glava { max-width: 44rem; margin-bottom: clamp(2.25rem, 4.5vw, 4rem); }
-  .kadri { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem clamp(1.5rem, 5vw, 6rem); margin-top: clamp(2.5rem, 5vw, 5rem); }
+  .kadri { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem clamp(1.5rem, 5vw, 6rem); margin-top: clamp(2rem, 4vw, 4rem); }
+  .otvatre :global(.mezhdu) { margin-top: clamp(2rem, 4vw, 4rem); }
   .kadri li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1rem, 2vw, 2rem); align-items: end; }
   .kadri :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
   .kadri p { margin: 0.4rem 0 0.7rem; }

@@ -47,7 +47,7 @@ const bar = projectBySlug('kuhnya-hikori-navona', 'src/pages/[kategoriya].astro'
     {edin ? (
       <div class="edin">
         <div class="edin-snimki">
-          {edin.snimki.map((s, i) => <Snimka src={s.src} alt={s.alt} sizes="(min-width: 900px) 40vw, 92vw" nezabavno={i === 0} />)}
+          {edin.snimki.map((s, i) => <Snimka src={s.src} alt={s.alt} sizes="(min-width: 900px) 40vw, 92vw" nezabavno={i === 0} merka={i === 0 ? 'visochina' : undefined} />)}
         </div>
         <div class="edin-tekst">
           <h2><a href={edin.href}>{edin.ime}</a></h2>
@@ -60,7 +60,7 @@ const bar = projectBySlug('kuhnya-hikori-navona', 'src/pages/[kategoriya].astro'
       <p class="nyama">Снимки на такива мебели още няма в сайта. Обадете се или ни пишете и ще ви разкажем какво правим.</p>
     ) : (
       <Podredba koloni={list.length === 2 ? 2 : 3}>
-        {list.map((p, i) => <li><ProektKarta proekt={p} kategoriya={kategoriya} nivo="h2" nezabavno={i === 0} sizes="(min-width: 1200px) 30vw, (min-width: 561px) 44vw, 92vw" /></li>)}
+        {list.map((p, i) => <li><ProektKarta proekt={p} kategoriya={kategoriya} nivo="h2" nezabavno={i === 0} merka={i === 0 ? 'visochina' : undefined} sizes="(min-width: 1200px) 30vw, (min-width: 561px) 44vw, 92vw" /></li>)}
       </Podredba>
     )}
   </div>
@@ -105,7 +105,7 @@ const bar = projectBySlug('kuhnya-hikori-navona', 'src/pages/[kategoriya].astro'
   .glava :global(.glava-risunka) { flex: none; width: clamp(9rem, 19vw, 21rem); }
   .edin { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 2rem clamp(1.5rem, 5vw, 6rem); align-items: start; }
   .edin-snimki { display: grid; gap: clamp(1rem, 2vw, 2rem); grid-template-columns: 1fr 1fr; align-items: start; }
-  .edin-snimki :global(picture:first-child:nth-last-child(odd)) { grid-column: 1 / -1; }
+  .edin-snimki :global(.oz:first-child:nth-last-child(odd)) { grid-column: 1 / -1; }
   .edin-snimki :global(img) { width: 100%; }
   .edin-tekst { position: sticky; top: calc(var(--hedar) + 1.5rem); display: grid; gap: 1.25rem; justify-items: start; }
   .edin-tekst h2 { font-size: var(--t-l); }
@@ -113,11 +113,16 @@ const bar = projectBySlug('kuhnya-hikori-navona', 'src/pages/[kategoriya].astro'
   .nyama { max-width: 38rem; font-size: var(--t-m); }
   .saveti { margin-top: var(--sektsiya); }
   dl { display: grid; grid-template-columns: repeat(var(--k), minmax(0, 1fr)); gap: 2rem clamp(1.5rem, 3.5vw, 4.5rem); margin-top: clamp(2rem, 4vw, 3.5rem); }
+  /* Една линия през всички колони, с чертичка в началото на всяка */
+  dl > div { position: relative; padding-top: 1.35rem; }
+  dl > div::before { content: ''; position: absolute; top: -3px; left: 0; right: calc(-1 * clamp(1.5rem, 3.5vw, 4.5rem)); height: 6px; background: var(--dab); mask: var(--liniya); }
+  dl > div:last-child::before { right: 0; }
+  dl > div::after { content: ''; position: absolute; top: -0.525rem; left: -0.4rem; width: 0.8rem; height: 1.05rem; background: var(--dab); mask: var(--chertichka) 0 0 / 100% 100% no-repeat; }
   dt { font-family: var(--zaglavie); font-weight: 500; font-size: var(--t-m); line-height: 1.25; }
   dd { margin-top: 0.5rem; }
   .grupa { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: 1.25rem 2rem; margin-top: clamp(2.25rem, 4vw, 3.75rem); }
   .otvatre .uvod { margin-bottom: 3rem; }
-  @media (max-width: 1099.98px) { dl { grid-template-columns: 1fr 1fr; } .grupa { grid-template-columns: 1fr; } }
+  @media (max-width: 1099.98px) { dl > div::before { right: 0; } dl { grid-template-columns: 1fr 1fr; } .grupa { grid-template-columns: 1fr; } }
   @media (max-width: 899.98px) { .edin { grid-template-columns: 1fr; } .edin-tekst { position: static; } }
   @media (max-width: 640px) { dl { grid-template-columns: 1fr; } .glava { display: grid; } .glava :global(.glava-risunka) { width: 11rem; } }
 </style>

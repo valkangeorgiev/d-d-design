@@ -48,8 +48,9 @@ const current = (href: string) => (path === href ? 'page' : path.startsWith(href
   .nachalo { text-decoration: none; margin-inline-end: auto; }
   .nav { display: flex; align-items: center; gap: clamp(1rem, 1.7vw, 2rem); }
   .nav a, summary { text-decoration: none; font-weight: 500; font-size: 1rem; padding-block: 0.6rem; }
-  .nav > a, .padashto ul a { background: linear-gradient(var(--dab), var(--dab)) 0 calc(100% - 0.4rem) / 0 2px no-repeat; transition: background-size 0.3s var(--ease); }
-  .nav a:hover, .nav a[aria-current] { background-size: 100% 2px; }
+  .nav > a, .padashto ul a { position: relative; }
+  .nav > a::after, .padashto ul a::after { content: ''; position: absolute; left: -2px; right: -4px; bottom: 0.15rem; height: 6px; background: var(--dab); mask: var(--liniya); clip-path: inset(0 100% 0 0); transition: clip-path 0.35s var(--ease); }
+  .nav a:hover::after, .nav a[aria-current]::after { clip-path: inset(0); }
   summary { display: flex; align-items: center; gap: 0.3rem; cursor: pointer; list-style: none; }
   summary::-webkit-details-marker { display: none; }
   .padashto { position: relative; }

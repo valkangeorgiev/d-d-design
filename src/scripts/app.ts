@@ -1,5 +1,6 @@
 import { EVENTS } from '@/lib/sabitiya';
 import { track } from './otchitane';
+import './risuvane';
 
 // Кликове по телефона и имейла
 document.addEventListener('click', (e) => {

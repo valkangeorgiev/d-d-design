@@ -1,5 +1,6 @@
 ---
 import Ikona from './Ikona.astro';
+import Merka from './Merka.astro';
 import { site } from '@/lib/site';
 import { LIMITS, NUZHDI } from '@/lib/zapitvane';
 interface Props { zaglavie?: string; uvod?: string; nuzhda?: (typeof NUZHDI)[number]; proekt?: string; nivo?: 'h1' | 'h2' }
@@ -19,13 +20,17 @@ const Podzaglavie = Zaglavie === 'h1' ? 'h2' : 'h3';
       <Zaglavie>{zaglavie}</Zaglavie>
       <p class="uvod">{uvod}</p>
       <div class="kontakt">
-        <p>Ако ви е по-лесно с разговор:</p>
-        <a class="telefon golyam" href={site.phoneHref} data-sabitie="phone">{site.phone}</a>
+        <p class="belezhka">Ако ви е по-лесно с разговор:</p>
+        <a class="telefon golyam" href={site.phoneHref} data-sabitie="phone">{site.phone}
+          <svg class="risunka krag" viewBox="0 0 300 80" preserveAspectRatio="none" data-risuva aria-hidden="true"><path pathLength="1" d="M58 14C130 -2 262 4 288 32C304 62 196 77 118 74C52 72 4 62 8 38C12 16 86 5 176 7C214 8 246 12 262 18" /></svg>
+        </a>
         {site.email && <a class="imeyl" href={`mailto:${site.email}`} data-sabitie="email">{site.email}</a>}
         {site.kadeIKoga && <p class="kade">{site.kadeIKoga}</p>}
       </div>
     </div>
 
+    <div class="list-forma">
+    <Merka posoka="visochina" class="do-formata" />
     <form method="post" action="/api/zapitvane/" enctype="multipart/form-data" data-zapitvane data-telefon={site.phone}>
       {proekt && (
         <p class="haresan" data-haresan>
@@ -82,7 +87,7 @@ const Podzaglavie = Zaglavie === 'h1' ? 'h2' : 'h3';
         <label>Не попълвайте<input type="text" name="uebsayt" tabindex="-1" autocomplete="off" /></label>
         <input type="hidden" name="vreme" value="" />
       </div>
-      <button class="buton izprati" type="submit" data-izprati>Изпратете запитването</button>
+      <button class="buton izprati" type="submit" data-izprati><span>Изпратете запитването</span></button>
       <p class="kakvo">Ще ви се обадим на този телефон в работно време{site.hours && ` (${site.hours})`}.</p>
       <div class="sastoyanie" data-sastoyanie role="alert"></div>
     </form>
@@ -92,6 +97,7 @@ const Podzaglavie = Zaglavie === 'h1' ? 'h2' : 'h3';
       <p data-uspeh-tekst></p>
       <p><a class="telefon" href={site.phoneHref} data-sabitie="phone">{site.phone}</a></p>
       <button type="button" class="buton buton--leko" data-novo>Ново запитване</button>
+    </div>
     </div>
   </div>
 </section>
@@ -106,9 +112,13 @@ const Podzaglavie = Zaglavie === 'h1' ? 'h2' : 'h3';
   .kontakt { margin-top: clamp(1.75rem, 4vw, 3.5rem); }
   .kontakt a { display: block; width: fit-content; padding-block: 0.3rem; }
   .golyam { font-family: var(--zaglavie); font-size: var(--t-l); text-decoration: none; }
+  .kontakt .golyam { position: relative; margin: 1rem 0 1rem 1.5rem; }
+  .krag { position: absolute; inset: -0.6rem -2.1rem -0.6rem -1.7rem; width: calc(100% + 3.8rem); height: calc(100% + 1.2rem); max-width: none; stroke-width: 2; pointer-events: none; }
   .golyam:hover { text-decoration: underline; }
   .kade { padding-top: 0.3rem; }
   form, .uspeh { --fon: var(--krem); --lice: var(--grafit); background: var(--fon); color: var(--lice); padding: clamp(1.25rem, 3vw, 2.75rem); border-radius: 3px; }
+  .list-forma { position: relative; }
+  .list-forma :global(.do-formata) { position: absolute; top: -0.5rem; bottom: -0.5rem; right: calc(100% + 0.9rem); }
   form { display: grid; gap: 1.15rem; }
   .dve { display: grid; grid-template-columns: 1fr 1fr; gap: 1.15rem; align-items: start; }
   .pole label:not(.saglasie) { display: block; margin-bottom: 0.4rem; font-weight: 600; }
@@ -148,6 +158,6 @@ const Podzaglavie = Zaglavie === 'h1' ? 'h2' : 'h3';
   .uspeh .buton { margin-top: 1.5rem; }
   .uspeh:focus { outline: none; }
   [hidden] { display: none !important; }
-  @media (max-width: 899.98px) { .red { grid-template-columns: 1fr; } form, .uspeh { margin-inline: calc(-0.5 * var(--pole)); } }
+  @media (max-width: 899.98px) { .list-forma :global(.do-formata) { display: none; } .red { grid-template-columns: 1fr; } form, .uspeh { margin-inline: calc(-0.5 * var(--pole)); } }
   @media (max-width: 520px) { .dve { grid-template-columns: 1fr; } }
 </style>

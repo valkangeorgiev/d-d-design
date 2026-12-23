@@ -19,12 +19,12 @@ const clips = ids.map((id) => {
 <ul class="klipove" data-broy={ids.length}>
   {clips.map(({ id, image, ime, tekst }) => (
     <li>
-      <div class="klip" data-klip={`/klipove/${id}.mp4`}>
+      <div class="kadar" data-ramka><div class="klip" data-klip={`/klipove/${id}.mp4`}>
         <Image src={image} alt={ime} width={480} quality={70} loading="lazy" />
         <button type="button" aria-label={`Пусни клипа: ${ime}`} data-ime={ime}>
           <span class="pusni"><Ikona ime="pusni" /></span><span class="pauza"><Ikona ime="pauza" /></span>
         </button>
-      </div>
+      </div></div>
       <h3>{ime}</h3>
       <p>{tekst}</p>
     </li>
@@ -38,6 +38,7 @@ const clips = ids.map((id) => {
 <style>
   .klipove { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 2.25rem); }
   .klipove[data-broy='2'] { grid-template-columns: repeat(2, minmax(0, 20rem)); }
+  .kadar { position: relative; }
   .klip { position: relative; aspect-ratio: 9 / 14; overflow: hidden; background: var(--grafit); }
   .klip :global(img), .klip :global(video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   button { position: absolute; right: 0.6rem; bottom: 0.6rem; width: 2.75rem; height: 2.75rem; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: var(--krem); color: var(--grafit); cursor: pointer; }

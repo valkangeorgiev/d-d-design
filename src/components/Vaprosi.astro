@@ -21,8 +21,9 @@ const { vaprosi, zaglavie = 'Въпроси, преди да поръчате' }
 
 <style>
   .red { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 2rem clamp(2rem, 6vw, 7rem); align-items: start; }
-  details { border-bottom: 1px solid color-mix(in srgb, var(--grafit) 28%, transparent); }
-  details:first-child { border-top: 1px solid color-mix(in srgb, var(--grafit) 28%, transparent); }
+  details { position: relative; }
+  details::after, details:first-child::before { content: ''; position: absolute; left: 0; right: 0; bottom: -3px; height: 6px; background: var(--dab); mask: var(--liniya); }
+  details:first-child::before { bottom: auto; top: -3px; }
   summary { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; padding-block: 1.15rem; cursor: pointer; list-style: none; }
   summary::-webkit-details-marker { display: none; }
   summary:hover h3 { text-decoration: underline; text-decoration-color: var(--dab); text-decoration-thickness: 2px; text-underline-offset: 0.25em; }

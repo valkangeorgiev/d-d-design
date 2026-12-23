@@ -16,6 +16,14 @@
   --fon: var(--krem);
   --lice: var(--grafit);
 
+  /* Линия, теглена на ръка: маска за тънка цветна ивица */
+  --liniya-risunka: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 6' preserveAspectRatio='none'%3E%3Cpath d='M0 3.1C90 2 170 2.3 260 2.6S430 1.5 520 2.2 700 3.3 790 2.4 930 1.9 1000 2.5V3.7C930 3.6 870 3.7 790 4S610 3.2 520 3.9 350 4.4 260 3.8 100 3.9 0 4.1Z'/%3E%3C/svg%3E");
+  --liniya: var(--liniya-risunka) 0 0 / 100% 100% no-repeat;
+  /* Размерна линия: същата черта с наклонена чертичка в двата края */
+  --chertichka: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 18' stroke='%23000' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M12.500 1.500 1.500 16.500'/%3E%3C/svg%3E");
+  --merka-shirina: var(--liniya-risunka) 50% 50% / calc(100% - 0.8rem) 6px no-repeat, var(--chertichka) 0 50% / 0.8rem 1.05rem no-repeat, var(--chertichka) 100% 50% / 0.8rem 1.05rem no-repeat;
+  --merka-visochina: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 1000' preserveAspectRatio='none'%3E%3Cpath d='M2.400 0C1.600 120 2.700 260 2.200 420S3 700 2.300 1000H3.600C4.200 700 3 580 3.500 420S2.900 120 3.700 0Z'/%3E%3C/svg%3E") 50% 50% / 6px calc(100% - 1rem) no-repeat, var(--chertichka) 50% 0 / 0.8rem 1.05rem no-repeat, var(--chertichka) 50% 100% / 0.8rem 1.05rem no-repeat;
+
   --zaglavie: 'Commissioner', 'Commissioner fallback', sans-serif;
   --tekst: 'Manrope', 'Manrope fallback', sans-serif;
   --raka: 'Bad Script', 'Segoe Print', cursive;
@@ -56,15 +64,45 @@ html { scrollbar-color: var(--dab) var(--krem); }
 .tamno { --fon: var(--grafit); --lice: var(--krem); background: var(--fon); color: var(--lice); }
 .tamno .risunka { stroke: var(--dab); }
 /* Дели две съседни секции на един и същ фон */
-.cherta { border-top: 1.5px solid var(--dab); }
+.cherta { position: relative; }
+.cherta::before { content: ''; position: absolute; inset: -0.55rem max(var(--pole), calc((100% - var(--shirina)) / 2)) auto; height: 1.1rem; background: var(--dab); mask: var(--merka-shirina); }
+/* След светла секция смяната на фона стига, линията е само между две тъмни */
+main:not(:has(> .tamno:last-child)) + .cherta::before { display: none; }
+.merka { display: block; height: 1.1rem; pointer-events: none; }
+.merka::before { content: ''; display: block; width: 100%; height: 100%; background: var(--dab); mask: var(--merka-shirina); }
+.merka.visochina { width: 1.1rem; height: auto; }
+.merka.visochina::before { mask: var(--merka-visochina); }
+/* До снимка: отстрани или отдолу, без да я докосва */
+.oz > .merka { position: absolute; }
+.oz > .visochina { top: -0.5rem; bottom: -0.5rem; left: calc(100% + 0.45rem); }
+.oz > .shirina { left: -0.4rem; right: -0.4rem; top: calc(100% + 0.45rem); }
+@media (max-width: 899.98px) { .oz > .visochina { display: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .js .merka[data-risuva]::before { clip-path: inset(0 100% 0 0); transition: clip-path 1.1s cubic-bezier(0.5, 0, 0.2, 1); }
+  .js .merka.visochina[data-risuva]::before { clip-path: inset(0 0 100% 0); }
+  .js .merka[data-risuva].narisuvana::before { clip-path: inset(0); }
+}
 .uvod { max-width: 38rem; margin-top: 1.1rem; font-size: var(--t-m); line-height: 1.5; }
 .belezhka { font-family: var(--raka); font-size: 1.3125rem; line-height: 1.35; -webkit-text-stroke: 0.25px currentColor; }
 .vizualno-skrito { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-.buton { display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 3.25rem; padding: 0.7rem 1.6rem; border: 1.5px solid var(--lice); border-radius: 3px; background: var(--lice); color: var(--fon); font-weight: 600; text-decoration: none; line-height: 1.25; cursor: pointer; transition: background 0.2s, color 0.2s; }
-.buton:hover { background: var(--fon); color: var(--lice); }
-.buton--leko { background: transparent; color: var(--lice); }
-.buton--leko:hover { background: var(--lice); color: var(--fon); }
+.buton { display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 3.25rem; padding: 0.7rem 1.6rem; position: relative; isolation: isolate; border: 0; background: none; color: var(--fon); font-weight: 600; text-decoration: none; line-height: 1.25; cursor: pointer; transition: color 0.3s; }
+/* Запълването е отделен слой, за да може бутонът да мине от скица в готов и обратно */
+.buton::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--lice); clip-path: inset(0); transition: clip-path 0.45s var(--ease); }
+.buton--leko, .buton[data-skitsiran] { color: var(--lice); }
+.buton--leko::before, .buton[data-skitsiran]::before { clip-path: inset(0 100% 0 0); }
+@media (hover: hover) {
+  .buton:not(.buton--leko):hover { color: var(--lice); }
+  .buton:not(.buton--leko):hover::before { clip-path: inset(0 0 0 100%); }
+  .buton--leko:hover { color: var(--fon); }
+  .buton--leko:hover::before { clip-path: inset(0); }
+}
+html:not(.js) .buton--leko { box-shadow: inset 0 0 0 1.5px var(--lice); }
+
+/* Молив контур около бутони и снимки (чертае го scripts/risuvane.ts) */
+.kontur { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; overflow: visible; pointer-events: none; fill: none; stroke: var(--lice); stroke-width: 1.4; stroke-linecap: round; }
+[data-ramka] > .kontur { stroke-width: 1.1; opacity: 0.7; }
+.tamno [data-ramka] > .kontur { stroke: var(--dab); opacity: 1; }
 .telefon { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 /* Рисунките: линиите се дорисуват веднъж, когато влязат в екрана (виж scripts/app.ts) */

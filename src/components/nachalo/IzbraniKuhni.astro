@@ -13,7 +13,7 @@ const sizes = '(min-width: 1800px) 32vw, (min-width: 900px) 44vw, 92vw';
       <p class="uvod">Снимани на място, в домовете, за които са направени.</p>
     </div>
     <ul class="kuhni">
-      {izbraniKuhni.map((p) => <li><ProektKarta proekt={p} kategoriya="kuhni" sizes={sizes} /></li>)}
+      {izbraniKuhni.map((p, i) => <li><ProektKarta proekt={p} kategoriya="kuhni" sizes={sizes} merka={i === 0 ? 'visochina' : undefined} /></li>)}
     </ul>
     <p class="vsichki"><a href="/kuhni/">Вижте всички кухни <Ikona ime="strelka" /></a></p>
     <Obadete tekst="Харесахте ли нещо? Кажете ни какво, а ние ще го пригодим към вашата стена." />

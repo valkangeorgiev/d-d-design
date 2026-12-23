@@ -31,7 +31,9 @@ function setup(form: HTMLFormElement): void {
   const submit = find<HTMLButtonElement>('[data-izprati]');
   const status = find('[data-sastoyanie]');
   const done = find('[data-uspeh]');
-  const label = submit.textContent!;
+  // Надписът е в отделен елемент, защото в бутона е и рисуваният контур
+  const caption = submit.querySelector('span')!;
+  const label = caption.textContent!;
   const phone = form.dataset.telefon!;
   const removePhoto = find<HTMLButtonElement>('[data-mahni-snimka]');
   const control = (name: Pole) => form.elements.namedItem(name) as HTMLInputElement;
@@ -58,7 +60,7 @@ function setup(form: HTMLFormElement): void {
   const setBusy = (value: boolean) => {
     busy = value;
     submit.setAttribute('aria-disabled', String(value));
-    submit.textContent = value ? 'Изпращаме…' : label;
+    caption.textContent = value ? 'Изпращаме…' : label;
     control('snimka').disabled = value;
     removePhoto.disabled = value;
   };

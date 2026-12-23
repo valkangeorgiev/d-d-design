@@ -36,7 +36,7 @@ const og = await getImage({ src: parva.src, width: ogWidth, height: Math.round((
   <article class="obvivka">
     <Trohi trohi={trohi} />
     <div class="gore">
-      <div class="parva"><Snimka src={parva.src} alt={parva.alt} sizes="(min-width: 900px) 52vw, 92vw" nezabavno /></div>
+      <div class="parva"><Snimka src={parva.src} alt={parva.alt} sizes="(min-width: 900px) 52vw, 92vw" nezabavno merka="visochina" /></div>
       <div class="tekst">
         <h1>{proekt.ime}</h1>
         <p>{proekt.tekst}</p>
@@ -103,6 +103,6 @@ const og = await getImage({ src: parva.src, width: ogWidth, height: Math.round((
     .gore { gap: 1.25rem; }
     .klip-red { grid-template-columns: minmax(0, 1fr); }
     .drugi, .drugi[data-broy] { grid-template-columns: minmax(0, 1fr); }
-    .oshte { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: min(68%, 18rem); overflow-x: auto; margin-inline: calc(-1 * var(--pole)); padding-inline: var(--pole); padding-block: 0.25rem 1rem; }
+    .oshte { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: min(68%, 18rem); overflow-x: auto; margin-inline: calc(-1 * var(--pole)); padding-inline: var(--pole); padding-block: 0.6rem 1rem; }
   }
 </style>

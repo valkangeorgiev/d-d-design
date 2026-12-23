@@ -1,22 +1,33 @@
 ---
 import { Picture } from 'astro:assets';
+import Merka from './Merka.astro';
 import type { ImageMetadata } from 'astro';
-interface Props { src: ImageMetadata; alt: string; sizes: string; nezabavno?: boolean }
-const { src, alt, sizes, nezabavno = false } = Astro.props;
+interface Props { src: ImageMetadata; alt: string; sizes: string; nezabavno?: boolean; merka?: 'shirina' | 'visochina' }
+const { src, alt, sizes, nezabavno = false, merka } = Astro.props;
 // Снимка направо от телефона е широка над 3000 px. Повече от 1920 не носи нищо видимо
 const widths = [...new Set([320, 480, 720, 960, 1400, 1920, Math.min(src.width, 1920)])].filter((w) => w <= src.width).sort((a, b) => a - b);
 ---
 
-<Picture
-  src={src}
-  alt={alt}
-  widths={widths}
-  width={Math.min(src.width, 1920)}
-  sizes={sizes}
-  formats={['avif', 'webp']}
-  fallbackFormat="jpg"
-  quality={60}
-  loading={nezabavno ? 'eager' : 'lazy'}
-  fetchpriority={nezabavno ? 'high' : undefined}
-  decoding="async"
-/>
+<span class="oz" data-ramka>
+  <span class="list">
+    <Picture
+      src={src}
+      alt={alt}
+      widths={widths}
+      width={Math.min(src.width, 1920)}
+      sizes={sizes}
+      formats={['avif', 'webp']}
+      fallbackFormat="jpg"
+      quality={60}
+      loading={nezabavno ? 'eager' : 'lazy'}
+      fetchpriority={nezabavno ? 'high' : undefined}
+      decoding="async"
+    />
+  </span>
+  {merka && <Merka posoka={merka} />}
+</span>
+
+<style>
+  .oz { position: relative; display: block; }
+  .list { display: block; overflow: hidden; }
+</style>
