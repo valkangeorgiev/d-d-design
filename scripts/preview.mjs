@@ -47,9 +47,9 @@ function sendFile(req, res, file, status = 200) {
     res.writeHead(status, { ...headers, 'Content-Encoding': 'br', 'Content-Length': body.length, Vary: 'Accept-Encoding' });
     return res.end(req.method === 'HEAD' ? undefined : body);
   }
-  const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range ?? '');
+  const range = status === 200 && /^bytes=(\d+)-(\d*)$/.exec(req.headers.range ?? '');
   const start = range ? Number(range[1]) : 0;
-  const end = range?.[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+  const end = range && range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
   if (range && start > end) {
     res.writeHead(416, { 'Content-Range': `bytes */${size}` });
     return res.end();
@@ -90,6 +90,6 @@ createServer(async (req, res) => {
     res.end();
   }
 }).on('error', (error) => {
-  console.error(error.code === 'EADDRINUSE' ? `✗ Порт ${port} е зает. Опитайте с друг: npm run preview -- ${port + 1}` : error);
+  console.error(error.code === 'EADDRINUSE' ? `✗ Порт ${port} е зает. Опитайте с друг, например: npm run preview -- 4500` : error);
   process.exit(1);
 }).listen(port, () => console.log(`Сайтът е на http://localhost:${port}/`));

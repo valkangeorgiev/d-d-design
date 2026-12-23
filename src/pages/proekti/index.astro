@@ -17,7 +17,7 @@ const vidove = Object.entries(KATEGORII).map(([id, ime]) => ({ id, ime, broy: in
       <h1>Готови проекти</h1>
       <p class="uvod">Снимките са от домовете на клиентите. При повечето проекти ще намерите и имената на материалите, за да ги посочите направо.</p>
     </header>
-    <div class="filtar" role="group" aria-label="Покажи само" data-filtar hidden>
+    <div class="filtar" role="group" aria-label="Покажи само" data-filtar>
       <button type="button" data-vid="" aria-pressed="true">Всички</button>
       {vidove.map((v) => <button type="button" data-vid={v.id} aria-pressed="false">{v.ime}</button>)}
     </div>
@@ -45,7 +45,6 @@ const vidove = Object.entries(KATEGORII).map(([id, ime]) => ({ id, ime, broy: in
   };
   const fromUrl = () => new URLSearchParams(location.search).get('vid') ?? '';
 
-  bar.hidden = false;
   apply(fromUrl(), false);
   bar.addEventListener('click', (event) => {
     const button = (event.target as Element).closest('button');
@@ -59,8 +58,9 @@ const vidove = Object.entries(KATEGORII).map(([id, ime]) => ({ id, ime, broy: in
 <style>
   .glava { padding-block: clamp(1.5rem, 4vw, 4rem) clamp(1.5rem, 3vw, 2.5rem); }
   h1 { font-size: var(--t-xl); }
-  .filtar { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: clamp(2rem, 4vw, 3.5rem); }
-  .filtar[hidden] { display: none; }
+  .filtar { display: none; flex-wrap: wrap; gap: 0.5rem; margin-bottom: clamp(2rem, 4vw, 3.5rem); }
+  /* Без JavaScript филтърът не работи и не се показва. Мястото му е запазено още преди скриптът да тръгне */
+  :global(.js) .filtar { display: flex; }
   .filtar button { min-height: 2.75rem; padding: 0.4rem 1.1rem; border: 1.5px solid var(--grafit); border-radius: 3px; background: none; font-weight: 600; cursor: pointer; }
   .filtar button:hover { background: var(--len); }
   .filtar button[aria-pressed='true'] { background: var(--grafit); color: var(--krem); }

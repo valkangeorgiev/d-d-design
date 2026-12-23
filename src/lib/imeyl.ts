@@ -1,4 +1,4 @@
-import { PHOTO_TYPES, type Zapitvane } from './zapitvane';
+import { photoExtension, type Zapitvane } from './zapitvane';
 
 interface Nastroyki { klyuch: string; ot: string; do: string[] }
 
@@ -12,7 +12,7 @@ export async function sendInquiry(z: Zapitvane, { klyuch, ot, do: to }: Nastroyk
     z.saobshtenie && `\n${z.saobshtenie}`,
   ].filter(Boolean);
   const attachments = z.snimka
-    ? [{ filename: `snimka.${PHOTO_TYPES[z.snimka.type]}`, content: Buffer.from(await z.snimka.arrayBuffer()).toString('base64') }]
+    ? [{ filename: `snimka.${photoExtension(z.snimka)}`, content: Buffer.from(await z.snimka.arrayBuffer()).toString('base64') }]
     : undefined;
 
   const response = await fetch('https://api.resend.com/emails', {

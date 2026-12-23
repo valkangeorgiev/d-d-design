@@ -33,10 +33,11 @@ function setup(form: HTMLFormElement): void {
   const done = find('[data-uspeh]');
   const label = submit.textContent!;
   const phone = form.dataset.telefon!;
+  const removePhoto = find<HTMLButtonElement>('[data-mahni-snimka]');
   const control = (name: Pole) => form.elements.namedItem(name) as HTMLInputElement;
   let busy = false;
   let checked = false;
-  /** Проблем със снимката, който се вижда чак при изпращане. Стои, докато не се избере друга. */
+  /** Проблем със снимката, който се вижда чак при изпращане. Стои на екрана до следващия опит или друга снимка. */
   let photoError = '';
 
   // Проверяваме сами, за да са съобщенията на български и до самото поле
@@ -58,6 +59,8 @@ function setup(form: HTMLFormElement): void {
     busy = value;
     submit.setAttribute('aria-disabled', String(value));
     submit.textContent = value ? 'Изпращаме…' : label;
+    control('snimka').disabled = value;
+    removePhoto.disabled = value;
   };
   const finish = (demo: boolean) => {
     find('[data-uspeh-zaglavie]').textContent = demo ? 'Демо версия: запитването не е изпратено' : 'Получихме запитването ви';
@@ -74,10 +77,17 @@ function setup(form: HTMLFormElement): void {
   const check = (data: FormData): Greshki => ({ ...validate(readForm(data)), ...(photoError && { snimka: photoError }) });
   const showFile = () => {
     photoError = '';
-    find('[data-fayl-ime]').textContent = control('snimka').files?.[0]?.name ?? '';
+    const file = control('snimka').files?.[0];
+    find('[data-fayl-ime]').textContent = file?.name ?? '';
+    removePhoto.hidden = !file;
     if (checked) show(check(new FormData(form)));
   };
   control('snimka').addEventListener('change', showFile);
+  removePhoto.addEventListener('click', () => {
+    control('snimka').value = '';
+    showFile();
+    control('snimka').focus();
+  });
 
   form.addEventListener('input', () => { if (checked) show(check(new FormData(form))); });
 
@@ -86,6 +96,7 @@ function setup(form: HTMLFormElement): void {
     if (busy) return;
     checked = true;
     status.textContent = '';
+    photoError = '';
     const data = new FormData(form);
     const errors = check(data);
     show(errors);
@@ -100,6 +111,7 @@ function setup(form: HTMLFormElement): void {
         const small = await shrink(snimka).catch(() => snimka);
         photoError = photoProblem(small) ?? '';
         if (photoError) {
+          setBusy(false); // изключено поле не приема фокус
           show({ snimka: photoError });
           return focusFirst({ snimka: photoError });
         }
@@ -109,6 +121,7 @@ function setup(form: HTMLFormElement): void {
       timer = window.setTimeout(() => abort.abort(), snimka ? TIMEOUT_MS.photo : TIMEOUT_MS.plain);
       const response = await fetch(form.action, { method: 'POST', body: data, headers: { Accept: 'application/json' }, signal: abort.signal });
       const answer = (await response.json()) as Otgovor;
+      setBusy(false);
       if (answer.rezultat === 'greshki') { show(answer.greshki); focusFirst(answer.greshki); }
       else if (answer.rezultat === 'neuspeh') status.textContent = answer.saobshtenie;
       else finish(answer.rezultat === 'demo');

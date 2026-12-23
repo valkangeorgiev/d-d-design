@@ -63,7 +63,10 @@ def read_frames(video, count):
     """
     frames = []
     try:
-        total, _ = imageio_ffmpeg.count_frames_and_secs(str(video))
+        # Брои се същото четене: при видео от телефон ffmpeg повтаря или пропуска кадри и общият брой е друг
+        counting = imageio_ffmpeg.read_frames(str(video), pix_fmt="bgr24")
+        next(counting)
+        total = sum(1 for _ in counting)
         wanted = min(count or MAX_FRAMES, total)
         chosen = {round(i * (total - 1) / max(1, wanted - 1)) for i in range(wanted)}
         gen = imageio_ffmpeg.read_frames(str(video), pix_fmt="bgr24")
@@ -194,13 +197,16 @@ def replace_frames(new, manifest):
     """Сменя кадрите. Ако нещо не може да се запише, връща старите."""
     with tempfile.TemporaryDirectory(prefix="hero-staro-") as backup:
         old = Path(backup)
+        old_manifest = MANIFEST.read_bytes() if MANIFEST.exists() else None
         if OUT.exists():
             shutil.copytree(OUT, old, dirs_exist_ok=True)
         try:
             fill(new)
             MANIFEST.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-        except OSError:
+        except BaseException:  # и при прекъсване с Ctrl+C
             fill(old)
+            if old_manifest is not None:
+                MANIFEST.write_bytes(old_manifest)
             raise
 
 

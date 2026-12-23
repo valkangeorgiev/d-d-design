@@ -56,7 +56,9 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   if (Object.keys(errors).length > 0) return reply(422, { rezultat: 'greshki', greshki: errors });
 
   const key = env('RESEND_API_KEY');
-  const to = (env('ZAPITVANE_DO') ?? site.email ?? '').split(',').map((address) => address.trim()).filter(Boolean);
+  const addresses = (list: string | null | undefined) => (list ?? '').split(/[,;]/).map((address) => address.trim()).filter(Boolean);
+  const own = addresses(env('ZAPITVANE_DO'));
+  const to = own.length > 0 ? own : addresses(site.email);
   if (!key && site.demo) return reply(200, { rezultat: 'demo' });
   if (!key || to.length === 0) {
     console.error(`Запитванията от сайта не се изпращат: липсва ${key ? 'ZAPITVANE_DO или imeyl в src/data/firma.ts' : 'RESEND_API_KEY'}.`);

@@ -14,8 +14,8 @@ export const LIMITS = { ime: 80, telefon: 30, saobshtenie: 2000, proekt: 120, sn
 /** Под толкова време от отварянето на страницата формуляр попълва само робот. */
 export const MIN_FILL_MS = 2500;
 /** Снимките, които изпращаме, и разширението, с което пристигат. */
-export const PHOTO_TYPES: Record<string, string> = {
-  'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/heic': 'heic', 'image/heif': 'heif',
+const PHOTO_TYPES: Record<string, string> = {
+  'image/jpeg': 'jpg', 'image/jpg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/heic': 'heic', 'image/heif': 'heif',
 };
 
 export type Pole = 'ime' | 'telefon' | 'nuzhda' | 'saobshtenie' | 'snimka' | 'saglasie';
@@ -37,7 +37,7 @@ const text = (data: FormData, name: string) => {
   return typeof value === 'string' ? value.replace(/\r\n?/g, '\n').trim() : '';
 };
 /** Номер, копиран от контактите, носи невидими знаци и дълги тирета. */
-const cleanPhone = (value: string) => value.replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, '').replace(/[\u2010-\u2015\u2212]/g, '-').trim();
+export const cleanPhone = (value: string) => value.replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, '').replace(/[\u2010-\u2015\u2212]/g, '-').trim();
 
 export function readForm(data: FormData): Zapitvane {
   const file = data.get('snimka');
@@ -70,9 +70,16 @@ export function validate(z: Zapitvane): Greshki {
   return errors;
 }
 
+/** Някои телефони не казват вида на файла. Тогава се гледа краят на името. */
+export function photoExtension(photo: File): string | undefined {
+  if (photo.type) return PHOTO_TYPES[photo.type];
+  const end = photo.name.split('.').pop()!.toLowerCase().replace('jpeg', 'jpg');
+  return Object.values(PHOTO_TYPES).includes(end) ? end : undefined;
+}
+
 /** Проверка на снимката във вида, в който тръгва: браузърът първо я смалява, без JavaScript идва цяла. */
 export function photoProblem(photo: File): string | undefined {
-  if (!(photo.type in PHOTO_TYPES)) return 'Тази снимка не може да се отвори. Прикачете JPG или PNG.';
+  if (!photoExtension(photo)) return 'Тази снимка не може да се отвори. Прикачете JPG или PNG.';
   if (photo.size > LIMITS.snimka) return 'Снимката е твърде голяма. Изберете друга или изпратете без снимка.';
   return undefined;
 }

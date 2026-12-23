@@ -1,3 +1,4 @@
+import { cleanPhone } from './zapitvane';
 import { firma, type Primerno, type Stoynost } from '../data/firma';
 
 const isSample = (v: Stoynost): v is Primerno => typeof v !== 'string';
@@ -7,16 +8,17 @@ const confirmed = (v: Stoynost): string | null => (isSample(v) ? null : v.trim()
 /** Примерните стойности се виждат само в демото. В истинския сайт липсват, вместо да подвеждат. */
 const visible = (v: Stoynost): string | null => (isSample(v) ? (firma.demo ? v.primer : null) : confirmed(v));
 
-const phone = isSample(firma.telefon) ? firma.telefon.primer : firma.telefon.trim();
-const digits = phone.replace(/\D/g, '');
-// Хваща и случая, в който думата primer е махната, но номерът още е примерният
-const samplePhone = isSample(firma.telefon) || digits.endsWith('880000000');
+const phone = cleanPhone(isSample(firma.telefon) ? firma.telefon.primer : firma.telefon);
+// За набиране: +359 (0)88… и 00359 88… стават +359 88…
+const dial = phone.replace(/\(0\)/g, '').replace(/[^+\d]/g, '').replace(/^00/, '+');
+// Хваща и случая, в който думата primer е махната, но номерът още е примерният или е този от обяснението
+const samplePhone = isSample(firma.telefon) || /88(0000000|1234567)$/.test(dial);
 
 const stop = (why: string): never => {
   throw new Error(`\n\n✗ Сайтът не може да се публикува: ${why}\n  Отворете src/data/firma.ts и сложете истинския телефон:  telefon: '+359 88 123 4567',\n`);
 };
 if (!firma.demo && samplePhone) stop('demo е false, а телефонът още е примерният.');
-if (!/^\+?[\d\s-]+$/.test(phone) || digits.length < 8 || digits.length > 13) stop(`телефонът „${phone}“ не е един цял номер.`);
+if (!/^[+\d(][\d\s()./-]*$/.test(phone) || !/^\+?\d{8,13}$/.test(dial)) stop(`телефонът „${phone}“ не е един цял номер.`);
 
 const city = visible(firma.grad);
 const hours = visible(firma.rabotnoVreme);
@@ -27,7 +29,7 @@ export const site = {
   slogan: firma.slogan,
   region: firma.oblast,
   phone,
-  phoneHref: `tel:${phone.replace(/[^+\d]/g, '')}`,
+  phoneHref: `tel:${dial}`,
   email: visible(firma.imeyl),
   hours,
   /** Град и работно време на един ред */

@@ -70,6 +70,7 @@ const Podzaglavie = Zaglavie === 'h1' ? 'h2' : 'h3';
           <span class="fayl-buton" aria-hidden="true">Изберете снимка</span>
           <span class="fayl-ime" id="snimka-ime" data-fayl-ime></span>
         </div>
+        <button type="button" class="mahni-snimka" data-mahni-snimka hidden>Махнете снимката</button>
         <noscript><p class="podskazka">Снимката трябва да е до 3 MB.</p></noscript>
         <p class="greshka" id="snimka-g" data-greshka="snimka"></p>
       </div>
@@ -125,6 +126,7 @@ const Podzaglavie = Zaglavie === 'h1' ? 'h2' : 'h3';
   .fayl-buton { flex: none; padding: 0.6rem 1.1rem; border: 1.5px solid var(--grafit); border-radius: 3px; font-weight: 600; line-height: 1.3; }
   .fayl:hover .fayl-buton { background: var(--len); }
   .fayl input:focus-visible ~ .fayl-buton { outline: 3px solid var(--dab-tamen); outline-offset: 3px; }
+  .mahni-snimka { margin-top: 0.4rem; padding: 0.35rem 0; border: 0; background: none; font-size: 0.9375rem; text-decoration: underline; text-underline-offset: 0.22em; cursor: pointer; }
   .fayl-ime { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1rem; }
   [aria-invalid='true'] { border-color: var(--greshka) !important; box-shadow: 0 0 0 1px var(--greshka); }
   .podskazka, .kakvo { margin-top: 0.4rem; font-size: 0.9375rem; color: var(--grafit-mek); }

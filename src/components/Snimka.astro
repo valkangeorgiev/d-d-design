@@ -11,6 +11,7 @@ const widths = [...new Set([320, 480, 720, 960, 1400, 1920, Math.min(src.width, 
   src={src}
   alt={alt}
   widths={widths}
+  width={Math.min(src.width, 1920)}
   sizes={sizes}
   formats={['avif', 'webp']}
   fallbackFormat="jpg"

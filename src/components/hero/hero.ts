@@ -69,6 +69,9 @@ class Mask {
   }
 }
 
+/** Пуска браузъра да обработи скрол и докосване между тежките стъпки. */
+const breathe = () => new Promise((done) => setTimeout(done));
+
 export function startHero(root: HTMLElement): void {
   const scene = root.querySelector<HTMLElement>('[data-stsena]')!;
   const svg = root.querySelector<SVGSVGElement>('[data-skitsa]')!;
@@ -198,11 +201,14 @@ export function startHero(root: HTMLElement): void {
     raf = requestAnimationFrame(tick);
   };
   /** Без догонване: при отваряне, презареждане и завъртане. */
-  const jump = () => { measure(); readScroll(); shown = target; dirty = true; schedule(); refit(); };
+  const jump = () => { measure(); readScroll(); shown = target; dirty = true; schedule(); refitSoon(); };
 
   /** За каква големина и дебелина е начертана скицата в момента */
   let sketchKey = '';
   let smallFrames = false;
+  /** Първото зареждане е минало и вече може да се сменя големина. */
+  let ready = false;
+  let refitTimer = 0;
   const isSmall = () => scene.clientWidth < 520;
   const thickness = () => getComputedStyle(svg).getPropertyValue('--m').trim() || '1';
 
@@ -225,14 +231,27 @@ export function startHero(root: HTMLElement): void {
     try {
       const image = await loadImage(url);
       if (key === sketchKey) { lines = image; dirty = true; schedule(); }
+    } catch {
+      if (key === sketchKey) sketchKey = ''; // при следваща промяна на размера опитваме пак
     } finally { URL.revokeObjectURL(url); }
   };
 
-  /** След завъртане или разширяване: скицата в новата големина и по-едри кадри, ако вече трябват. */
-  const refit = () => {
-    if (!lines) return;
-    rasterise().catch(() => {});
-    if (smallFrames && !isSmall()) loadFrames(false);
+  /** След завъртане или разширяване: скицата в новата големина, по-едри снимка и кадри, ако вече трябват. */
+  const refit = async () => {
+    if (!ready || calm.matches) return;
+    if (smallFrames && !isSmall()) {
+      smallFrames = false;
+      loadFrames(false);
+      photo = await loadImage(root.dataset.snimka!).catch(() => photo);
+      dirty = true;
+      schedule();
+    }
+    await rasterise();
+  };
+  /** Докато прозорецът се влачи, размерът се мени на всеки кадър. Изчакваме да спре. */
+  const refitSoon = () => {
+    clearTimeout(refitTimer);
+    refitTimer = window.setTimeout(refit, 150);
   };
 
   const loadFrames = async (small: boolean) => {
@@ -265,13 +284,19 @@ export function startHero(root: HTMLElement): void {
       loadImage(`/hero/karta.png?v=${root.dataset.versiya}`),
     ]);
     const map = readMap(mapImage);
+    await breathe();
     startMask = new Mask(map.start, map, SOFT_START);
     endMask = new Mask(map.end, map, SOFT_END);
     photo = picture;
     dirty = true;
     schedule();
     // При пестене на данни снимката се появява част по част и без кадрите
-    if (!connection?.saveData) await Promise.allSettled([loadFrames(small), rasterise()]);
+    if (connection?.saveData) return;
+    await breathe();
+    await rasterise();
+    await loadFrames(small);
+    ready = true;
+    await refit(); // ако екранът се е завъртял междувременно
   };
 
   const start = () => {

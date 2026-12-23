@@ -10,7 +10,10 @@ const mostri = Object.keys(parse(readFileSync('src/data/materiali.yaml', 'utf8')
 const kategorii = Object.keys(KATEGORII) as [Kategoriya, ...Kategoriya[]];
 
 const kategoriya = z.enum(kategorii, { error: `Непознат вид мебели. Може да е: ${kategorii.join(', ')}` });
-const tekst = (pole: string) => z.string({ error: `Липсва ${pole}, или текстът не е в кавички` });
+const tekst = (pole: string) => z.string({ error: `Липсва ${pole}, или текстът не е в кавички` }).trim().min(1, { error: `${pole} е празно` });
+/** Дума без нищо след нея (snimki:) е същото като липсваща. */
+const spisak = <T extends z.ZodType>(red: T, pole: string) =>
+  z.array(red, { error: `Под ${pole} всеки ред започва с тире` }).nullish().transform((v) => v ?? []);
 
 const proekti = defineCollection({
   loader: glob({
@@ -25,15 +28,13 @@ const proekti = defineCollection({
     opisanie: tekst('opisanie'),
     tekst: tekst('tekst'),
     izbran: z.number({ error: 'izbran е число, например izbran: 1' }).int().positive({ error: 'izbran започва от 1' }).optional(),
-    korici: z.partialRecord(kategoriya, z.number().int().positive()).default({}),
-    materiali: z
-      .array(z.strictObject({
-        mostra: z.string().refine((id) => mostri.includes(id), { error: 'Няма такъв материал в src/data/materiali.yaml' }),
-        kade: z.string().optional(),
-      }))
-      .default([]),
-    snimki: z.array(z.string()).default([]),
-    klipove: z.array(z.string().refine((id) => Object.hasOwn(klipove, id), { error: 'Няма такъв клип в src/data/klipove.ts' })).default([]),
+    korici: z.partialRecord(kategoriya, z.number({ error: 'korici иска номер на снимка, например { spalni: 3 }' }).int().positive(), { error: 'korici се пише така: { spalni: 3 }' }).nullish().transform((v) => v ?? {}),
+    materiali: spisak(z.strictObject({
+      mostra: tekst('mostra').refine((id) => mostri.includes(id), { error: 'Няма такъв материал в src/data/materiali.yaml' }),
+      kade: tekst('kade').optional(),
+    }, { error: 'Материал се пише така: - { mostra: byal-mat, kade: "вратички" }' }), 'materiali'),
+    snimki: spisak(tekst('описание на снимка'), 'snimki'),
+    klipove: spisak(z.string().refine((id) => Object.hasOwn(klipove, id), { error: 'Няма такъв клип в src/data/klipove.ts' }), 'klipove'),
   }),
 });
 
