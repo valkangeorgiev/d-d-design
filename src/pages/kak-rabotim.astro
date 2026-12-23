@@ -1,6 +1,7 @@
 ---
 import Layout from '@/layouts/Layout.astro';
 import Risunka from '@/components/Risunka.astro';
+import Chertezh from '@/components/Chertezh.astro';
 import Snimka from '@/components/Snimka.astro';
 import Trohi from '@/components/Trohi.astro';
 import Vaprosi from '@/components/Vaprosi.astro';
@@ -17,9 +18,12 @@ const vkashti = photoOf('tv-sektsiya-s-letvi', 2, here);
 <Layout title="Как работим: от замерването до монтажа | D&D Design" description="Пет стъпки до готовите мебели: разговор, оглед и замерване, 3D проект, изработка в собствен цех, доставка и монтаж. Вижте какво става на всяка." trohi={trohi}>
   <div class="obvivka">
     <Trohi trohi={trohi} />
-    <header class="glava">
-      <h1>Как работим</h1>
-      <p class="uvod">Пет стъпки от първото обаждане до готовите мебели. На третата вече виждате какво ще получите.</p>
+    <header class="glava s-chertezh" style="--w:clamp(16rem, 27vw, 30rem);--wm:15rem">
+      <div>
+        <h1>Как работим</h1>
+        <p class="uvod">Пет стъпки от първото обаждане до готовите мебели. На третата вече виждате какво ще получите.</p>
+      </div>
+      <Chertezh ime="zamervane" />
     </header>
     <ol class="stapki">
       {stapki.map((s) => (
@@ -33,8 +37,13 @@ const vkashti = photoOf('tv-sektsiya-s-letvi', 2, here);
 
   <section class="sektsiya tamno sravnenie">
     <div class="obvivka">
+      <div class="s-chertezh" style="--w:clamp(17rem, 26vw, 29rem);--wm:16rem">
+      <div>
       <h2>Първо на екрана, после на стената</h2>
       <p class="uvod">Вляво е визуализацията на една ТВ секция, вдясно е готовата секция на стената.</p>
+      </div>
+      <Chertezh ime="tv" />
+      </div>
       <div class="dve">
         <figure><Snimka src={naProekta.src} alt={naProekta.alt} sizes="(min-width: 900px) 40vw, 44vw" /><figcaption class="belezhka">на проекта</figcaption></figure>
         <figure><Snimka src={vkashti.src} alt={vkashti.alt} sizes="(min-width: 900px) 40vw, 44vw" /><figcaption class="belezhka">вкъщи</figcaption></figure>
@@ -43,7 +52,10 @@ const vkashti = photoOf('tv-sektsiya-s-letvi', 2, here);
   </section>
 
   <section class="sektsiya obvivka prigotvi">
-    <h2>Какво да подготвите за разговора</h2>
+    <div class="s-chertezh" style="--w:clamp(17rem, 27vw, 30rem);--wm:17rem">
+      <h2>Какво да подготвите за разговора</h2>
+      <Chertezh ime="plan" />
+    </div>
     <ul>
       <li><strong>Размерите на стаята,</strong> дори приблизителни. Точните взимаме ние.</li>
       <li><strong>Снимка или скица,</strong> на която се виждат прозорецът, вратата и тръбите.</li>
@@ -57,7 +69,7 @@ const vkashti = photoOf('tv-sektsiya-s-letvi', 2, here);
 </Layout>
 
 <style>
-  .glava { padding-block: clamp(1.5rem, 4vw, 4rem) clamp(1rem, 3vw, 2.5rem); }
+  .glava { align-items: center; padding-block: clamp(1.5rem, 4vw, 4rem) clamp(1rem, 3vw, 2.5rem); }
   h1 { font-size: var(--t-xl); }
   .stapki { position: relative; max-width: 72rem; }
   .stapki li { display: grid; grid-template-columns: clamp(6rem, 22vw, 18rem) minmax(0, 1fr); gap: clamp(1.25rem, 6vw, 7rem); align-items: center; padding-block: clamp(1.5rem, 3.5vw, 3.25rem); }

@@ -1,0 +1,28 @@
+---
+import { chertezhi } from '@/lib/chertezhi';
+import { doorPath } from '@/lib/vrata';
+/** Чертеж на заден план, който се сглобява при скрол (scripts/sglobyavane.ts). Без скрипт стои сглобен и отворен. */
+interface Props { ime: keyof typeof chertezhi; class?: string }
+const { ime, class: klas } = Astro.props;
+const { viewBox, chasti } = chertezhi[ime];
+---
+
+<svg class:list={['chertezh', klas]} viewBox={viewBox} data-chertezh aria-hidden="true">
+  {chasti.map((c) => (
+    <g data-chast={JSON.stringify([c.ot, c.kade, c.posle ?? [0, 0], c.vrata])} transform={c.posle && `translate(${c.posle.map((v) => v.toFixed(1)).join(' ')})`}>
+      {c.vrata && <path d={doorPath(c.vrata, 1)} />}
+      {c.steni.map((d) => <path d={d} />)}
+      {c.linii && <path class:list={['linii', { chertane: !c.steni.length && !c.ot[0] && !c.ot[1] }]} d={c.linii} pathLength="1" />}
+    </g>
+  ))}
+</svg>
+
+<style>
+  .chertezh { display: block; overflow: visible; pointer-events: none; fill: var(--fon); stroke: var(--grafit); stroke-width: 1.2; stroke-linejoin: round; stroke-linecap: round; }
+  .chertezh path { vector-effect: non-scaling-stroke; }
+  .chertezh .linii { fill: none; }
+  /* Изчертаваната линия се мери в единиците на чертежа, иначе пунктирът се разминава */
+  .chertezh .chertane { vector-effect: none; stroke-width: 0.95; }
+  @media (prefers-reduced-motion: no-preference) { :global(.js) .chertezh:not([data-gotov]) { visibility: hidden; } }
+  :global(.tamno) .chertezh { stroke: var(--dab); }
+</style>

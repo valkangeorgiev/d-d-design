@@ -1,5 +1,6 @@
 ---
 import Layout from '@/layouts/Layout.astro';
+import Chertezh from '@/components/Chertezh.astro';
 import Klipove from '@/components/Klipove.astro';
 import Mostri from '@/components/Mostri.astro';
 import Podredba from '@/components/Podredba.astro';
@@ -24,6 +25,8 @@ const t = kategoriiTekst[kategoriya];
 const list = inCategory(kategoriya);
 const edin = list.length === 1 ? list[0] : undefined;
 const kuhni = kategoriya === 'kuhni';
+/** Чертежът до съветите показва мебелта, за която е страницата */
+const chertezh = ({ kuhni: 'plan', garderobi: 'garderob', spalni: 'leglo', antreta: 'antre', 'tv-sektsii': 'tv' } as const)[kategoriya];
 const trohi = [{ ime: KATEGORII[kategoriya], href: `/${kategoriya}/` }];
 const grupi = [
   { ime: 'Дърво', vid: 'darvo' },
@@ -67,7 +70,10 @@ const bar = projectBySlug('kuhnya-hikori-navona', 'src/pages/[kategoriya].astro'
 
   <section class="sektsiya cherta saveti">
     <div class="obvivka">
-      <h2>{t.zaglavieSaveti}</h2>
+      <div class="s-chertezh" style={kategoriya === 'antreta' ? '--w:clamp(13rem, 19vw, 21rem);--wm:12rem' : '--w:clamp(17rem, 26vw, 29rem);--wm:16rem'}>
+        <h2>{t.zaglavieSaveti}</h2>
+        <Chertezh ime={chertezh} />
+      </div>
       <dl style={`--k:${t.saveti.length}`}>
         {t.saveti.map((s) => <div><dt>{s.ime}</dt><dd>{s.tekst}</dd></div>)}
       </dl>
@@ -78,8 +84,13 @@ const bar = projectBySlug('kuhnya-hikori-navona', 'src/pages/[kategoriya].astro'
     <>
       <section class="sektsiya cherta" id="materiali">
         <div class="obvivka">
+          <div class="s-chertezh" style="--w:clamp(17rem, 27vw, 30rem);--wm:17rem">
+          <div>
           <h2>Материалите от нашите проекти</h2>
           <p class="uvod">Това са материали, които сме влагали в мебелите от снимките. Изборът е по-голям и се уточнява с проекта.</p>
+          </div>
+          <Chertezh ime="mostri" />
+          </div>
           {grupi.map((g) => (
             <div class="grupa"><h3>{g.ime}</h3><Mostri materiali={materiali.filter((m) => m.vid === g.vid)} /></div>
           ))}
@@ -87,8 +98,13 @@ const bar = projectBySlug('kuhnya-hikori-navona', 'src/pages/[kategoriya].astro'
       </section>
       <section class="sektsiya tamno otvatre">
         <div class="obvivka">
+          <div class="s-chertezh" style="--w:clamp(17rem, 25vw, 28rem);--wm:16rem">
+          <div>
           <h2>Отворени шкафове</h2>
           <p class="uvod">Кадри от две готови кухни, едната е <a href={bar.href}>тази с бара</a>.</p>
+          </div>
+          <Chertezh ime="vratichki" />
+          </div>
           <Klipove ids={Object.keys(klipove)} />
         </div>
       </section>
@@ -121,7 +137,7 @@ const bar = projectBySlug('kuhnya-hikori-navona', 'src/pages/[kategoriya].astro'
   dt { font-family: var(--zaglavie); font-weight: 500; font-size: var(--t-m); line-height: 1.25; }
   dd { margin-top: 0.5rem; }
   .grupa { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: 1.25rem 2rem; margin-top: clamp(2.25rem, 4vw, 3.75rem); }
-  .otvatre .uvod { margin-bottom: 3rem; }
+  .otvatre .s-chertezh { margin-bottom: 3rem; }
   @media (max-width: 1099.98px) { dl > div::before { right: 0; } dl { grid-template-columns: 1fr 1fr; } .grupa { grid-template-columns: 1fr; } }
   @media (max-width: 899.98px) { .edin { grid-template-columns: 1fr; } .edin-tekst { position: static; } }
   @media (max-width: 640px) { dl { grid-template-columns: 1fr; } .glava { display: grid; } .glava :global(.glava-risunka) { width: 11rem; } }

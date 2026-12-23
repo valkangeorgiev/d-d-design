@@ -1,5 +1,6 @@
 ---
 import Ikona from '../Ikona.astro';
+import Chertezh from '../Chertezh.astro';
 import Obadete from '../Obadete.astro';
 import ProektKarta from '../ProektKarta.astro';
 import { izbraniKuhni } from '@/lib/proekti';
@@ -8,9 +9,12 @@ const sizes = '(min-width: 1800px) 32vw, (min-width: 900px) 44vw, 92vw';
 
 <section class="sektsiya">
   <div class="obvivka">
-    <div class="glava">
-      <h2>Кухни от домовете на клиентите&nbsp;ни</h2>
-      <p class="uvod">Снимани на място, в домовете, за които са направени.</p>
+    <div class="glava s-chertezh" style="--w:clamp(17rem, 25vw, 28rem);--wm:16rem">
+      <div>
+        <h2>Кухни от домовете на клиентите&nbsp;ни</h2>
+        <p class="uvod">Снимани на място, в домовете, за които са направени.</p>
+      </div>
+      <Chertezh ime="kuhnya" />
     </div>
     <ul class="kuhni">
       {izbraniKuhni.map((p, i) => <li><ProektKarta proekt={p} kategoriya="kuhni" sizes={sizes} merka={i === 0 ? 'visochina' : undefined} /></li>)}
@@ -21,12 +25,14 @@ const sizes = '(min-width: 1800px) 32vw, (min-width: 900px) 44vw, 92vw';
 </section>
 
 <style>
-  .glava { max-width: 46rem; }
   .kuhni { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2.5rem, 5vw, 5rem) clamp(1.5rem, 6vw, 7rem); margin-top: clamp(2.5rem, 5vw, 5rem); }
   .vsichki { margin-block: clamp(2rem, 4vw, 3.5rem) clamp(3rem, 6vw, 6rem); }
   .vsichki a { display: inline-flex; align-items: center; gap: 0.6rem; padding-block: 0.6rem; font-weight: 600; }
   /* Разместени редове, като снимки, оставени на масата */
   @media (min-width: 900px) and (max-width: 1799.98px) {
+    /* Чертежът слиза в празното над втората колона */
+    .glava { align-items: start; }
+    .glava :global(.chertezh) { margin-bottom: calc(-1 * clamp(3rem, 9vw, 9rem)); }
     li:nth-child(odd) { padding-right: clamp(0rem, 3vw, 4rem); }
     li:nth-child(even) { margin-top: clamp(4rem, 11vw, 11rem); margin-bottom: calc(-1 * clamp(4rem, 11vw, 11rem)); }
     .vsichki { margin-top: clamp(5rem, 9vw, 9rem); }

@@ -1,5 +1,6 @@
 ---
 import { Image } from 'astro:assets';
+import Chertezh from '../Chertezh.astro';
 import Ikona from '../Ikona.astro';
 import { projectBySlug } from '@/lib/proekti';
 const redove = ['kuhnya-hikori-navona', 'kuhnya-canella-dusk-blue', 'kuhnya-spalnya-dab-taros', 'kuhnya-siv-beton-kesten'].map((slug) => projectBySlug(slug, 'src/components/nachalo/Tsvetove.astro'));
@@ -7,9 +8,12 @@ const redove = ['kuhnya-hikori-navona', 'kuhnya-canella-dusk-blue', 'kuhnya-spal
 
 <section class="sektsiya cherta">
   <div class="obvivka">
-    <div class="glava">
+    <div class="s-chertezh" style="--w:clamp(18rem, 29vw, 32rem);--wm:18rem">
+      <div>
       <h2>Цветове, които вече стоят добре заедно</h2>
       <p class="uvod">Всяка редица е от една готова кухня. Отворете я и вижте как изглеждат същите материали на стената, на дневна светлина и под лампите.</p>
+      </div>
+      <Chertezh ime="mostri" />
     </div>
     <ul>
       {redove.map((p) => (
@@ -32,7 +36,6 @@ const redove = ['kuhnya-hikori-navona', 'kuhnya-canella-dusk-blue', 'kuhnya-spal
 </section>
 
 <style>
-  .glava { max-width: 46rem; }
   ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2.25rem, 4vw, 4rem) clamp(1.5rem, 6vw, 7rem); margin-top: clamp(2.5rem, 5vw, 4.5rem); }
   a { display: block; text-decoration: none; }
   .parcheta { display: grid; grid-template-columns: repeat(3, 1fr); }

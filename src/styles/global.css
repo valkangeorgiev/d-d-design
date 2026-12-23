@@ -68,6 +68,11 @@ html { scrollbar-color: var(--dab) var(--krem); }
 .cherta::before { content: ''; position: absolute; inset: -0.55rem max(var(--pole), calc((100% - var(--shirina)) / 2)) auto; height: 1.1rem; background: var(--dab); mask: var(--merka-shirina); }
 /* След светла секция смяната на фона стига, линията е само между две тъмни */
 main:not(:has(> .tamno:last-child)) + .cherta::before { display: none; }
+/* Заглавие с чертеж до него. Частите минават зад снимките, докато се сглобяват */
+.s-chertezh { display: grid; grid-template-columns: minmax(0, 46rem) auto; justify-content: space-between; align-items: end; gap: 2rem clamp(2rem, 6vw, 7rem); max-width: none; }
+.sektsiya:has(.chertezh) { isolation: isolate; }
+.s-chertezh > .chertezh { width: var(--w); z-index: -1; position: relative; }
+@media (max-width: 899.98px) { .s-chertezh { grid-template-columns: minmax(0, 1fr); } .s-chertezh > .chertezh { width: min(var(--wm, 17rem), 100%); margin: 1.25rem auto 0.5rem; } }
 .merka { display: block; height: 1.1rem; pointer-events: none; }
 .merka::before { content: ''; display: block; width: 100%; height: 100%; background: var(--dab); mask: var(--merka-shirina); }
 .merka.visochina { width: 1.1rem; height: auto; }

@@ -1,5 +1,6 @@
 ---
 import Klipove from '../Klipove.astro';
+import Chertezh from '../Chertezh.astro';
 import Merka from '../Merka.astro';
 import Obadete from '../Obadete.astro';
 import Snimka from '../Snimka.astro';
@@ -10,9 +11,12 @@ const kadri = otvoreno.map((o) => ({ ...o, href: projectBySlug(o.proekt, 'src/da
 
 <section class="sektsiya tamno otvatre">
   <div class="obvivka">
-    <div class="glava">
-      <h2>Най-удобното е зад вратичките</h2>
-      <p class="uvod">Снимахме няколко от кухните отвътре. Такива механизми могат да се предвидят и във вашата, докато е още на проект.</p>
+    <div class="glava s-chertezh" style="--w:clamp(17rem, 25vw, 28rem);--wm:16rem">
+      <div>
+        <h2>Най-удобното е зад вратичките</h2>
+        <p class="uvod">Снимахме няколко от кухните отвътре. Такива механизми могат да се предвидят и във вашата, докато е още на проект.</p>
+      </div>
+      <Chertezh ime="vratichki" />
     </div>
     <Klipove ids={Object.keys(klipove)} />
     <Merka class="mezhdu" />
@@ -29,7 +33,7 @@ const kadri = otvoreno.map((o) => ({ ...o, href: projectBySlug(o.proekt, 'src/da
 </section>
 
 <style>
-  .glava { max-width: 44rem; margin-bottom: clamp(2.25rem, 4.5vw, 4rem); }
+  .glava { margin-bottom: clamp(2.25rem, 4.5vw, 4rem); }
   .kadri { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem clamp(1.5rem, 5vw, 6rem); margin-top: clamp(2rem, 4vw, 4rem); }
   .otvatre :global(.mezhdu) { margin-top: clamp(2rem, 4vw, 4rem); }
   .kadri li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1rem, 2vw, 2rem); align-items: end; }

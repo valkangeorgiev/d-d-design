@@ -1,6 +1,7 @@
 ---
 import { getImage } from 'astro:assets';
 import Layout from '@/layouts/Layout.astro';
+import Chertezh from '@/components/Chertezh.astro';
 import Klipove from '@/components/Klipove.astro';
 import Mostri from '@/components/Mostri.astro';
 import ProektKarta from '@/components/ProektKarta.astro';
@@ -59,7 +60,7 @@ const og = await getImage({ src: parva.src, width: ogWidth, height: Math.round((
     )}
     {proekt.klipove.length > 0 && (
       <section class="klip-red" aria-labelledby="otvatre">
-        <h2 id="otvatre">Отвътре</h2>
+        <div class="klip-glava"><h2 id="otvatre">Отвътре</h2><Chertezh ime="vratichki" /></div>
         <Klipove ids={proekt.klipove} />
       </section>
     )}
@@ -76,6 +77,9 @@ const og = await getImage({ src: parva.src, width: ogWidth, height: Math.round((
 </Layout>
 
 <style>
+  .klip-red { isolation: isolate; }
+  .klip-glava :global(.chertezh) { position: relative; z-index: -1; width: clamp(14rem, 21vw, 24rem); margin-top: clamp(1.75rem, 4vw, 4rem); }
+  @media (max-width: 899.98px) { .klip-glava :global(.chertezh) { width: 15rem; margin: 1.5rem auto; } }
   .gore { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 2rem clamp(2rem, 5vw, 6rem); align-items: start; padding-top: clamp(1.25rem, 2.5vw, 2.5rem); }
   .parva :global(img) { width: 100%; max-height: calc(100svh - var(--hedar) - 3rem); object-fit: cover; }
   .tekst { position: sticky; top: calc(var(--hedar) + 1.5rem); }

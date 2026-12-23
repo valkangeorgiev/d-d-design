@@ -1,0 +1,264 @@
+import { doorPath, type Vrata } from './vrata';
+
+/** Чертежи на мебели в изометрия, разделени на части, които се сглобяват при скрол. */
+type P3 = [number, number, number];
+export interface Chast {
+  /** Стени отзад напред; всяка е запълнена с фона, за да закрива зад себе си */
+  steni: string[];
+  linii?: string;
+  vrata?: Vrata;
+  /** Откъде идва частта и къде отива накрая (в единици на чертежа) */
+  ot: [number, number];
+  posle?: [number, number];
+  /** В кой отрязък от скрола се движи, от 0 до 1 */
+  kade: [number, number];
+}
+export interface Chertezh { viewBox: string; chasti: Chast[] }
+
+const C = Math.cos(Math.PI / 6);
+const n = (v: number) => v.toFixed(1);
+/** x върви надясно и надолу, y наляво и надолу, z нагоре. Лицето на мебелта гледа по y. */
+const iso = ([x, y, z]: P3): [number, number] => [(x - y) * C, (x + y) / 2 - z];
+const path = (pts: P3[], close = true) => pts.map((p, i) => `${i ? 'L' : 'M'}${iso(p).map(n).join(' ')}`).join('') + (close ? 'Z' : '');
+
+function box(x0: number, x1: number, y0: number, y1: number, z0: number, z1: number): string[] {
+  return [
+    path([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]]),
+    path([[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]]),
+    path([[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]]),
+  ];
+}
+/** Отворена отгоре кутия: тялото на чекмедже. */
+function tray(x0: number, x1: number, y0: number, y1: number, z0: number, z1: number): string[] {
+  const t = 2;
+  return [
+    ...box(x0, x1, y0, y1, z0, z1),
+    path([[x0 + t, y0 + t, z1], [x1 - t, y0 + t, z1], [x1 - t, y1 - t, z1], [x0 + t, y1 - t, z1]]),
+  ];
+}
+const handle = (x0: number, x1: number, y: number, z: number) => path([[x0, y, z], [x1, y, z]], false);
+const move = (dx: number, dy: number, dz: number): [number, number] => iso([dx, dy, dz]);
+
+function frame(chasti: Chast[], pad = 6): string {
+  let [a, b, c, d] = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const { steni, linii = '', vrata } of chasti) {
+    for (const [, x, y] of (steni.join('') + linii + (vrata ? doorPath(vrata, 1) : '')).matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)) {
+      a = Math.min(a, +x); b = Math.min(b, +y); c = Math.max(c, +x); d = Math.max(d, +y);
+    }
+  }
+  return [a - pad, b - pad, c - a + 2 * pad, d - b + 2 * pad].map(n).join(' ');
+}
+
+function garderob(): Chertezh {
+  const [W, D, H] = [120, 46, 150];
+  const shelf = (z: number, k: number): Chast => ({ steni: box(2, 58, 2, D - 4, z, z + 2), ot: move(0, 70 + k * 12, 0), kade: [0.3 + k * 0.05, 0.68 + k * 0.05] });
+  const rail = path([[61, 22, 128], [W - 2, 22, 128]], false);
+  const hanger = (x: number) => path([[x, 22, 128], [x, 22, 122], [x, 8, 114], [x, 36, 114], [x, 22, 122]], false);
+  const chasti: Chast[] = [
+    { steni: box(0, W, 0, 2, 0, H), ot: move(0, -60, 0), kade: [0, 0.35] },
+    { steni: box(0, W, 0, D, 0, 3), ot: move(0, 0, -34), kade: [0.04, 0.4] },
+    { steni: box(0, 2, 0, D, 0, H), ot: move(-54, 0, 0), kade: [0.08, 0.46] },
+    shelf(34, 0), shelf(64, 1), shelf(94, 2), shelf(122, 3),
+    { steni: box(58, 60, 2, D - 3, 3, H), ot: move(0, 0, 60), kade: [0.2, 0.56] },
+    { steni: [...tray(62, W - 4, 4, D - 4, 4, 20)], ot: move(0, 80, 0), posle: move(0, 26, 0), kade: [0.45, 0.8] },
+    { steni: [], linii: rail + hanger(74) + hanger(84) + hanger(97) + hanger(106), ot: move(0, 0, 44), kade: [0.5, 0.85] },
+    { steni: box(W - 2, W, 0, D, 0, H), ot: move(58, 0, 0), kade: [0.3, 0.7] },
+    { steni: box(-1, W + 1, -1, D + 1, H, H + 4), ot: move(0, 0, 46), kade: [0.6, 0.94] },
+    { steni: [], vrata: [0, 60, 1, D, 2, H - 1, 105], ot: move(-86, 0, 0), kade: [0.66, 1] },
+  ];
+  return { viewBox: frame(chasti), chasti };
+}
+
+function kuhnya(): Chertezh {
+  const D = 56;
+  const base = (x: number, w: number, k: number, lines: string): Chast => ({ steni: box(x, x + w, 0, D, 0, 72), linii: lines, ot: move(30 + k * 26, 66, 0), kade: [0.08 + k * 0.08, 0.46 + k * 0.08] });
+  const upper = (x: number, w: number, k: number): Chast => ({ steni: box(x, x + w, 0, 32, 118, 164), linii: path([[x + w / 2, 32, 118], [x + w / 2, 32, 164]], false), ot: move(0, 0, 50 + k * 14), kade: [0.4 + k * 0.08, 0.76 + k * 0.08] });
+  const y = D;
+  const rows = (x: number, w: number) => path([[x, y, 24], [x + w, y, 24]], false) + path([[x, y, 48], [x + w, y, 48]], false) + handle(x + w / 2 - 9, x + w / 2 + 9, y, 67) + handle(x + w / 2 - 9, x + w / 2 + 9, y, 43) + handle(x + w / 2 - 9, x + w / 2 + 9, y, 19);
+  const oven = (x: number) => path([[x + 5, y, 14], [x + 55, y, 14], [x + 55, y, 52], [x + 5, y, 52]]) + handle(x + 9, x + 51, y, 58);
+  const top = 76;
+  const chasti: Chast[] = [
+    { steni: box(0, 56, 0, D, 0, 164), linii: path([[0, y, 60], [56, y, 60]], false) + path([[50, y, 66], [50, y, 96]], false) + path([[50, y, 30], [50, y, 54]], false), ot: move(-70, 0, 0), kade: [0, 0.4] },
+    upper(56, 60, 0), upper(116, 60, 1), upper(176, 60, 2),
+    base(56, 60, 0, rows(56, 60)), base(116, 60, 1, oven(116)), base(176, 60, 2, path([[206, y, 0], [206, y, 72]], false) + path([[201, y, 40], [201, y, 60]], false) + path([[211, y, 40], [211, y, 60]], false)),
+    { steni: [...box(56, 238, 0, D + 3, 72, top), path([[122, 12, top], [170, 12, top], [170, 46, top], [122, 46, top]]), path([[188, 14, top], [226, 14, top], [226, 44, top], [188, 44, top]])], linii: path([[207, 9, top], [207, 9, top + 20], [207, 24, top + 20], [207, 24, top + 15]], false), ot: move(0, 0, 40), kade: [0.6, 1] },
+  ];
+  return { viewBox: frame(chasti), chasti };
+}
+
+/** Линия, която не се мести, а се изчертава. */
+const line = (d: string, a: number, b: number): Chast => ({ steni: [], linii: d, ot: [0, 0], kade: [a, b] });
+const rect = (x: number, y: number, w: number, h: number) => `M${x} ${y}L${x + w} ${y}L${x + w} ${y + h}L${x} ${y + h}Z`;
+/** Размерна линия в изометрия, с чертички в краищата */
+const size = (a: P3, b: P3) => {
+  const tick = ([x, y, z]: P3) => { const [u, v] = iso([x, y, z]); return `M${n(u - 3)} ${n(v + 4)}L${n(u + 3)} ${n(v - 4)}`; };
+  return path([a, b], false) + tick(a) + tick(b);
+};
+
+/** Шкаф, на който вратичките се отварят, а чекмеджетата отвътре излизат. */
+function vratichki(): Chertezh {
+  const [W, D, H] = [120, 56, 78];
+  const drawer = (z0: number, z1: number, from: number, open: number, k: number): Chast => ({ steni: tray(7, W - 7, 4, D - 4, z0, z1), linii: handle(W / 2 - 14, W / 2 + 14, D - 4, z1 - 5), ot: move(0, from, 0), posle: move(0, open, 0), kade: [k, k + 0.36] });
+  const chasti: Chast[] = [
+    { steni: box(0, W, 0, 2, 0, H), ot: move(0, -56, 0), kade: [0, 0.4] },
+    { steni: box(0, W, 0, D, 0, 3), ot: move(0, 0, -30), kade: [0.05, 0.42] },
+    { steni: box(0, 2, 0, D, 0, H), ot: move(-50, 0, 0), kade: [0.08, 0.5] },
+    drawer(6, 24, 74, 40, 0.32),
+    drawer(42, 58, 92, 22, 0.4),
+    { steni: box(W - 2, W, 0, D, 0, H), ot: move(54, 0, 0), kade: [0.14, 0.55] },
+    { steni: box(-2, W + 2, -1, D + 4, H, H + 4), ot: move(0, 0, 26), kade: [0.5, 0.9] },
+    { steni: [], vrata: [0, W / 2, 1, D, 1, H - 2, 112], ot: move(-46, 40, 0), kade: [0.6, 1] },
+    { steni: [], vrata: [W, W / 2, -1, D, 1, H - 2, 168], ot: move(46, 40, 0), kade: [0.6, 1] },
+  ];
+  return { viewBox: frame(chasti), chasti };
+}
+
+/** Празна стена, която се замерва, и шкафовете, които идват по мярката. */
+function zamervane(): Chertezh {
+  const [W, D, H] = [210, 110, 150];
+  const unit = (x: number, w: number, z0: number, z1: number, d: number, linii: string, ot: [number, number], a: number): Chast => ({ steni: box(x, x + w, 0, d, z0, z1), linii, ot, kade: [a, a + 0.26] });
+  const doors = (x: number, w: number, y: number, z0: number, z1: number) => path([[x + w / 2, y, z0], [x + w / 2, y, z1]], false);
+  const chasti: Chast[] = [
+    line(path([[0, D, 0], [0, 0, 0], [W, 0, 0], [W, D, 0], [0, D, 0]], false), 0, 0.26),
+    line(path([[0, D, 0], [0, D, H], [0, 0, H], [W, 0, H], [W, 0, 0]], false) + path([[0, 0, 0], [0, 0, H]], false), 0.06, 0.34),
+    line(size([0, 0, H + 14], [W, 0, H + 14]), 0.28, 0.46),
+    line(size([W + 16, 0, 0], [W + 16, 0, H]), 0.34, 0.52),
+    unit(2, 52, 0, 140, 52, path([[2, 52, 58], [54, 52, 58]], false) + path([[48, 52, 64], [48, 52, 88]], false), move(0, 90, 0), 0.46),
+    unit(54, 76, 100, 138, 30, doors(54, 76, 30, 100, 138), move(0, 0, 60), 0.54),
+    unit(130, 76, 100, 138, 30, doors(130, 76, 30, 100, 138), move(0, 0, 74), 0.6),
+    unit(54, 76, 0, 62, 52, path([[54, 52, 22], [130, 52, 22]], false) + path([[54, 52, 42], [130, 52, 42]], false) + handle(80, 104, 52, 56) + handle(80, 104, 52, 36) + handle(80, 104, 52, 16), move(20, 80, 0), 0.56),
+    unit(130, 76, 0, 62, 52, doors(130, 76, 52, 0, 62), move(60, 80, 0), 0.64),
+    { steni: box(54, 208, 0, 55, 62, 66), ot: move(0, 0, 34), kade: [0.74, 1] },
+  ];
+  return { viewBox: frame(chasti), chasti };
+}
+
+/** Плочи с различна повърхност: дърво, камък, мозайка и чист цвят. */
+function mostri(): Chertezh {
+  const [W, H, T] = [62, 104, 5];
+  const wave = (u: number, k: number): [number, number][] => Array.from({ length: 13 }, (_, i) => [u + Math.sin(i * 0.75 + k) * 2.4, 4 + i * 8]);
+  const wood = [9, 17, 27, 35, 46, 54].map((u, k) => wave(u, k * 0.7));
+  const stone: [number, number][][] = [[[0, 78], [14, 70], [22, 74], [38, 56], [62, 50]], [[22, 74], [30, 90], [44, 104]], [[38, 56], [34, 38], [46, 20], [44, 0]], [[0, 30], [16, 34], [34, 38]]];
+  const chips: [number, number][][] = [[12, 14], [30, 9], [49, 18], [20, 32], [40, 36], [55, 44], [9, 50], [28, 54], [46, 62], [15, 72], [34, 78], [54, 82], [24, 94], [44, 96]].map(([u, v], i) => [[u - 2, v], [u + (i % 3), v + 3], [u + 3, v - (i % 2)], [u - 2, v]]);
+  const surface = [[], chips, stone, wood];
+  const chasti: Chast[] = [3, 2, 1, 0].map((i, k) => {
+    const [x, y] = [i * 44, -i * 24];
+    const draw = surface[3 - i === 0 ? 0 : 3 - i] as [number, number][][];
+    return { steni: box(x, x + W, y, y + T, 0, H), linii: draw.map((l) => path(l.map(([u, v]): P3 => [x + u, y + T, v]), false)).join('') || undefined, ot: move(70 - k * 16, 0, k % 2 ? 46 : -30), posle: move(0, 0, i === 1 ? 16 : i === 2 ? 6 : 0), kade: [k * 0.16, 0.5 + k * 0.16] } satisfies Chast;
+  });
+  return { viewBox: frame(chasti), chasti };
+}
+
+/** Легло с нощни шкафчета и мерките около него. */
+function leglo(): Chertezh {
+  const [W, L] = [112, 132];
+  const stand = (x: number, from: [number, number], a: number): Chast => ({ steni: box(x, x + 34, 0, 28, 0, 30), linii: path([[x, 28, 15], [x + 34, 28, 15]], false) + handle(x + 12, x + 22, 28, 24) + handle(x + 12, x + 22, 28, 9), ot: from, kade: [a, a + 0.36] });
+  const pillow = (x: number, a: number): Chast => ({ steni: box(x, x + 42, 9, 30, 38, 45), ot: move(0, 0, 50), kade: [a, a + 0.28] });
+  const chasti: Chast[] = [
+    { steni: box(-44, W + 44, -4, 0, 0, 76), linii: [-20, 4, 28, 56, 84, 108, 132].map((x) => path([[x, 0, 0], [x, 0, 76]], false)).join(''), ot: move(0, -56, 0), kade: [0, 0.4] },
+    stand(-40, move(-56, 0, 0), 0.14),
+    { steni: box(2, W - 2, 0, L, 4, 22), linii: path([[W / 2, L, 4], [W / 2, L, 22]], false) + handle(W / 4 - 8, W / 4 + 8, L, 16) + handle((3 * W) / 4 - 8, (3 * W) / 4 + 8, L, 16), ot: move(0, 80, 0), kade: [0.12, 0.52] },
+    { steni: box(4, W - 4, 2, L - 2, 22, 38), ot: move(0, 0, 60), kade: [0.3, 0.66] },
+    pillow(9, 0.52), pillow(W - 51, 0.58),
+    { steni: box(2, W - 2, 48, L, 26, 41), linii: path([[2, 60, 41], [W - 2, 60, 41]], false), ot: move(0, 50, 20), kade: [0.6, 0.92] },
+    stand(W + 6, move(60, 0, 0), 0.2),
+    line(size([2, L + 22, 0], [W - 2, L + 22, 0]), 0.78, 0.94),
+    line(size([W + 50, 0, 0], [W + 50, L, 0]), 0.84, 1),
+  ];
+  return { viewBox: frame(chasti), chasti };
+}
+
+/** Антре: шкаф, пейка с чекмеджета за обувки и закачалки. */
+function antre(): Chertezh {
+  const W = 104;
+  const hook = (x: number) => path([[x, 3, 122], [x, 9, 118], [x, 9, 122]], false);
+  const coat = path([[66, 9, 118], [56, 9, 112], [51, 9, 78], [57, 9, 78], [59, 9, 98], [59, 9, 66], [75, 9, 66], [75, 9, 98], [77, 9, 78], [83, 9, 78], [77, 9, 112], [66, 9, 118]]);
+  const shoes = (x: number, open: number, a: number): Chast => ({ steni: tray(x, x + 50, 4, 38, 4, 28), linii: handle(x + 17, x + 33, 38, 22), ot: move(0, 70, 0), posle: move(0, open, 0), kade: [a, a + 0.32] });
+  const chasti: Chast[] = [
+    { steni: box(0, W, 0, 3, 0, 160), linii: [13, 26, 39, 52, 65, 78, 91].map((x) => path([[x, 3, 40], [x, 3, 160]], false)).join(''), ot: move(0, -56, 0), kade: [0, 0.4] },
+    { steni: box(-52, 0, 0, 42, 0, 166), linii: path([[-52, 42, 40], [0, 42, 40]], false) + path([[-6, 42, 80], [-6, 42, 104]], false), ot: move(-66, 0, 0), kade: [0.08, 0.48] },
+    { steni: box(0, W, 3, 40, 0, 3), ot: move(0, 0, -30), kade: [0.16, 0.5] },
+    shoes(1, 0, 0.3), shoes(53, 22, 0.36),
+    { steni: box(W - 2, W, 3, 40, 0, 34), ot: move(50, 0, 0), kade: [0.24, 0.6] },
+    { steni: box(0, W, 3, 42, 34, 39), ot: move(0, 0, 44), kade: [0.46, 0.78] },
+    { steni: box(0, W, 3, 26, 136, 140), ot: move(0, 0, 50), kade: [0.5, 0.82] },
+    { steni: [], linii: hook(20) + hook(43) + hook(66) + hook(89), ot: move(0, 30, 0), kade: [0.6, 0.86] },
+    { steni: [coat], ot: move(34, 30, 0), kade: [0.7, 1] },
+  ];
+  return { viewBox: frame(chasti), chasti };
+}
+
+/** ТВ секция: летви, телевизор, окачени шкафове. */
+function tv(): Chertezh {
+  const [W, D] = [170, 38];
+  const slats = Array.from({ length: 16 }, (_, i) => path([[10 + i * 10, 4, 34], [10 + i * 10, 4, 128]], false)).join('');
+  const low = (x: number, open: number, a: number): Chast => ({ steni: box(x, x + W / 3, 0, D, 8, 30), linii: handle(x + 18, x + 38, D, 26), ot: move(0, 74, 0), posle: move(0, open, 0), kade: [a, a + 0.34] });
+  const chasti: Chast[] = [
+    { steni: box(0, W, 0, 4, 34, 128), linii: slats, ot: move(0, -56, 0), kade: [0, 0.4] },
+    { steni: box(-46, 0, 0, D, 8, 148), linii: path([[-6, D, 70], [-6, D, 94]], false), ot: move(-60, 0, 0), kade: [0.1, 0.5] },
+    { steni: box(0, W, 0, 24, 134, 148), linii: path([[W / 2, 24, 134], [W / 2, 24, 148]], false), ot: move(0, 0, 54), kade: [0.24, 0.6] },
+    low(0, 0, 0.3), low(W / 3, 0, 0.36), low((2 * W) / 3, 0, 0.42),
+    { steni: [...box(38, 140, 4, 8, 54, 112), path([[42, 8, 58], [136, 8, 58], [136, 8, 108], [42, 8, 108]])], ot: move(30, 60, 20), kade: [0.6, 1] },
+  ];
+  return { viewBox: frame(chasti), chasti };
+}
+
+/** Жилище отгоре: стените се изчертават, после мебелите идват в стаите. */
+function dom(): Chertezh {
+  const item = (steni: string[], ot: [number, number], a: number, linii?: string): Chast => ({ steni, linii, ot, kade: [a, a + 0.34] });
+  const chasti: Chast[] = [
+    line('M275 210L340 210L340 0L0 0L0 210L240 210', 0, 0.3),
+    line('M275 216L346 216L346 -6L-6 -6L-6 216L240 216L240 210M275 216L275 210', 0.05, 0.36),
+    line('M128 0L128 88M133 0L133 88M128 88L133 88M128 116L128 150M133 116L133 150M128 116L133 116M128 150L133 150M128 178L128 210M133 178L133 210M128 178L133 178M0 118L128 118M0 123L128 123M133 128L205 128L205 133L133 133M262 128L340 128M262 128L262 133L340 133', 0.2, 0.52),
+    line('M128 88L100 88C100 103.5 112.5 116 128 116M128 150L100 150C100 165.500 112.5 178 128 178M240 210L240 175C259.3 175 275 190.700 275 210', 0.36, 0.6),
+    item([rect(4, 30, 68, 56), rect(9, 35, 14, 20), rect(9, 61, 14, 20)], [-70, -30], 0.4, 'M32 30L32 86'),
+    item([rect(4, 12, 14, 14), rect(4, 90, 14, 14)], [-60, 20], 0.46),
+    item([rect(76, 4, 48, 20)], [10, -60], 0.5, 'M100 4L100 24'),
+    item([rect(137, 4, 120, 22), rect(162, 8, 24, 14)], [0, -64], 0.46, 'M208 8L226 8L226 22L208 22L208 8M217 12L217 18M213 15L221 15'),
+    item([rect(152, 58, 9, 14), rect(152, 78, 9, 14), rect(213, 58, 9, 14), rect(213, 78, 9, 14), rect(163, 54, 48, 42)], [0, 60], 0.56),
+    item([rect(326, 34, 10, 66)], [64, 0], 0.54, 'M322 46L322 88'),
+    item([rect(262, 34, 28, 66), rect(262, 34, 8, 66)], [50, -50], 0.6, 'M270 67L290 67'),
+    item([rect(4, 180, 76, 26), rect(8, 184, 12, 18)], [-60, 40], 0.5),
+    item([rect(4, 127, 52, 18), rect(22, 148, 14, 12)], [-64, 0], 0.58),
+    item([rect(137, 190, 62, 16), rect(203, 192, 30, 14)], [0, 60], 0.62, 'M157.700 190L157.700 206M178.300 190L178.300 206'),
+  ];
+  return { viewBox: '-10 -10 360 230', chasti };
+}
+
+/** Лист от огледа: скица, отметки една след друга и молив. */
+function list(): Chertezh {
+  const A = (-7 * Math.PI) / 180;
+  /** Листът е леко завъртян, като оставен на масата */
+  const turn = (d: string) => d.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, x, y) => `${n(+x * Math.cos(A) - +y * Math.sin(A))} ${n(+x * Math.sin(A) + +y * Math.cos(A))}`);
+  const row = (i: number) => 112 + i * 24;
+  const tick = (i: number) => line(turn(`M22 ${row(i) + 1}L27 ${row(i) + 8}L40 ${row(i) - 9}`), 0.5 + i * 0.12, 0.62 + i * 0.12);
+  const wide = [92, 74, 98, 60];
+  const chasti: Chast[] = [
+    { steni: [turn('M8 8L158 8L158 214L8 214Z')], ot: [-46, 26], kade: [0, 0.3] },
+    { steni: [turn('M0 0L150 0L150 206L128 206L0 206Z')], ot: [40, 50], kade: [0, 0.34] },
+    line(turn('M18 22L132 22M18 22L18 88L132 88L132 22M18 44L132 44M18 62L132 62M47 22L47 44M75 22L75 44M104 22L104 44M47 62L47 88M75 62L75 88M104 62L104 88'), 0.26, 0.56),
+    line(turn('M18 14L132 14M15 17L21 11M129 17L135 11'), 0.44, 0.58),
+    line(turn([0, 1, 2, 3].map((i) => rect(20, row(i) - 5, 12, 12) + `M44 ${row(i) + 1}L${44 + wide[i]!} ${row(i) + 1}`).join('')), 0.36, 0.7),
+    tick(0), tick(1), tick(2), tick(3),
+    { steni: [turn('M42 176L54 164L128 110L136 121L62 175Z'), turn('M128 110L136 121L143 116L135 105Z')], linii: turn('M54 164L62 175M58 169.500L132 115.500'), ot: [90, -60], posle: [16, -6], kade: [0.5, 1] },
+  ];
+  return { viewBox: frame(chasti), chasti };
+}
+
+/** План отгоре: само линии, които се изчертават една след друга. */
+function plan(): Chertezh {
+  const chasti = [
+    line('M0 0L300 0L300 200L190 200M130 200L0 200L0 0', 0, 0.35),
+    line('M-7 -7L307 -7L307 207L190 207L190 200M130 200L130 207L-7 207L-7 -7', 0.06, 0.42),
+    line('M110 -7L110 0M200 -7L200 0M110 -3.5L200 -3.5', 0.3, 0.45),
+    line('M130 200L130 140C163 140 190 167 190 200', 0.36, 0.55),
+    line('M0 46L254 46L254 200M46 0L46 46M106 0L106 46M206 0L206 46M254 46L300 46M254 106L300 106', 0.4, 0.72),
+    line('M122 9L190 9L190 37L122 37ZM156 9L156 37M156 2L156 16', 0.6, 0.8),
+    line('M264 56L290 56L290 96L264 96ZM271 66L283 66M271 86L283 86M277 60L277 72M277 80L277 92', 0.64, 0.84),
+    line('M84 96L184 96L184 128L84 128ZM100 138L116 138M126 138L142 138M152 138L168 138', 0.7, 0.9),
+    line('M0 -26L300 -26M-4 -21L4 -31M296 -21L304 -31M42 -21L50 -31M202 -21L210 -31M-26 0L-26 200M-31 4L-21 -4M-31 204L-21 196', 0.78, 1),
+  ];
+  return { viewBox: '-40 -40 356 256', chasti };
+}
+
+export const chertezhi = { kuhnya: kuhnya(), garderob: garderob(), leglo: leglo(), antre: antre(), tv: tv(), plan: plan(), dom: dom(), zamervane: zamervane(), mostri: mostri(), vratichki: vratichki(), list: list() };

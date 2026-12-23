@@ -1,6 +1,7 @@
 ---
 import Layout from '@/layouts/Layout.astro';
 import Podredba from '@/components/Podredba.astro';
+import Chertezh from '@/components/Chertezh.astro';
 import ProektKarta from '@/components/ProektKarta.astro';
 import Trohi from '@/components/Trohi.astro';
 import Zapitvane from '@/components/Zapitvane.astro';
@@ -13,9 +14,12 @@ const vidove = Object.entries(KATEGORII).map(([id, ime]) => ({ id, ime, broy: in
 <Layout title="Готови проекти: кухни, гардероби, спални | D&D Design" description="Разгледайте готови кухни, гардероби, антрета, спални и ТВ секции на D&D Design със снимки от място и имената на вложените материали." trohi={trohi}>
   <div class="obvivka">
     <Trohi trohi={trohi} />
-    <header class="glava">
-      <h1>Готови проекти</h1>
-      <p class="uvod">Снимките са от домовете на клиентите. При повечето проекти ще намерите и имената на материалите, за да ги посочите направо.</p>
+    <header class="glava s-chertezh" style="--w:clamp(18rem, 28vw, 31rem);--wm:15rem">
+      <div>
+        <h1>Готови проекти</h1>
+        <p class="uvod">Снимките са от домовете на клиентите. При повечето проекти ще намерите и имената на материалите, за да ги посочите направо.</p>
+      </div>
+      <Chertezh ime="dom" />
     </header>
     <div class="filtar" role="group" aria-label="Покажи само" data-filtar>
       <button type="button" data-vid="" aria-pressed="true">Всички</button>

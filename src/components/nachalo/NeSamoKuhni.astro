@@ -1,5 +1,6 @@
 ---
 import Risunka from '../Risunka.astro';
+import Chertezh from '../Chertezh.astro';
 import Snimka from '../Snimka.astro';
 import { photoOf } from '@/lib/proekti';
 const here = 'src/components/nachalo/NeSamoKuhni.astro';
@@ -13,9 +14,12 @@ const redove = [
 
 <section class="sektsiya tamno">
   <div class="obvivka">
-    <div class="glava">
-      <h2>И всичко останало вкъщи</h2>
-      <p class="uvod">Когато кухнята и гардеробът се правят на едно място, дървото е едно и също в целия дом. Работим и за офиси: изберете „Мебели за офис“ във формуляра и ни разкажете.</p>
+    <div class="glava s-chertezh" style="--w:clamp(20rem, 33vw, 36rem);--wm:20rem">
+      <div>
+        <h2>И всичко останало вкъщи</h2>
+        <p class="uvod">Когато кухнята и гардеробът се правят на едно място, дървото е едно и също в целия дом. Работим и за офиси: изберете „Мебели за офис“ във формуляра и ни разкажете.</p>
+      </div>
+      <Chertezh ime="dom" />
     </div>
     <ul>
       {redove.map((r) => (
@@ -31,7 +35,6 @@ const redove = [
 </section>
 
 <style>
-  .glava { max-width: 44rem; }
   ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3rem clamp(1rem, 2.2vw, 2.75rem); align-items: end; margin-top: clamp(2rem, 4vw, 3.5rem); }
   li { position: relative; display: grid; grid-template-rows: subgrid; grid-row: span 4; row-gap: 0; }
   ul { grid-template-rows: auto auto auto auto; }
