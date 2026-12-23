@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.astro/
+.vercel/
+.env
+.env.*
+!.env.example
+*.log
+
+# Оригинали и работни материали: остават само на компютъра
+/Media/
+/hero/
+/PROMPT.md
+/kitchen-sites-research.html
+.claude/
+.playwright-cli/
+.impeccable/
