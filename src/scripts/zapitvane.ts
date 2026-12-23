@@ -61,7 +61,8 @@ function setup(form: HTMLFormElement): void {
       : 'Ще ви се обадим в работно време на телефона, който оставихте. Ако бързате, обадете се вие:';
     form.hidden = true;
     done.hidden = false;
-    done.focus();
+    done.focus({ preventScroll: true });
+    done.scrollIntoView({ block: 'center' });
     track(demo ? EVENTS.formDemo : EVENTS.formSent, { stranitsa: location.pathname, nuzhda: control('nuzhda').value });
   };
 
