@@ -2,7 +2,7 @@
 import Ikona from '../Ikona.astro';
 import Obadete from '../Obadete.astro';
 import ProektKarta from '../ProektKarta.astro';
-import { izbrani } from '@/lib/proekti';
+import { izbraniKuhni } from '@/lib/proekti';
 const sizes = '(min-width: 1800px) 32vw, (min-width: 900px) 44vw, 92vw';
 ---
 
@@ -10,13 +10,13 @@ const sizes = '(min-width: 1800px) 32vw, (min-width: 900px) 44vw, 92vw';
   <div class="obvivka">
     <div class="glava">
       <h2>Кухни от домовете на клиентите&nbsp;ни</h2>
-      <p class="uvod">Снимани на място, повечето веднага след монтажа. Затова на някои още липсват контактите.</p>
+      <p class="uvod">Снимани на място, в домовете, за които са направени.</p>
     </div>
     <ul class="kuhni">
-      {izbrani.map((p) => <li><ProektKarta proekt={p} kategoriya="kuhni" sizes={sizes} /></li>)}
+      {izbraniKuhni.map((p) => <li><ProektKarta proekt={p} kategoriya="kuhni" sizes={sizes} /></li>)}
     </ul>
     <p class="vsichki"><a href="/kuhni/">Вижте всички кухни <Ikona ime="strelka" /></a></p>
-    <Obadete tekst="Харесахте ли нещо? Кажете ни кое, а ние ще го пригодим към вашата стена." />
+    <Obadete tekst="Харесахте ли нещо? Кажете ни какво, а ние ще го пригодим към вашата стена." />
   </div>
 </section>
 

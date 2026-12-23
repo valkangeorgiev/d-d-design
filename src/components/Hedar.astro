@@ -1,7 +1,7 @@
 ---
 import Ikona from './Ikona.astro';
 import Logo from './Logo.astro';
-import { glavnoMenu, kategoriiMenu } from '@/data/navigatsiya';
+import { glavnoMenu, kategoriiMenu, kuhniMenu } from '@/data/navigatsiya';
 import { site } from '@/lib/site';
 
 interface Props { formaHref: string }
@@ -14,7 +14,7 @@ const current = (href: string) => (path === href ? 'page' : path.startsWith(href
   <div class="obvivka red">
     <a class="nachalo" href="/" aria-label="D&D Design, начало"><Logo /></a>
     <nav class="nav" aria-label="Основно меню">
-      <a href="/kuhni/" aria-current={current('/kuhni/')}>Кухни</a>
+      <a href={kuhniMenu.href} aria-current={current(kuhniMenu.href)}>{kuhniMenu.tekst}</a>
       <details class="padashto" name="menyu">
         <summary>За целия дом <Ikona ime="nadolu" razmer="1rem" /></summary>
         <ul>
@@ -26,6 +26,7 @@ const current = (href: string) => (path === href ? 'page' : path.startsWith(href
     <a class="telefon" href={site.phoneHref} data-sabitie="phone">{site.phone}</a>
     <a class="buton zap" href={formaHref}>Запитване</a>
     <button class="burger" type="button" aria-label="Меню" aria-haspopup="dialog" data-otvori-menyu><Ikona ime="menyu" razmer="1.75rem" /></button>
+    <a class="bez-skript" href="#vsichki-stranitsi">Меню</a>
   </div>
 </header>
 
@@ -35,8 +36,7 @@ const current = (href: string) => (path === href ? 'page' : path.startsWith(href
     <button class="burger" type="button" aria-label="Затвори менюто" data-zatvori-menyu><Ikona ime="zatvori" razmer="1.75rem" /></button>
   </div>
   <nav aria-label="Меню">
-    <a class="golyama" href="/kuhni/">Кухни</a>
-    {kategoriiMenu.map((v) => <a class="golyama" href={v.href}>{v.tekst}</a>)}
+    {[kuhniMenu, ...kategoriiMenu].map((v) => <a class="golyama" href={v.href}>{v.tekst}</a>)}
     <div class="malki">{glavnoMenu.map((v) => <a href={v.href}>{v.tekst}</a>)}</div>
   </nav>
   <a class="menyu-tel telefon" href={site.phoneHref} data-sabitie="phone"><Ikona ime="telefon" />{site.phone}</a>
@@ -63,6 +63,12 @@ const current = (href: string) => (path === href ? 'page' : path.startsWith(href
     .nav { display: none; }
     .burger { display: inline-flex; }
   }
+  /* Без JavaScript менюто не се отваря: води към страниците в долния край */
+  .bez-skript { display: none; padding-block: 0.6rem; font-weight: 600; }
+  @media (max-width: 1179.98px) and (scripting: none) {
+    .burger { display: none; }
+    .bez-skript { display: block; }
+  }
   @media (max-width: 899.98px) {
     .zap { display: none; }
     .red { gap: 0.5rem; }
@@ -73,6 +79,7 @@ const current = (href: string) => (path === href ? 'page' : path.startsWith(href
     .hedar :global(.logo-ime) { font-size: 1.0625rem; }
     .hedar .telefon { font-size: 0.9375rem; padding-block: 0.6rem; }
   }
+  @media (max-width: 350px) { .hedar .telefon { font-size: 0.875rem; } .red { gap: 0.15rem; } .hedar :global(.logo-ime) { font-size: 1rem; } }
 
   .menyu { width: 100%; max-width: 28rem; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 0 var(--pole) 2rem; border: 0; background: var(--chay); color: var(--grafit); overflow-y: auto; }
   .menyu::backdrop { background: rgb(59 51 44 / 0.45); }

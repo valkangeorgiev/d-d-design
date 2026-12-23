@@ -1,14 +1,16 @@
-import { EVENTS } from '@/lib/analytics-events';
-import { LIMITS, readForm, validate, type Greshki, type Otgovor, type Pole } from '@/lib/zapitvane';
-import { track } from './track';
+import { EVENTS } from '@/lib/sabitiya';
+import { photoProblem, readForm, validate, type Greshki, type Otgovor, type Pole } from '@/lib/zapitvane';
+import { track } from './otchitane';
 
-const TIMEOUT_MS = 20_000;
-const opened = performance.now();
+/** Времето включва и качването, а снимка по слаба мрежа върви бавно. */
+const TIMEOUT_MS = { plain: 20_000, photo: 60_000 };
 
 /** Снимките от телефон са по няколко мегабайта. Смаляваме ги, преди да тръгнат. */
 async function shrink(file: File): Promise<File> {
   if (file.size < 900_000 && /^image\/(jpeg|png)$/.test(file.type)) return file;
-  const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' }).catch(() => null);
+  // Браузърът не я отваря (например HEIC в Chrome): тръгва както е, ако може
+  if (!bitmap) return file;
   const scale = Math.min(1, 1800 / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(bitmap.width * scale);
@@ -30,9 +32,12 @@ function setup(form: HTMLFormElement): void {
   const status = find('[data-sastoyanie]');
   const done = find('[data-uspeh]');
   const label = submit.textContent!;
+  const phone = form.dataset.telefon!;
   const control = (name: Pole) => form.elements.namedItem(name) as HTMLInputElement;
   let busy = false;
   let checked = false;
+  /** Проблем със снимката, който се вижда чак при изпращане. Стои, докато не се избере друга. */
+  let photoError = '';
 
   // Проверяваме сами, за да са съобщенията на български и до самото поле
   form.noValidate = true;
@@ -66,10 +71,15 @@ function setup(form: HTMLFormElement): void {
     track(demo ? EVENTS.formDemo : EVENTS.formSent, { stranitsa: location.pathname, nuzhda: control('nuzhda').value });
   };
 
-  const showFile = () => { find('[data-fayl-ime]').textContent = control('snimka').files?.[0]?.name ?? ''; };
+  const check = (data: FormData): Greshki => ({ ...validate(readForm(data)), ...(photoError && { snimka: photoError }) });
+  const showFile = () => {
+    photoError = '';
+    find('[data-fayl-ime]').textContent = control('snimka').files?.[0]?.name ?? '';
+    if (checked) show(check(new FormData(form)));
+  };
   control('snimka').addEventListener('change', showFile);
 
-  form.addEventListener('input', () => { if (checked) show(validate(readForm(new FormData(form)))); });
+  form.addEventListener('input', () => { if (checked) show(check(new FormData(form))); });
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -77,47 +87,53 @@ function setup(form: HTMLFormElement): void {
     checked = true;
     status.textContent = '';
     const data = new FormData(form);
-    const errors = validate(readForm(data));
+    const errors = check(data);
     show(errors);
     if (Object.keys(errors).length > 0) return focusFirst(errors);
 
     setBusy(true);
+    const abort = new AbortController();
+    let timer = 0;
     try {
       const { snimka } = readForm(data);
       if (snimka) {
-        const small = await shrink(snimka).catch(() => null);
-        if (!small || small.size > LIMITS.snimka) {
-          const problem = { snimka: 'Не успяхме да отворим тази снимка. Изберете друга или изпратете без нея.' };
-          show(problem);
-          return focusFirst(problem);
+        const small = await shrink(snimka).catch(() => snimka);
+        photoError = photoProblem(small) ?? '';
+        if (photoError) {
+          show({ snimka: photoError });
+          return focusFirst({ snimka: photoError });
         }
         data.set('snimka', small, small.name);
       }
-      data.set('vreme', String(Math.round(performance.now() - opened)));
-      const response = await fetch(form.action, { method: 'POST', body: data, headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(TIMEOUT_MS) });
+      data.set('vreme', String(Math.round(performance.now())));
+      timer = window.setTimeout(() => abort.abort(), snimka ? TIMEOUT_MS.photo : TIMEOUT_MS.plain);
+      const response = await fetch(form.action, { method: 'POST', body: data, headers: { Accept: 'application/json' }, signal: abort.signal });
       const answer = (await response.json()) as Otgovor;
       if (answer.rezultat === 'greshki') { show(answer.greshki); focusFirst(answer.greshki); }
       else if (answer.rezultat === 'neuspeh') status.textContent = answer.saobshtenie;
       else finish(answer.rezultat === 'demo');
     } catch {
       status.textContent = navigator.onLine
-        ? 'Запитването не тръгна. Написаното е запазено: опитайте пак или ни се обадете.'
-        : 'Няма връзка с интернет. Написаното е запазено: опитайте пак, когато се свържете.';
+        ? `Запитването не тръгна. Написаното е запазено: опитайте пак или ни се обадете на ${phone}.`
+        : `Няма връзка с интернет. Написаното е запазено: опитайте пак, когато се свържете, или ни се обадете на ${phone}.`;
     } finally {
+      clearTimeout(timer);
       setBusy(false);
     }
   });
 
   find('[data-novo]').addEventListener('click', () => {
     form.reset();
-    showFile();
     checked = false;
+    showFile();
     show({});
     done.hidden = true;
     form.hidden = false;
     control('ime').focus();
   });
-  section.querySelector('[data-mahni-proekt]')?.addEventListener('click', () => {
+  const removeProject = section.querySelector<HTMLButtonElement>('[data-mahni-proekt]');
+  if (removeProject) removeProject.hidden = false;
+  removeProject?.addEventListener('click', () => {
     section.querySelector('[data-haresan]')?.remove();
     control('ime').focus();
   });

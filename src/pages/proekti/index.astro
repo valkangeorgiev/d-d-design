@@ -3,12 +3,11 @@ import Layout from '@/layouts/Layout.astro';
 import Podredba from '@/components/Podredba.astro';
 import ProektKarta from '@/components/ProektKarta.astro';
 import Trohi from '@/components/Trohi.astro';
-import Obadete from '@/components/Obadete.astro';
 import Zapitvane from '@/components/Zapitvane.astro';
 import { KATEGORII } from '@/data/kategorii';
-import { otKategoriya, proekti } from '@/lib/proekti';
+import { inCategory, proekti } from '@/lib/proekti';
 const trohi = [{ ime: 'Проекти', href: '/proekti/' }];
-const vidove = Object.entries(KATEGORII).map(([id, ime]) => ({ id, ime, broy: otKategoriya(id as keyof typeof KATEGORII).length })).filter((v) => v.broy > 0);
+const vidove = Object.entries(KATEGORII).map(([id, ime]) => ({ id, ime, broy: inCategory(id as keyof typeof KATEGORII).length })).filter((v) => v.broy > 0);
 ---
 
 <Layout title="Готови проекти: кухни, гардероби, спални | D&D Design" description="Разгледайте готови кухни, гардероби, антрета, спални и ТВ секции на D&D Design със снимки от място и имената на вложените материали." trohi={trohi}>
@@ -26,9 +25,9 @@ const vidove = Object.entries(KATEGORII).map(([id, ime]) => ({ id, ime, broy: ot
     <Podredba>
       {proekti.map((p, i) => <li data-kategorii={p.kategorii.join(' ')}><ProektKarta proekt={p} nivo="h2" nezabavno={i === 0} sizes="(min-width: 1200px) 30vw, (min-width: 561px) 44vw, 92vw" /></li>)}
     </Podredba>
-    <div class="kray"><Obadete tekst="Не виждате точно вашата стая? Разкажете ни за нея." /></div>
   </div>
-  <Zapitvane />
+  <div class="kray"></div>
+  <Zapitvane zaglavie="Не виждате точно вашата стая?" uvod="Разкажете ни за нея. Стигат няколко думи и приблизителни размери, а снимка или скица помага." />
 </Layout>
 
 <script>
@@ -65,5 +64,5 @@ const vidove = Object.entries(KATEGORII).map(([id, ime]) => ({ id, ime, broy: ot
   .filtar button { min-height: 2.75rem; padding: 0.4rem 1.1rem; border: 1.5px solid var(--grafit); border-radius: 3px; background: none; font-weight: 600; cursor: pointer; }
   .filtar button:hover { background: var(--len); }
   .filtar button[aria-pressed='true'] { background: var(--grafit); color: var(--krem); }
-  .kray { padding-block: var(--sektsiya); }
+  .kray { height: var(--sektsiya); }
 </style>

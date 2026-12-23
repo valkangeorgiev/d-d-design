@@ -76,9 +76,11 @@ export function startHero(root: HTMLElement): void {
   const details = [...root.querySelectorAll<SVGPathElement>('[data-detayli] path')];
   const out = canvas.getContext('2d');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
-  if (!out) return;
+  // Без платно няма анимация: страницата показва скицата и готовата снимка
+  if (!out) { document.documentElement.classList.remove('js'); return; }
 
   const count = Number(root.dataset.kadri);
+  const aspect = scene.style.getPropertyValue('--ar');
   const frames: (HTMLImageElement | undefined)[] = new Array(count);
   let photo: HTMLImageElement | undefined;
   let lines: HTMLImageElement | undefined;
@@ -172,12 +174,14 @@ export function startHero(root: HTMLElement): void {
     const t = clamp01((p - TIMING.buildStart) / (TIMING.buildEnd - TIMING.buildStart));
     drawBuild(t);
     scene.style.setProperty('--razmer', String(1 - clamp01((p - 0.78) / 0.05)));
+    scene.style.setProperty('--belezhka-plot', String(1 - clamp01((p - 0.1) / 0.06)));
     scene.style.setProperty('--gotova', String(clamp01((p - 0.86) / 0.05)));
   };
 
   const tick = (now: number) => {
     raf = 0;
-    const dt = Math.min(64, now - lastTime);
+    if (calm.matches) return;
+    const dt = lastTime ? Math.min(64, now - lastTime) : 16.7;
     lastTime = now;
     const gap = target - shown;
     const next = Math.abs(gap) < 0.0006 ? target : shown + gap * (1 - (1 - FOLLOW) ** (dt / 16.7));
@@ -187,33 +191,52 @@ export function startHero(root: HTMLElement): void {
       render(shown);
     }
     if (shown !== target) schedule();
+    else lastTime = 0; // спряло е: следващото тръгване не е закъснял кадър
   };
   const schedule = () => {
     if (raf) return;
-    if (shown === target) lastTime = performance.now() - 16.7;
     raf = requestAnimationFrame(tick);
   };
   /** Без догонване: при отваряне, презареждане и завъртане. */
-  const jump = () => { measure(); readScroll(); shown = target; dirty = true; schedule(); };
+  const jump = () => { measure(); readScroll(); shown = target; dirty = true; schedule(); refit(); };
+
+  /** За каква големина и дебелина е начертана скицата в момента */
+  let sketchKey = '';
+  let smallFrames = false;
+  const isSmall = () => scene.clientWidth < 520;
+  const thickness = () => getComputedStyle(svg).getPropertyValue('--m').trim() || '1';
 
   /** Скицата като картинка, за да стои над сглобяващите се части. */
   const rasterise = async () => {
+    const key = `${canvas.width}×${canvas.height}×${thickness()}`;
+    if (key === sketchKey) return;
+    sketchKey = key;
     const copy = svg.cloneNode(true) as SVGSVGElement;
-    const thickness = getComputedStyle(svg).getPropertyValue('--m') || '1';
     copy.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
     copy.setAttribute('width', String(canvas.width));
     copy.setAttribute('height', String(canvas.height));
     copy.setAttribute('style', `fill:none;stroke:${getComputedStyle(svg).stroke};stroke-linecap:round`);
     copy.querySelectorAll('path').forEach((path) => {
-      const w = Number(path.style.getPropertyValue('--w') || 1) * Number(thickness);
+      const w = Number(path.style.getPropertyValue('--w') || 1) * Number(thickness());
       path.removeAttribute('style');
       path.setAttribute('stroke-width', String(w));
     });
     const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)], { type: 'image/svg+xml' }));
-    try { lines = await loadImage(url); } finally { URL.revokeObjectURL(url); }
+    try {
+      const image = await loadImage(url);
+      if (key === sketchKey) { lines = image; dirty = true; schedule(); }
+    } finally { URL.revokeObjectURL(url); }
+  };
+
+  /** След завъртане или разширяване: скицата в новата големина и по-едри кадри, ако вече трябват. */
+  const refit = () => {
+    if (!lines) return;
+    rasterise().catch(() => {});
+    if (smallFrames && !isSmall()) loadFrames(false);
   };
 
   const loadFrames = async (small: boolean) => {
+    smallFrames = small;
     const dir = small ? 'm' : 'd';
     const src = (i: number) => `/hero/${dir}/${String(i).padStart(3, '0')}.webp?v=${root.dataset.versiya}`;
     const all = Array.from({ length: count }, (_, i) => i);
@@ -223,16 +246,19 @@ export function startHero(root: HTMLElement): void {
     const batches = [coarse];
     for (let i = 0; i < rest.length; i += 6) batches.push(rest.slice(i, i + 6));
     for (const batch of batches) {
-      await Promise.allSettled(batch.map(async (i) => { frames[i] = await loadImage(src(i)); }));
+      await Promise.allSettled(batch.map(async (i) => {
+        const image = await loadImage(src(i));
+        if (small === smallFrames) frames[i] = image;
+      }));
       dirty = true;
       schedule();
     }
   };
 
   const load = async () => {
-    if (requested) return;
+    if (requested || calm.matches) return;
     requested = true;
-    const small = scene.clientWidth < 520;
+    const small = isSmall();
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     const [picture, mapImage] = await Promise.all([
       loadImage((small ? root.dataset.snimkaMalka : root.dataset.snimka)!),
@@ -272,6 +298,8 @@ export function startHero(root: HTMLElement): void {
       root.removeAttribute('data-aktiven');
       details.forEach((path) => path.style.removeProperty('stroke-dashoffset'));
       out.clearRect(0, 0, canvas.width, canvas.height);
+      scene.removeAttribute('style');
+      scene.style.setProperty('--ar', aspect);
     } else start();
   });
   start();

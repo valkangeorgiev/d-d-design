@@ -1,10 +1,10 @@
 ---
 import Snimka from './Snimka.astro';
 import type { Kategoriya } from '@/data/kategorii';
-import { korica, type Proekt } from '@/lib/proekti';
+import { cover, type Proekt } from '@/lib/proekti';
 interface Props { proekt: Proekt; kategoriya?: Kategoriya; sizes: string; nezabavno?: boolean; nivo?: 'h2' | 'h3' }
 const { proekt, kategoriya, sizes, nezabavno, nivo: Zaglavie = 'h3' } = Astro.props;
-const snimka = korica(proekt, kategoriya);
+const snimka = cover(proekt, kategoriya);
 ---
 
 <article class="proekt">

@@ -9,10 +9,10 @@ const { vaprosi, zaglavie = 'Въпроси, преди да поръчате' }
   <div class="obvivka red">
     <h2>{zaglavie}</h2>
     <div>
-      {vaprosi.map(({ v, o }) => (
+      {vaprosi.map(({ vapros, otgovor }) => (
         <details>
-          <summary><h3>{v}</h3><Ikona ime="nadolu" /></summary>
-          <p>{o}</p>
+          <summary><h3>{vapros}</h3><Ikona ime="nadolu" /></summary>
+          <p>{otgovor}</p>
         </details>
       ))}
     </div>

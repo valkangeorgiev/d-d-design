@@ -12,15 +12,16 @@ import Zapitvane from '@/components/Zapitvane.astro';
 import { KATEGORII, type Kategoriya } from '@/data/kategorii';
 import { kategoriiTekst } from '@/data/kategorii-tekst';
 import { klipove } from '@/data/klipove';
-import { vaprosi } from '@/data/vaprosi';
-import { materiali, otKategoriya, proektPo } from '@/lib/proekti';
+import { vaprosiKuhni, vaprosiMebeli } from '@/data/vaprosi';
+import { materiali } from '@/lib/materiali';
+import { inCategory, projectBySlug } from '@/lib/proekti';
 
 export function getStaticPaths() {
   return Object.keys(KATEGORII).map((kategoriya) => ({ params: { kategoriya } }));
 }
 const kategoriya = Astro.params.kategoriya as Kategoriya;
 const t = kategoriiTekst[kategoriya];
-const list = otKategoriya(kategoriya);
+const list = inCategory(kategoriya);
 const edin = list.length === 1 ? list[0] : undefined;
 const kuhni = kategoriya === 'kuhni';
 const trohi = [{ ime: KATEGORII[kategoriya], href: `/${kategoriya}/` }];
@@ -29,7 +30,7 @@ const grupi = [
   { ime: 'Камък и бетон', vid: 'kamak' },
   { ime: 'Цветове', vid: 'tsvyat' },
 ] as const;
-const bar = proektPo('kuhnya-hikori-navona');
+const bar = projectBySlug('kuhnya-hikori-navona', 'src/pages/[kategoriya].astro');
 ---
 
 <Layout title={t.title} description={t.description} trohi={trohi}>
@@ -55,6 +56,8 @@ const bar = proektPo('kuhnya-hikori-navona');
           <a class="buton" href={`${edin.href}#zapitvane`}>Искам подобно</a>
         </div>
       </div>
+    ) : list.length === 0 ? (
+      <p class="nyama">Снимки на такива мебели още няма в сайта. Обадете се или ни пишете и ще ви разкажем какво правим.</p>
     ) : (
       <Podredba koloni={list.length === 2 ? 2 : 3}>
         {list.map((p, i) => <li><ProektKarta proekt={p} kategoriya={kategoriya} nivo="h2" nezabavno={i === 0} sizes="(min-width: 1200px) 30vw, (min-width: 561px) 44vw, 92vw" /></li>)}
@@ -92,7 +95,7 @@ const bar = proektPo('kuhnya-hikori-navona');
     </>
   )}
 
-  <Vaprosi vaprosi={kuhni ? vaprosi : vaprosi.filter((_, i) => [0, 1, 5].includes(i))} />
+  <Vaprosi vaprosi={kuhni ? vaprosiKuhni : vaprosiMebeli} />
   <Zapitvane zaglavie={t.forma} nuzhda={t.nuzhda} />
 </Layout>
 
@@ -107,6 +110,7 @@ const bar = proektPo('kuhnya-hikori-navona');
   .edin-tekst { position: sticky; top: calc(var(--hedar) + 1.5rem); display: grid; gap: 1.25rem; justify-items: start; }
   .edin-tekst h2 { font-size: var(--t-l); }
   .edin-tekst :global(.mostri) { width: 100%; }
+  .nyama { max-width: 38rem; font-size: var(--t-m); }
   .saveti { background: var(--len); margin-top: var(--sektsiya); }
   dl { display: grid; grid-template-columns: repeat(var(--k), minmax(0, 1fr)); gap: 2rem clamp(1.5rem, 3.5vw, 4.5rem); margin-top: clamp(2rem, 4vw, 3.5rem); }
   dt { font-family: var(--zaglavie); font-weight: 500; font-size: var(--t-m); line-height: 1.25; }

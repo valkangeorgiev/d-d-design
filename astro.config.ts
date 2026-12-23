@@ -11,4 +11,6 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'always',
   adapter: vercel(),
+  // Стиловете са малко: вътре в страницата тя се показва с една заявка по-рано
+  build: { inlineStylesheets: 'always' },
 });

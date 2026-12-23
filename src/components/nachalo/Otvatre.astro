@@ -1,7 +1,10 @@
 ---
 import Klipove from '../Klipove.astro';
 import Obadete from '../Obadete.astro';
-import { klipove } from '@/data/klipove';
+import Snimka from '../Snimka.astro';
+import { klipove, otvoreno } from '@/data/klipove';
+import { photoOf, projectBySlug } from '@/lib/proekti';
+const kadri = otvoreno.map((o) => ({ ...o, href: projectBySlug(o.proekt, 'src/data/klipove.ts').href, foto: photoOf(o.proekt, o.snimka, 'src/data/klipove.ts') }));
 ---
 
 <section class="sektsiya otvatre">
@@ -11,6 +14,14 @@ import { klipove } from '@/data/klipove';
       <p class="uvod">Снимахме две от кухните отвътре. Такива механизми могат да се предвидят и във вашата, докато е още на проект.</p>
     </div>
     <Klipove ids={Object.keys(klipove)} />
+    <ul class="kadri">
+      {kadri.map((k) => (
+        <li>
+          <Snimka src={k.foto.src} alt={k.foto.alt} sizes="(min-width: 900px) 24vw, 45vw" />
+          <div><h3>{k.ime}</h3><p>{k.tekst}</p><a href={k.href}>Вижте кухнята</a></div>
+        </li>
+      ))}
+    </ul>
     <Obadete tekst="Знаете какво ви дразни в сегашната кухня? Започнете оттам." />
   </div>
 </section>
@@ -19,6 +30,11 @@ import { klipove } from '@/data/klipove';
   .otvatre { background: var(--grafit); color: var(--krem); }
   .glava { max-width: 44rem; margin-bottom: clamp(2.25rem, 4.5vw, 4rem); }
   .uvod { color: var(--len); }
+  .kadri { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem clamp(1.5rem, 5vw, 6rem); margin-top: clamp(2.5rem, 5vw, 5rem); }
+  .kadri li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1rem, 2vw, 2rem); align-items: end; }
+  .kadri :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+  .kadri p { margin: 0.4rem 0 0.7rem; color: var(--len); }
+  @media (max-width: 1099.98px) { .kadri { grid-template-columns: 1fr; } }
   .otvatre :global(.obadete) { margin-top: clamp(3rem, 6vw, 6rem); }
   .otvatre :global(.buton) { background: var(--krem); color: var(--grafit); border-color: var(--krem); }
   .otvatre :global(.buton:hover) { background: #fff; }

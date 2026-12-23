@@ -1,16 +1,15 @@
 ---
-interface Props { samoZnak?: boolean }
-const { samoZnak = false } = Astro.props;
+import { site } from '@/lib/site';
 ---
 
 <span class="logo">
   <svg viewBox="40 30 992 904" width="44" height="40" aria-hidden="true">
     <path fill="currentColor" d="M48 74 252 62V918L48 928Z"></path>
     <path fill="currentColor" d="M296 68C400 50 500 38 610 38C860 38 1025 200 1024 432L815 392C805 290 740 215 620 215C500 217 400 225 296 240Z"></path>
-    <path fill="#b98f5e" d="M815 422 1020 462C1018 560 1015 620 1000 680C960 830 840 900 640 912C540 918 450 921 360 924L690 745C770 700 806 640 808 580C812 520 815 470 815 422Z"></path>
-    <path fill="#b98f5e" d="M298 308 742 648Q752 656 742 662L298 914Z"></path>
+    <path fill="var(--dab)" d="M815 422 1020 462C1018 560 1015 620 1000 680C960 830 840 900 640 912C540 918 450 921 360 924L690 745C770 700 806 640 808 580C812 520 815 470 815 422Z"></path>
+    <path fill="var(--dab)" d="M298 308 742 648Q752 656 742 662L298 914Z"></path>
   </svg>
-  {!samoZnak && <span class="logo-ime">D&amp;D Design</span>}
+  <span class="logo-ime">{site.name}</span>
 </span>
 
 <style>

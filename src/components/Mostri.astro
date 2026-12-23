@@ -1,11 +1,11 @@
 ---
 import { Image } from 'astro:assets';
-import type { Material } from '@/lib/proekti';
-interface Props { materiali: Material[]; golemi?: boolean }
-const { materiali, golemi = false } = Astro.props;
+import type { Material } from '@/lib/materiali';
+interface Props { materiali: (Material & { kade?: string })[] }
+const { materiali } = Astro.props;
 ---
 
-<ul class:list={['mostri', { golemi }]}>
+<ul class="mostri">
   {materiali.map((m) => (
     <li>
       <Image src={m.src} alt="" width={300} quality={75} loading="lazy" />
@@ -16,7 +16,6 @@ const { materiali, golemi = false } = Astro.props;
 
 <style>
   .mostri { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 1.5rem 1rem; }
-  .golemi { grid-template-columns: repeat(auto-fit, minmax(9rem, 14rem)); }
   li :global(img) { width: 100%; aspect-ratio: 1; object-fit: cover; }
   p { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.35; }
   strong { font-weight: 600; }

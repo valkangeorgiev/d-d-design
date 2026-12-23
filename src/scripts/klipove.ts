@@ -18,7 +18,11 @@ function videoIn(box: HTMLElement): HTMLVideoElement {
   video.addEventListener('play', sync);
   video.addEventListener('pause', sync);
   // Ако файлът не дойде, остава снимката
-  video.addEventListener('error', () => { video.remove(); box.removeAttribute('data-varvi'); });
+  video.addEventListener('error', () => {
+    video.remove();
+    box.removeAttribute('data-varvi');
+    button.setAttribute('aria-label', `Пусни клипа: ${button.dataset.ime}`);
+  });
   button.before(video);
   return video;
 }

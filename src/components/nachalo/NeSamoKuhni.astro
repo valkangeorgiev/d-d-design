@@ -1,12 +1,13 @@
 ---
 import Risunka from '../Risunka.astro';
 import Snimka from '../Snimka.astro';
-import { proektPo } from '@/lib/proekti';
+import { photoOf } from '@/lib/proekti';
+const here = 'src/components/nachalo/NeSamoKuhni.astro';
 const redove = [
-  { href: '/garderobi/', ime: 'Гардероби', tekst: 'До тавана, в ъгъла или с плъзгащи врати.', risunka: 'garderob', snimka: proektPo('ugloy-garderob-byal-mat').snimki[0] },
-  { href: '/spalni/', ime: 'Спални и детски', tekst: 'Легла, нощни шкафчета и бюра под прозореца.', risunka: 'leglo', snimka: proektPo('detska-staya-pudra-dab').snimki[1] },
-  { href: '/antreta/', ime: 'Антрета', tekst: 'Пейка, закачалки и място за обувките на всички.', risunka: 'antre', snimka: proektPo('antre-s-peyka').snimki[0] },
-  { href: '/tv-sektsii/', ime: 'ТВ секции', tekst: 'С летви, скрита светлина и окачени шкафове.', risunka: 'tv', snimka: proektPo('tv-sektsiya-s-letvi').snimki[0] },
+  { href: '/garderobi/', ime: 'Гардероби', tekst: 'До тавана, в ъгъла или с плъзгащи врати.', risunka: 'garderob', snimka: photoOf('uglov-garderob-byal-mat', 1, here) },
+  { href: '/spalni/', ime: 'Спални и детски', tekst: 'Легла, нощни шкафчета и бюра под прозореца.', risunka: 'leglo', snimka: photoOf('detska-staya-pudra-dab', 2, here) },
+  { href: '/antreta/', ime: 'Антрета', tekst: 'Пейка, закачалки и място за обувките на всички.', risunka: 'antre', snimka: photoOf('antre-s-peyka', 1, here) },
+  { href: '/tv-sektsii/', ime: 'ТВ секции', tekst: 'С летви, скрита светлина и окачени шкафове.', risunka: 'tv', snimka: photoOf('tv-sektsiya-s-letvi', 1, here) },
 ] as const;
 ---
 

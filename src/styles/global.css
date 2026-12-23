@@ -16,7 +16,10 @@
   --grafit: #3b332c;
   --grafit-mek: #574c42;
   --moliv: #5d5349;
+  --grafit-tamen: #221c17;
   --greshka: #97321f;
+  --ramka-pole: #85786a;
+  --pole-fon: #fffdf9;
 
   --zaglavie: 'Commissioner', 'Commissioner fallback', sans-serif;
   --tekst: 'Manrope', 'Manrope fallback', sans-serif;
@@ -60,12 +63,12 @@ html { scrollbar-color: var(--dab) var(--len); }
 .vizualno-skrito { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .buton { display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 3.25rem; padding: 0.7rem 1.6rem; border: 1.5px solid var(--grafit); border-radius: 3px; background: var(--grafit); color: var(--krem); font-weight: 600; text-decoration: none; line-height: 1.25; cursor: pointer; transition: background 0.2s, color 0.2s; }
-.buton:hover { background: #221c17; }
+.buton:hover { background: var(--grafit-tamen); }
 .buton--leko { background: transparent; color: var(--grafit); }
 .buton--leko:hover { background: var(--grafit); color: var(--krem); }
 .telefon { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
-/* Рисунките: линиите се дорисуват веднъж, когато влязат в екрана (виж site.ts) */
+/* Рисунките: линиите се дорисуват веднъж, когато влязат в екрана (виж scripts/app.ts) */
 .risunka { fill: none; stroke: var(--moliv); stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
 .risunka .mek { opacity: 0.55; }
 @media (prefers-reduced-motion: no-preference) {

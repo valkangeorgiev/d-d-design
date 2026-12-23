@@ -1,6 +1,6 @@
 ---
 import Logo from './Logo.astro';
-import { glavnoMenu, kategoriiMenu } from '@/data/navigatsiya';
+import { glavnoMenu, kategoriiMenu, kuhniMenu } from '@/data/navigatsiya';
 import { site } from '@/lib/site';
 const socials = [
   { href: site.facebook, tekst: 'Facebook' },
@@ -12,12 +12,11 @@ const socials = [
   <div class="obvivka mrezha">
     <div class="za">
       <Logo />
-      <p>Мебели по поръчка за дома и офиса. Доставяме и монтираме в Хасковска област и в цяла България.</p>
+      <p>{site.slogan}. Доставяме и монтираме в Хасковска област и в цяла България.</p>
     </div>
-    <nav aria-label="Мебели">
+    <nav aria-label="Мебели" id="vsichki-stranitsi">
       <h2>Мебели</h2>
-      <a href="/kuhni/">Кухни</a>
-      {kategoriiMenu.map((v) => <a href={v.href}>{v.tekst}</a>)}
+      {[kuhniMenu, ...kategoriiMenu].map((v) => <a href={v.href}>{v.tekst}</a>)}
     </nav>
     <nav aria-label="Страници">
       <h2>Сайтът</h2>
@@ -28,7 +27,7 @@ const socials = [
       <h2>Връзка</h2>
       <a class="telefon" href={site.phoneHref} data-sabitie="phone">{site.phone}</a>
       {site.email && <a href={`mailto:${site.email}`} data-sabitie="email">{site.email}</a>}
-      {(site.city || site.hours) && <p>{[site.city, site.hours].filter(Boolean).join(', ')}</p>}
+      {site.kadeIKoga && <p>{site.kadeIKoga}</p>}
       {socials.length > 0 && <p class="sotsialni">{socials.map((s) => <a href={s.href}>{s.tekst}</a>)}</p>}
     </div>
   </div>

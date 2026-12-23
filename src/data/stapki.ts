@@ -1,4 +1,4 @@
-import type drawings from './drawings.json';
+import type drawings from './risunki.json';
 export interface Stapka { risunka: keyof typeof drawings; ime: string; kratko: string; dalgo: string }
 
 export const stapki: Stapka[] = [

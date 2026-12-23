@@ -13,12 +13,14 @@ export interface Primerno {
 }
 const primer = (stoynost: string): Primerno => ({ primer: stoynost });
 
-type Stoynost = string | Primerno;
+export type Stoynost = string | Primerno;
 
 interface Firma {
   demo: boolean;
   ime: string;
+  /** Едно изречение без точка накрая. Стои в долния край на сайта. */
   slogan: string;
+  oblast: string;
   telefon: Stoynost;
   imeyl: Stoynost;
   grad: Stoynost;
@@ -32,7 +34,8 @@ export const firma: Firma = {
   demo: true,
 
   ime: 'D&D Design',
-  slogan: 'интериорни решения за дома и офиса',
+  slogan: 'Интериорни решения за дома и офиса',
+  oblast: 'Хасково',
 
   telefon: primer('+359 88 000 0000'),
   imeyl: 'design.d.d25@gmail.com',

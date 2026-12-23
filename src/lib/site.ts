@@ -1,36 +1,41 @@
-import { firma, type Primerno } from '../data/firma';
+import { firma, type Primerno, type Stoynost } from '../data/firma';
 
-type Stoynost = string | Primerno;
 const isSample = (v: Stoynost): v is Primerno => typeof v !== 'string';
 
-/** Само потвърдена стойност. За данните към Google, където примерно не бива да влиза. */
-const confirmed = (v: Stoynost): string | null => (isSample(v) ? null : v);
+/** Само потвърдена стойност. За данните към Google, където примерно не бива да влиза. Празно значи „няма“. */
+const confirmed = (v: Stoynost): string | null => (isSample(v) ? null : v.trim() || null);
 /** Примерните стойности се виждат само в демото. В истинския сайт липсват, вместо да подвеждат. */
-const visible = (v: Stoynost): string | null => (isSample(v) ? (firma.demo ? v.primer : null) : v);
+const visible = (v: Stoynost): string | null => (isSample(v) ? (firma.demo ? v.primer : null) : confirmed(v));
 
-if (!firma.demo && isSample(firma.telefon)) {
-  throw new Error(
-    '\n\n✗ Сайтът не може да се публикува: demo е false, а телефонът още е примерният.\n' +
-      "  Отворете src/data/firma.ts и сложете истинския телефон:  telefon: '+359 …',\n",
-  );
-}
+const phone = isSample(firma.telefon) ? firma.telefon.primer : firma.telefon.trim();
+const digits = phone.replace(/\D/g, '');
+// Хваща и случая, в който думата primer е махната, но номерът още е примерният
+const samplePhone = isSample(firma.telefon) || digits.endsWith('880000000');
 
-const phone = isSample(firma.telefon) ? firma.telefon.primer : firma.telefon;
-export const telHref = (nomer: string) => `tel:${nomer.replace(/[^+\d]/g, '')}`;
+const stop = (why: string): never => {
+  throw new Error(`\n\n✗ Сайтът не може да се публикува: ${why}\n  Отворете src/data/firma.ts и сложете истинския телефон:  telefon: '+359 88 123 4567',\n`);
+};
+if (!firma.demo && samplePhone) stop('demo е false, а телефонът още е примерният.');
+if (!/^\+?[\d\s-]+$/.test(phone) || digits.length < 8 || digits.length > 13) stop(`телефонът „${phone}“ не е един цял номер.`);
+
+const city = visible(firma.grad);
+const hours = visible(firma.rabotnoVreme);
 
 export const site = {
   demo: firma.demo,
   name: firma.ime,
   slogan: firma.slogan,
+  region: firma.oblast,
   phone,
-  phoneHref: telHref(phone),
+  phoneHref: `tel:${phone.replace(/[^+\d]/g, '')}`,
   email: visible(firma.imeyl),
-  city: visible(firma.grad),
-  hours: visible(firma.rabotnoVreme),
+  hours,
+  /** Град и работно време на един ред */
+  kadeIKoga: [city, hours].filter(Boolean).join(', '),
   facebook: visible(firma.facebook),
   instagram: visible(firma.instagram),
   confirmed: {
-    phone: confirmed(firma.telefon),
+    phone: samplePhone ? null : phone,
     email: confirmed(firma.imeyl),
     city: confirmed(firma.grad),
     socials: [confirmed(firma.facebook), confirmed(firma.instagram)].filter((s) => s !== null),

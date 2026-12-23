@@ -1,26 +1,23 @@
 ---
-import drawings from '@/data/drawings.json';
+import drawings from '@/data/risunki.json';
 /** Рисунка с молив. Само украса: смисълът е в текста до нея. */
 interface Props {
   ime: keyof typeof drawings;
   class?: string;
-  debelina?: number;
   /** false за рисунки, които се виждат веднага при отваряне */
   dorisuva?: boolean;
 }
-const { ime, class: klas, debelina = 1.6, dorisuva = true } = Astro.props;
+const { ime, class: klas, dorisuva = true } = Astro.props;
 const { viewBox, d, soft } = drawings[ime];
-const stretch = ime === 'underline' || ime === 'rule';
 ---
 
 <svg
   class:list={['risunka', klas]}
   viewBox={viewBox}
-  stroke-width={debelina}
-  preserveAspectRatio={stretch ? 'none' : undefined}
+  stroke-width="1.6"
   data-risuva={dorisuva ? '' : undefined}
   aria-hidden="true"
 >
-  <path d={d} pathLength="1" vector-effect={stretch ? 'non-scaling-stroke' : undefined}></path>
-  {soft && <path class="mek" d={soft} pathLength="1" stroke-width={debelina * 0.7} />}
+  <path d={d} pathLength="1"></path>
+  {soft && <path class="mek" d={soft} pathLength="1" stroke-width="1.1" />}
 </svg>

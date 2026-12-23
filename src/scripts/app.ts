@@ -1,5 +1,5 @@
-import { EVENTS } from '@/lib/analytics-events';
-import { track } from './track';
+import { EVENTS } from '@/lib/sabitiya';
+import { track } from './otchitane';
 
 // Кликове по телефона и имейла
 document.addEventListener('click', (e) => {
@@ -13,7 +13,9 @@ const menu = document.querySelector<HTMLDialogElement>('#menyu');
 document.querySelector('[data-otvori-menyu]')?.addEventListener('click', () => menu?.showModal());
 menu?.addEventListener('click', (e) => {
   const el = e.target as Element;
-  if (el === menu || el.closest('a, [data-zatvori-menyu]')) menu.close();
+  // Клик встрани също се отчита като клик по прозореца, затова гледаме мястото
+  const beside = el === menu && e.clientX < menu.getBoundingClientRect().left;
+  if (beside || el.closest('a, [data-zatvori-menyu]')) menu.close();
 });
 
 // Падащо меню на компютър: затваря се с Esc и с клик встрани

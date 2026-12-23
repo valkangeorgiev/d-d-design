@@ -13,6 +13,10 @@ export const NUZHDI = [
 export const LIMITS = { ime: 80, telefon: 30, saobshtenie: 2000, proekt: 120, snimka: 3_000_000 } as const;
 /** Под толкова време от отварянето на страницата формуляр попълва само робот. */
 export const MIN_FILL_MS = 2500;
+/** Снимките, които изпращаме, и разширението, с което пристигат. */
+export const PHOTO_TYPES: Record<string, string> = {
+  'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/heic': 'heic', 'image/heif': 'heif',
+};
 
 export type Pole = 'ime' | 'telefon' | 'nuzhda' | 'saobshtenie' | 'snimka' | 'saglasie';
 export type Greshki = Partial<Record<Pole, string>>;
@@ -27,16 +31,19 @@ export interface Zapitvane {
   snimka: File | null;
 }
 
+/** Формулярът праща новия ред като два знака. Броим го за един, както го брои полето в браузъра. */
 const text = (data: FormData, name: string) => {
   const value = data.get(name);
-  return typeof value === 'string' ? value.trim() : '';
+  return typeof value === 'string' ? value.replace(/\r\n?/g, '\n').trim() : '';
 };
+/** Номер, копиран от контактите, носи невидими знаци и дълги тирета. */
+const cleanPhone = (value: string) => value.replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, '').replace(/[\u2010-\u2015\u2212]/g, '-').trim();
 
 export function readForm(data: FormData): Zapitvane {
   const file = data.get('snimka');
   return {
     ime: text(data, 'ime'),
-    telefon: text(data, 'telefon'),
+    telefon: cleanPhone(text(data, 'telefon')),
     nuzhda: text(data, 'nuzhda'),
     saobshtenie: text(data, 'saobshtenie'),
     proekt: text(data, 'proekt').slice(0, LIMITS.proekt),
@@ -52,14 +59,22 @@ export function validate(z: Zapitvane): Greshki {
 
   const digits = z.telefon.replace(/\D/g, '');
   if (!z.telefon) errors.telefon = 'Напишете телефон, на който да ви се обадим.';
-  else if (!/^[+\d][\d\s()./-]*$/.test(z.telefon) || digits.length < 8 || digits.length > 15 || z.telefon.length > LIMITS.telefon)
-    errors.telefon = 'Проверете номера. Трябва да изглежда така: 088 123 4567.';
+  else if (!/^[+\d(][\d\s()./-]*$/.test(z.telefon) || digits.length < 8 || digits.length > 15 || z.telefon.length > LIMITS.telefon)
+    errors.telefon = 'Проверете номера. Трябва да е един и да изглежда така: 088 123 4567.';
 
   if (!(NUZHDI as readonly string[]).includes(z.nuzhda)) errors.nuzhda = 'Изберете какво ви трябва.';
   if (z.saobshtenie.length > LIMITS.saobshtenie) errors.saobshtenie = `Съобщението е по-дълго от ${LIMITS.saobshtenie} знака. Съкратете го малко.`;
-  if (z.snimka && !z.snimka.type.startsWith('image/')) errors.snimka = 'Файлът не е снимка. Прикачете JPG или PNG.';
+  // Празен вид значи, че телефонът не го е казал: снимката се проверява при отварянето
+  if (z.snimka?.type && !z.snimka.type.startsWith('image/')) errors.snimka = 'Файлът не е снимка. Прикачете JPG или PNG.';
   if (!z.saglasie) errors.saglasie = 'Отбележете съгласието, за да можем да ви се обадим.';
   return errors;
+}
+
+/** Проверка на снимката във вида, в който тръгва: браузърът първо я смалява, без JavaScript идва цяла. */
+export function photoProblem(photo: File): string | undefined {
+  if (!(photo.type in PHOTO_TYPES)) return 'Тази снимка не може да се отвори. Прикачете JPG или PNG.';
+  if (photo.size > LIMITS.snimka) return 'Снимката е твърде голяма. Изберете друга или изпратете без снимка.';
+  return undefined;
 }
 
 export type Otgovor =

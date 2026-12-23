@@ -34,6 +34,8 @@ MANIFEST = ROOT / "src/components/hero/hero.generated.json"
 FRAME_W = 656          # ширина на кадрите за компютър
 MOBILE_W = 440         # ширина на кадрите за телефон
 MAP_W = 164            # картата на изграждането е малка и гладка
+MIN_FRAMES, MAX_FRAMES = 8, 72
+MAX_READ_W = 1920      # по-широко видео се смалява още при четенето
 MIN_INLIERS = 40       # под толкова съвпадащи точки подравняването не е надеждно
 MAX_FINAL_DIFF = 30.0  # средна разлика (0–255) между последния кадър и снимката
 DIRECTIONS = ["left-to-right", "right-to-left", "bottom-to-top", "top-to-bottom"]
@@ -55,18 +57,28 @@ def imwrite(path, img, quality):
 
 
 def read_frames(video, count):
-    """Чете видеото през ffmpeg (пътища на кирилица работят) и взема count равномерни кадъра."""
+    """Чете видеото през ffmpeg (пътища на кирилица работят) и взема count равномерни кадъра.
+
+    Първо брои кадрите, после пази само избраните, за да не напълни паметта дълго или 4K видео.
+    """
+    frames = []
     try:
+        total, _ = imageio_ffmpeg.count_frames_and_secs(str(video))
+        wanted = min(count or MAX_FRAMES, total)
+        chosen = {round(i * (total - 1) / max(1, wanted - 1)) for i in range(wanted)}
         gen = imageio_ffmpeg.read_frames(str(video), pix_fmt="bgr24")
         meta = next(gen)
         w, h = meta["size"]
-        frames = [np.frombuffer(b, np.uint8).reshape(h, w, 3) for b in gen]
+        scale = min(1.0, MAX_READ_W / w)
+        for i, raw in enumerate(gen):
+            if i not in chosen:
+                continue
+            img = np.frombuffer(raw, np.uint8).reshape(h, w, 3)
+            frames.append(cv2.resize(img, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA) if scale < 1 else img.copy())
     except Exception as e:  # ffmpeg връща различни грешки при повреден файл
         fail(f"Видеото не може да се прочете: {e}")
-    if len(frames) < 8:
-        fail(f"Видеото има само {len(frames)} кадъра, трябват поне 8.")
-    if count and count < len(frames):
-        frames = [frames[round(i * (len(frames) - 1) / (count - 1))] for i in range(count)]
+    if len(frames) < MIN_FRAMES:
+        fail(f"Видеото има само {len(frames)} кадъра, трябват поне {MIN_FRAMES}.")
     return frames, (w, h)
 
 
@@ -169,14 +181,43 @@ def build_maps(frames, direction):
     return np.clip(start / last, 0, 1), np.clip(end / last, 0, 1), direction
 
 
+def replace_frames(tmp, manifest):
+    """Новите кадри се копират до старите и чак тогава се разменят. При грешка старите се връщат."""
+    new, old = OUT.with_name("hero-novo"), OUT.with_name("hero-staro")
+    for d in (new, old):
+        shutil.rmtree(d, ignore_errors=True)
+    try:
+        shutil.copytree(tmp, new)
+        if OUT.exists():
+            OUT.rename(old)
+        new.rename(OUT)
+        MANIFEST.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    except OSError:
+        if old.exists():
+            shutil.rmtree(OUT, ignore_errors=True)
+            old.rename(OUT)
+        raise
+    finally:
+        shutil.rmtree(new, ignore_errors=True)
+    shutil.rmtree(old, ignore_errors=True)
+
+
+class Parser(argparse.ArgumentParser):
+    def error(self, message):
+        fail(f'Командата не е написана както трябва ({message}).\n  Пример: npm run hero -- "видео.mp4" --posoka bottom-to-top')
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
-    p = argparse.ArgumentParser(description="Сменя видеото в hero.")
+    p = Parser(description="Сменя видеото в hero.", add_help=False)
+    p.add_argument("-h", "--help", action="help", help="показва това обяснение")
     p.add_argument("video", type=Path)
     p.add_argument("--posoka", choices=["auto", *DIRECTIONS], default="auto", help="посока на изграждане")
-    p.add_argument("--kadri", type=int, default=0, help="брой кадри (по подразбиране всички до 72)")
+    p.add_argument("--kadri", type=int, help=f"брой кадри от {MIN_FRAMES} до {MAX_FRAMES} (по подразбиране {MAX_FRAMES})")
     a = p.parse_args()
+    if a.kadri is not None and not MIN_FRAMES <= a.kadri <= MAX_FRAMES:
+        fail(f"--kadri трябва да е число от {MIN_FRAMES} до {MAX_FRAMES}.")
     if not a.video.is_file():
         fail(f"Няма такъв файл: {a.video}")
     if not FINAL.is_file():
@@ -188,8 +229,6 @@ def main():
 
     print(f"Чета {a.video.name} …")
     frames, size = read_frames(a.video, a.kadri)
-    if not a.kadri and len(frames) > 72:
-        frames = [frames[round(i * (len(frames) - 1) / 71)] for i in range(72)]
     print(f"  {len(frames)} кадъра, {size[0]}×{size[1]}")
     frames = match_colour(align(frames, final_small), final_small)
     diff = float(np.abs(frames[-1].astype(np.float32) - final_small).mean())
@@ -210,14 +249,12 @@ def main():
         maps = np.dstack([np.zeros_like(start), start, end])
         imwrite(tmp / "karta.png", (maps * 255).round().astype(np.uint8), 100)
         digest = hashlib.sha1(b"".join(f.read_bytes() for f in sorted(tmp.rglob("*.*")))).hexdigest()[:8]
-        if OUT.exists():
-            shutil.rmtree(OUT)
-        shutil.copytree(tmp, OUT)
+        replace_frames(tmp, {"frames": len(frames), "version": digest})
+    except OSError as e:
+        fail(f"Файловете не могат да се запишат: {e}\n  Затворете работната версия на сайта и опитайте пак.")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
-    MANIFEST.write_text(json.dumps({"frames": len(frames), "direction": direction, "width": FRAME_W, "height": fh,
-                                    "version": digest}, indent=2) + "\n", encoding="utf-8")
     kb = {d: sum(f.stat().st_size for f in (OUT / d).iterdir()) // 1024 for d in ("d", "m")}
     print(f"✓ Готово: {len(frames)} кадъра, {kb['d']} KB за компютър и {kb['m']} KB за телефон.")
 

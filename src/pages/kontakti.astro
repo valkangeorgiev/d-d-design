@@ -3,14 +3,14 @@ import Layout from '@/layouts/Layout.astro';
 import Trohi from '@/components/Trohi.astro';
 import Vaprosi from '@/components/Vaprosi.astro';
 import Zapitvane from '@/components/Zapitvane.astro';
-import { vaprosi } from '@/data/vaprosi';
+import { vaprosiKontakti } from '@/data/vaprosi';
 const trohi = [{ ime: 'Контакти', href: '/kontakti/' }];
 ---
 
 <Layout title="Контакти и запитване | D&D Design" description="Обадете се или изпратете запитване за кухня, гардероб или мебели по поръчка. Работим в Хасковска област, Пловдив, София и цяла България." trohi={trohi}>
   <div class="obvivka trohi-red"><Trohi trohi={trohi} /></div>
   <Zapitvane nivo="h1" zaglavie="Обадете се или ни пишете" uvod="Кажете ни какво ви трябва и къде се намирате. Доставяме и монтираме в Хасковска област, Пловдив, София и цяла България." />
-  <Vaprosi vaprosi={vaprosi.filter((_, i) => [0, 2, 5].includes(i))} zaglavie="Накратко, преди да се чуем" />
+  <Vaprosi vaprosi={vaprosiKontakti} zaglavie="Накратко, преди да се чуем" />
 </Layout>
 
 <style>

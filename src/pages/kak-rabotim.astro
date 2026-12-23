@@ -6,10 +6,12 @@ import Trohi from '@/components/Trohi.astro';
 import Vaprosi from '@/components/Vaprosi.astro';
 import Zapitvane from '@/components/Zapitvane.astro';
 import { stapki } from '@/data/stapki';
-import { vaprosi } from '@/data/vaprosi';
-import { proektPo } from '@/lib/proekti';
+import { vaprosiKuhni } from '@/data/vaprosi';
+import { photoOf } from '@/lib/proekti';
 const trohi = [{ ime: 'Как работим', href: '/kak-rabotim/' }];
-const tv = proektPo('tv-sektsiya-s-letvi').snimki;
+const here = 'src/pages/kak-rabotim.astro';
+const naProekta = photoOf('tv-sektsiya-s-letvi', 3, here);
+const vkashti = photoOf('tv-sektsiya-s-letvi', 2, here);
 ---
 
 <Layout title="Как работим: от замерването до монтажа | D&D Design" description="Пет стъпки до готовите мебели: разговор, оглед и замерване, 3D проект, изработка в собствен цех, доставка и монтаж. Вижте какво става на всяка." trohi={trohi}>
@@ -32,10 +34,10 @@ const tv = proektPo('tv-sektsiya-s-letvi').snimki;
   <section class="sektsiya sravnenie">
     <div class="obvivka">
       <h2>Първо на екрана, после на стената</h2>
-      <p class="uvod">Вляво е визуализацията на една ТВ секция, вдясно е същата секция след монтажа.</p>
+      <p class="uvod">Вляво е визуализацията на една ТВ секция, вдясно е готовата секция на стената.</p>
       <div class="dve">
-        <figure><Snimka src={tv[2].src} alt={tv[2].alt} sizes="(min-width: 900px) 40vw, 44vw" /><figcaption class="belezhka">на проекта</figcaption></figure>
-        <figure><Snimka src={tv[1].src} alt={tv[1].alt} sizes="(min-width: 900px) 40vw, 44vw" /><figcaption class="belezhka">вкъщи</figcaption></figure>
+        <figure><Snimka src={naProekta.src} alt={naProekta.alt} sizes="(min-width: 900px) 40vw, 44vw" /><figcaption class="belezhka">на проекта</figcaption></figure>
+        <figure><Snimka src={vkashti.src} alt={vkashti.alt} sizes="(min-width: 900px) 40vw, 44vw" /><figcaption class="belezhka">вкъщи</figcaption></figure>
       </div>
     </div>
   </section>
@@ -50,7 +52,7 @@ const tv = proektPo('tv-sektsiya-s-letvi').snimki;
     </ul>
   </section>
 
-  <Vaprosi vaprosi={vaprosi} />
+  <Vaprosi vaprosi={vaprosiKuhni} />
   <Zapitvane zaglavie="Да започнем с първата стъпка" />
 </Layout>
 

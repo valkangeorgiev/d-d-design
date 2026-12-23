@@ -1,3 +1,9 @@
+/** Снимките до клиповете: светлина и подредба отвътре. Номерът е редът на снимката в проекта, от 1. */
+export const otvoreno = [
+  { proekt: 'byala-kuhnya-sas-sveteshti-vitrini', snimka: 3, ime: 'Витрини, които светят', tekst: 'Стъклото е матово и вътре има осветление. Вечер стига за лампа.' },
+  { proekt: 'kuhnya-oreh-siv-granit', snimka: 3, ime: 'Осем чекмеджета до хладилника', tekst: 'Висок шкаф за храната. Всяко чекмедже се дърпа само и нищо не остава най-отзад.' },
+];
+
 /** Кратките клипове от public/klipove. Първият кадър е в src/assets/klipove под същото име. */
 export const klipove: Record<string, { ime: string; tekst: string }> = {
   'vartyashta-tava': {

@@ -24,10 +24,12 @@ const trohi = [
 ];
 // Следващите три от същия вид, после от останалите
 const i = proekti.indexOf(proekt);
-const vRed = [...proekti.slice(i + 1), ...proekti.slice(0, i)];
-const oshte = [...vRed.filter((p) => p.kategorii.includes(glavna)), ...vRed.filter((p) => !p.kategorii.includes(glavna))].slice(0, 3);
-const og = await getImage({ src: proekt.snimki[0].src, width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 80 });
+const inOrder = [...proekti.slice(i + 1), ...proekti.slice(0, i)];
+const oshte = [...inOrder.filter((p) => p.kategorii.includes(glavna)), ...inOrder.filter((p) => !p.kategorii.includes(glavna))].slice(0, 3);
 const [parva, ...drugi] = proekt.snimki;
+// Снимката не се уголемява, затова при по-малка се пази само съотношението 1200×630
+const ogWidth = Math.floor(Math.min(1200, parva.src.width, (parva.src.height * 1200) / 630));
+const og = await getImage({ src: parva.src, width: ogWidth, height: Math.round((ogWidth * 630) / 1200), fit: 'cover', format: 'jpg', quality: 80 });
 ---
 
 <Layout title={`${proekt.ime} | D&D Design`} description={proekt.opisanie} trohi={trohi} ogImage={og.src}>
@@ -45,7 +47,7 @@ const [parva, ...drugi] = proekt.snimki;
           </>
         )}
         <div class="deystviya">
-          <a class="buton" href="#zapitvane">Искам подобна</a>
+          <a class="buton" href="#zapitvane">Искам подобен проект</a>
           <a class="telefon" href={site.phoneHref} data-sabitie="phone">{site.phone}</a>
         </div>
       </div>
@@ -63,14 +65,14 @@ const [parva, ...drugi] = proekt.snimki;
     )}
   </article>
 
-  <Zapitvane zaglavie="Искате подобна?" uvod="Кажете ни какво харесвате тук и какво да е различно при вас. Проектът вече е отбелязан във формуляра." nuzhda={kategoriiTekst[glavna].nuzhda} proekt={proekt.ime} />
+  <Zapitvane zaglavie="Искате подобен проект?" uvod="Кажете ни какво харесвате тук и какво да е различно при вас. Проектът вече е отбелязан във формуляра." nuzhda={kategoriiTekst[glavna].nuzhda} proekt={proekt.ime} />
 
-  <section class="sektsiya obvivka">
+  {oshte.length > 0 && <section class="sektsiya obvivka">
     <h2>Още проекти</h2>
     <ul class="oshte">
       {oshte.map((p) => <li><ProektKarta proekt={p} sizes="(min-width: 900px) 29vw, 62vw" /></li>)}
     </ul>
-  </section>
+  </section>}
 </Layout>
 
 <style>

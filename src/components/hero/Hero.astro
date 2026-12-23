@@ -29,6 +29,9 @@ const small = await getImage({ src: finalPhoto, width: 720, format: 'webp', qual
             <g class="osnova" set:html={strokes(sketch.base)} />
             <g class="detayli" set:html={strokes(sketch.detail)} data-detayli />
           </svg>
+          <p class="belezhka na-mebel vratichki" aria-hidden="true">вратички без дръжки<svg viewBox="0 0 40 46"><path d="M4 3C20 5 31 17 31 40M23 31L31 42L37 29" /></svg></p>
+          <p class="belezhka na-mebel plot" aria-hidden="true">плот и гръб: дъб Делано</p>
+          <p class="belezhka na-mebel visochina" aria-hidden="true">до тавана</p>
           <canvas data-platno aria-hidden="true"></canvas>
           <p class="belezhka razmer" aria-hidden="true">размер по замерване</p>
           <p class="belezhka gotova" aria-hidden="true" data-gotova>същата кухня, вече монтирана</p>
@@ -70,6 +73,13 @@ const small = await getImage({ src: finalPhoto, width: 720, format: 'webp', qual
   .razmer, .gotova { position: absolute; top: calc(100% + 3.9%); left: 50%; translate: -50% 0; padding-inline: 0.8rem; background: var(--krem); white-space: nowrap; }
   .razmer { opacity: var(--razmer, 1); }
   .gotova { opacity: var(--gotova, 0); }
+  /* Бележките на майстора по скицата */
+  .na-mebel { position: absolute; white-space: nowrap; opacity: var(--razmer, 1); }
+  .vratichki { left: 37%; bottom: 103%; }
+  .vratichki svg { position: absolute; left: calc(100% + 0.3rem); top: 0.7em; width: 2rem; fill: none; stroke: var(--moliv); stroke-width: 1.6; stroke-linecap: round; }
+  /* Отстъпва, щом се нарисува шарката на дървото */
+  .plot { left: 33%; top: 44.5%; opacity: var(--belezhka-plot, 0); }
+  .visochina { left: 109.5%; top: 50%; rotate: -90deg; translate: -50% -50%; transform-origin: center; padding-inline: 0.6rem; background: var(--krem); }
 
   .gotova-snimka { padding-block: 0 var(--sektsiya); }
   .gotova-snimka img { width: min(100%, 1076px); margin-inline: auto; }
@@ -103,6 +113,8 @@ const small = await getImage({ src: finalPhoto, width: 720, format: 'webp', qual
     .stsena { grid-row: 2; width: min(100cqw, calc((100cqh - 3.5rem) * var(--ar))); }
     .skitsa { --m: 1.9; }
     .razmer, .gotova { top: calc(100% + 0.75rem); font-size: 1.125rem; }
+    .na-mebel { font-size: 1.0625rem; }
+    .visochina { display: none; }
   }
   @media (max-width: 899.98px) and (prefers-reduced-motion: no-preference) {
     :global(.js) .hero { height: 250svh; }
@@ -116,6 +128,6 @@ const small = await getImage({ src: finalPhoto, width: 720, format: 'webp', qual
     .pod { font-size: 0.9375rem; line-height: 1.4; }
     .myasto { align-self: stretch; }
     .stsena { width: min(100cqw, calc((100cqh - 1rem) * var(--ar))); }
-    .razmer, .gotova { display: none; }
+    .razmer, .gotova, .na-mebel { display: none; }
   }
 </style>

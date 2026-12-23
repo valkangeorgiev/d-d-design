@@ -1,11 +1,11 @@
+import { KATEGORII } from './kategorii';
+
 export interface Vrazka { href: string; tekst: string }
 
-export const kategoriiMenu: Vrazka[] = [
-  { href: '/garderobi/', tekst: 'Гардероби' },
-  { href: '/spalni/', tekst: 'Спални и детски' },
-  { href: '/antreta/', tekst: 'Антрета' },
-  { href: '/tv-sektsii/', tekst: 'ТВ секции' },
-];
+const [kuhni, ...drugi] = Object.entries(KATEGORII).map(([id, tekst]): Vrazka => ({ href: `/${id}/`, tekst }));
+export const kuhniMenu = kuhni;
+/** Останалите мебели, под „За целия дом“ */
+export const kategoriiMenu = drugi;
 export const glavnoMenu: Vrazka[] = [
   { href: '/proekti/', tekst: 'Проекти' },
   { href: '/kak-rabotim/', tekst: 'Как работим' },

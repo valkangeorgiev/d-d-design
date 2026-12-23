@@ -2,19 +2,19 @@
 import { otzivi } from '@/data/otzivi';
 import { site } from '@/lib/site';
 /** Примерните отзиви съществуват само в демото. */
-const vidimi = otzivi.filter((o) => site.demo || !o.primeren);
-const primerni = vidimi.some((o) => o.primeren);
+const shown = otzivi.filter((o) => site.demo || !o.primeren);
+const hasSamples = shown.some((o) => o.primeren);
 ---
 
-{vidimi.length > 0 && (
+{shown.length > 0 && (
   <section class="sektsiya otzivi">
     <div class="obvivka">
       <div class="glava">
         <h2>Какво казват клиентите</h2>
-        {primerni && <p class="etiket">Примерни отзиви</p>}
+        {hasSamples && <p class="etiket">Примерни отзиви</p>}
       </div>
       <ul>
-        {vidimi.map((o) => (
+        {shown.map((o) => (
           <li>
             <figure>
               <blockquote><p>{o.tekst}</p></blockquote>

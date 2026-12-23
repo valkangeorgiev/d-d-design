@@ -4,7 +4,7 @@ interface Props { koloni?: 2 | 3 }
 const { koloni = 3 } = Astro.props;
 ---
 
-<ul class="podredba" style={`--k:${koloni}`} data-podredba><slot /></ul>
+<ul class="podredba" style={`--k:${koloni}`}><slot /></ul>
 
 <style>
   .podredba { display: grid; grid-template-columns: repeat(var(--k), minmax(0, 1fr)); gap: clamp(2.5rem, 4.5vw, 5rem) clamp(1.5rem, 3.5vw, 4.5rem); align-items: start; }

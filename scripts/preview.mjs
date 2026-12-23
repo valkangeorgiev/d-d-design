@@ -10,6 +10,10 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const output = join(root, '.vercel', 'output');
 const files = join(output, 'static');
 const port = Number(process.argv[2] ?? process.env.PORT ?? 4400);
+if (!Number.isInteger(port) || port < 1 || port > 65535) {
+  console.error('✗ Портът трябва да е число, например: npm run preview -- 4400');
+  process.exit(1);
+}
 
 if (!existsSync(join(output, 'config.json'))) {
   console.error('✗ Няма готов билд. Пуснете първо: npm run build');
@@ -46,10 +50,14 @@ function sendFile(req, res, file, status = 200) {
   const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range ?? '');
   const start = range ? Number(range[1]) : 0;
   const end = range?.[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
-  if (range && start < size) res.writeHead(206, { ...headers, 'Accept-Ranges': 'bytes', 'Content-Range': `bytes ${start}-${end}/${size}`, 'Content-Length': end - start + 1 });
+  if (range && start > end) {
+    res.writeHead(416, { 'Content-Range': `bytes */${size}` });
+    return res.end();
+  }
+  if (range) res.writeHead(206, { ...headers, 'Accept-Ranges': 'bytes', 'Content-Range': `bytes ${start}-${end}/${size}`, 'Content-Length': end - start + 1 });
   else res.writeHead(status, { ...headers, 'Accept-Ranges': 'bytes', 'Content-Length': size });
-  if (req.method === 'HEAD') return res.end();
-  createReadStream(file, { start, end }).pipe(res);
+  if (req.method === 'HEAD' || size === 0) return res.end();
+  createReadStream(file, { start, end }).on('error', () => res.destroy()).pipe(res);
 }
 
 async function callFunction(req, res, url) {
@@ -81,4 +89,7 @@ createServer(async (req, res) => {
     if (!res.headersSent) res.writeHead(500);
     res.end();
   }
+}).on('error', (error) => {
+  console.error(error.code === 'EADDRINUSE' ? `✗ Порт ${port} е зает. Опитайте с друг: npm run preview -- ${port + 1}` : error);
+  process.exit(1);
 }).listen(port, () => console.log(`Сайтът е на http://localhost:${port}/`));

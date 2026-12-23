@@ -46,7 +46,11 @@ const jsonLd = [businessJsonLd(Astro.site!), ...(trohi ? [breadcrumbJsonLd(trohi
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={new URL(ogImage, Astro.site).href} />
     <meta name="twitter:card" content="summary_large_image" />
-    <script is:inline>document.documentElement.classList.add('js');</script>
+    <script is:inline>
+      // Клас js включва анимациите. Ако наш скрипт не се зареди, класът пада и всичко се вижда без него
+      document.documentElement.classList.add('js');
+      addEventListener('error', function (e) { if (e.target.src && e.target.src.indexOf('/_astro/') > 0 && e.target.tagName === 'SCRIPT') document.documentElement.classList.remove('js'); }, true);
+    </script>
     <script is:inline type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@graph': jsonLd }).replace(/</g, '\\u003c')} />
     <slot name="head" />
   </head>

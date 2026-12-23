@@ -13,7 +13,7 @@ export function businessJsonLd(base: URL) {
     url: base.href,
     logo: new URL('/logo.svg', base).href,
     image: new URL('/og.jpg', base).href,
-    address: { '@type': 'PostalAddress', addressCountry: 'BG', addressRegion: 'Хасково', ...(city && { addressLocality: city }) },
+    address: { '@type': 'PostalAddress', addressCountry: 'BG', addressRegion: site.region, ...(city && { addressLocality: city }) },
     areaServed: [
       { '@type': 'AdministrativeArea', name: 'Хасковска област' },
       { '@type': 'Country', name: 'България' },

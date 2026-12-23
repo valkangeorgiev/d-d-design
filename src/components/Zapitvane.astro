@@ -10,6 +10,7 @@ const {
   proekt,
   nivo: Zaglavie = 'h2',
 } = Astro.props;
+const Podzaglavie = Zaglavie === 'h1' ? 'h2' : 'h3';
 ---
 
 <section class="sektsiya zapitvane" id="zapitvane" data-forma>
@@ -21,16 +22,16 @@ const {
         <p>Ако ви е по-лесно с разговор:</p>
         <a class="telefon golyam" href={site.phoneHref} data-sabitie="phone">{site.phone}</a>
         {site.email && <a class="imeyl" href={`mailto:${site.email}`} data-sabitie="email">{site.email}</a>}
-        {(site.city || site.hours) && <p class="kade">{[site.city, site.hours].filter(Boolean).join(', ')}</p>}
+        {site.kadeIKoga && <p class="kade">{site.kadeIKoga}</p>}
       </div>
     </div>
 
-    <form method="post" action="/api/zapitvane/" enctype="multipart/form-data" data-zapitvane>
+    <form method="post" action="/api/zapitvane/" enctype="multipart/form-data" data-zapitvane data-telefon={site.phone}>
       {proekt && (
         <p class="haresan" data-haresan>
-          <span>Искате подобна на: <strong>{proekt}</strong></span>
+          <span>Искате подобно на: <strong>{proekt}</strong></span>
           <input type="hidden" name="proekt" value={proekt} />
-          <button type="button" data-mahni-proekt aria-label="Махни избрания проект"><Ikona ime="zatvori" razmer="1.1rem" /></button>
+          <button type="button" data-mahni-proekt hidden aria-label="Махни избрания проект"><Ikona ime="zatvori" razmer="1.1rem" /></button>
         </p>
       )}
       <div class="dve">
@@ -59,7 +60,7 @@ const {
       <div class="pole">
         <label for="saobshtenie">Съобщение <span>(по желание)</span></label>
         <textarea id="saobshtenie" name="saobshtenie" rows="4" maxlength={LIMITS.saobshtenie} aria-describedby="saobshtenie-p saobshtenie-g"></textarea>
-        <p class="podskazka" id="saobshtenie-p">Например: ъглова кухня, около 3 на 2 метра, газта остава.</p>
+        <p class="podskazka" id="saobshtenie-p">Например: ъглова кухня, около 3 на 2 метра, котлонът остава.</p>
         <p class="greshka" id="saobshtenie-g" data-greshka="saobshtenie"></p>
       </div>
       <div class="pole">
@@ -69,6 +70,7 @@ const {
           <span class="fayl-buton" aria-hidden="true">Изберете снимка</span>
           <span class="fayl-ime" id="snimka-ime" data-fayl-ime></span>
         </div>
+        <noscript><p class="podskazka">Снимката трябва да е до 3 MB.</p></noscript>
         <p class="greshka" id="snimka-g" data-greshka="snimka"></p>
       </div>
       <div class="pole">
@@ -85,7 +87,7 @@ const {
     </form>
 
     <div class="uspeh" data-uspeh tabindex="-1" hidden>
-      <h3 data-uspeh-zaglavie></h3>
+      <Podzaglavie data-uspeh-zaglavie></Podzaglavie>
       <p data-uspeh-tekst></p>
       <p><a class="telefon" href={site.phoneHref} data-sabitie="phone">{site.phone}</a></p>
       <button type="button" class="buton buton--leko" data-novo>Ново запитване</button>
@@ -112,7 +114,7 @@ const {
   .dve { display: grid; grid-template-columns: 1fr 1fr; gap: 1.15rem; align-items: start; }
   .pole label:not(.saglasie) { display: block; margin-bottom: 0.4rem; font-weight: 600; }
   .pole label > span { font-weight: 400; }
-  .pole > input:not([type='file']), select, textarea { width: 100%; min-height: 3.1rem; padding: 0.65rem 0.85rem; border: 1.5px solid #85786a; border-radius: 3px; background: #fffdf9; }
+  .pole > input:not([type='file']), select, textarea { width: 100%; min-height: 3.1rem; padding: 0.65rem 0.85rem; border: 1.5px solid var(--ramka-pole); border-radius: 3px; background: var(--pole-fon); }
   textarea { display: block; resize: vertical; }
   select { appearance: none; padding-right: 2.6rem; }
   .izbor { position: relative; }
@@ -138,7 +140,7 @@ const {
   .haresan { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.55rem 0.55rem 0.55rem 1rem; background: var(--pudra); border-radius: 3px; }
   .haresan button { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; background: none; cursor: pointer; }
   .uspeh { padding-block: clamp(2rem, 5vw, 4rem); }
-  .uspeh h3 { font-size: var(--t-l); }
+  .uspeh :is(h2, h3) { font-size: var(--t-l); }
   .uspeh p { margin-top: 0.9rem; }
   .uspeh .buton { margin-top: 1.5rem; }
   .uspeh:focus { outline: none; }

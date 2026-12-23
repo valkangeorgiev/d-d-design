@@ -1,8 +1,8 @@
 ---
 import { Image } from 'astro:assets';
 import Ikona from '../Ikona.astro';
-import { proektPo } from '@/lib/proekti';
-const redove = ['kuhnya-hikori-navona', 'kuhnya-canella-dusk-blue', 'kuhnya-spalnya-dab-taros', 'kuhnya-siv-beton-kesten'].map(proektPo);
+import { projectBySlug } from '@/lib/proekti';
+const redove = ['kuhnya-hikori-navona', 'kuhnya-canella-dusk-blue', 'kuhnya-spalnya-dab-taros', 'kuhnya-siv-beton-kesten'].map((slug) => projectBySlug(slug, 'src/components/nachalo/Tsvetove.astro'));
 ---
 
 <section class="sektsiya tsvetove">

@@ -1,6 +1,6 @@
-import type { Zapitvane } from './zapitvane';
+import { PHOTO_TYPES, type Zapitvane } from './zapitvane';
 
-interface Nastroyki { klyuch: string; ot: string; do: string }
+interface Nastroyki { klyuch: string; ot: string; do: string[] }
 
 /** Праща запитването през Resend (https://resend.com). Хвърля грешка, ако писмото не е прието. */
 export async function sendInquiry(z: Zapitvane, { klyuch, ot, do: to }: Nastroyki): Promise<void> {
@@ -12,7 +12,7 @@ export async function sendInquiry(z: Zapitvane, { klyuch, ot, do: to }: Nastroyk
     z.saobshtenie && `\n${z.saobshtenie}`,
   ].filter(Boolean);
   const attachments = z.snimka
-    ? [{ filename: `snimka.${z.snimka.type === 'image/png' ? 'png' : 'jpg'}`, content: Buffer.from(await z.snimka.arrayBuffer()).toString('base64') }]
+    ? [{ filename: `snimka.${PHOTO_TYPES[z.snimka.type]}`, content: Buffer.from(await z.snimka.arrayBuffer()).toString('base64') }]
     : undefined;
 
   const response = await fetch('https://api.resend.com/emails', {
@@ -20,7 +20,7 @@ export async function sendInquiry(z: Zapitvane, { klyuch, ot, do: to }: Nastroyk
     headers: { Authorization: `Bearer ${klyuch}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       from: ot,
-      to: [to],
+      to,
       subject: `Запитване от сайта: ${z.nuzhda}, ${z.ime}`.replace(/[\r\n]+/g, ' '),
       text: lines.join('\n'),
       attachments,
