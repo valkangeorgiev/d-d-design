@@ -1,0 +1,85 @@
+---
+import Ikona from './Ikona.astro';
+import Logo from './Logo.astro';
+import { glavnoMenu, kategoriiMenu } from '@/data/navigatsiya';
+import { site } from '@/lib/site';
+
+interface Props { formaHref: string }
+const { formaHref } = Astro.props;
+const path = Astro.url.pathname;
+const current = (href: string) => (path === href ? 'page' : path.startsWith(href) ? 'true' : undefined);
+---
+
+<header class="hedar">
+  <div class="obvivka red">
+    <a class="nachalo" href="/" aria-label="D&D Design, начало"><Logo /></a>
+    <nav class="nav" aria-label="Основно меню">
+      <a href="/kuhni/" aria-current={current('/kuhni/')}>Кухни</a>
+      <details class="padashto" name="menyu">
+        <summary>За целия дом <Ikona ime="nadolu" razmer="1rem" /></summary>
+        <ul>
+          {kategoriiMenu.map((v) => <li><a href={v.href} aria-current={current(v.href)}>{v.tekst}</a></li>)}
+        </ul>
+      </details>
+      {glavnoMenu.map((v) => <a href={v.href} aria-current={current(v.href)}>{v.tekst}</a>)}
+    </nav>
+    <a class="telefon" href={site.phoneHref} data-sabitie="phone">{site.phone}</a>
+    <a class="buton zap" href={formaHref}>Запитване</a>
+    <button class="burger" type="button" aria-label="Меню" aria-haspopup="dialog" data-otvori-menyu><Ikona ime="menyu" razmer="1.75rem" /></button>
+  </div>
+</header>
+
+<dialog class="menyu" id="menyu" aria-label="Меню">
+  <div class="menyu-gore">
+    <Logo />
+    <button class="burger" type="button" aria-label="Затвори менюто" data-zatvori-menyu><Ikona ime="zatvori" razmer="1.75rem" /></button>
+  </div>
+  <nav aria-label="Меню">
+    <a class="golyama" href="/kuhni/">Кухни</a>
+    {kategoriiMenu.map((v) => <a class="golyama" href={v.href}>{v.tekst}</a>)}
+    <div class="malki">{glavnoMenu.map((v) => <a href={v.href}>{v.tekst}</a>)}</div>
+  </nav>
+  <a class="menyu-tel telefon" href={site.phoneHref} data-sabitie="phone"><Ikona ime="telefon" />{site.phone}</a>
+</dialog>
+
+<style>
+  .hedar { position: sticky; top: 0; z-index: 20; background: var(--krem); height: var(--hedar); }
+  .red { height: 100%; display: flex; align-items: center; gap: clamp(0.75rem, 1.8vw, 2rem); }
+  .nachalo { text-decoration: none; margin-inline-end: auto; }
+  .nav { display: flex; align-items: center; gap: clamp(1rem, 1.7vw, 2rem); }
+  .nav a, summary { text-decoration: none; font-weight: 500; font-size: 1rem; padding-block: 0.6rem; }
+  .nav > a, .padashto ul a { background: linear-gradient(var(--dab), var(--dab)) 0 calc(100% - 0.4rem) / 0 2px no-repeat; transition: background-size 0.3s var(--ease); }
+  .nav a:hover, .nav a[aria-current] { background-size: 100% 2px; }
+  summary { display: flex; align-items: center; gap: 0.3rem; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  .padashto { position: relative; }
+  .padashto ul { position: absolute; top: calc(100% + 0.35rem); left: -1.25rem; min-width: 14rem; padding: 0.75rem 1.25rem; background: var(--krem); border: 1.5px solid var(--grafit); border-radius: 3px; }
+  .padashto li a { display: inline-block; }
+  .buton { min-height: 2.75rem; padding: 0.45rem 1.25rem; }
+  .telefon { text-decoration: none; }
+  .telefon:hover { text-decoration: underline; }
+  .burger { display: none; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; margin-inline-end: -0.6rem; padding: 0; border: 0; background: none; cursor: pointer; }
+  @media (max-width: 1179.98px) {
+    .nav { display: none; }
+    .burger { display: inline-flex; }
+  }
+  @media (max-width: 899.98px) {
+    .zap { display: none; }
+    .red { gap: 0.5rem; }
+  }
+  @media (max-width: 480px) {
+    .hedar :global(.logo) { gap: 0.4rem; }
+    .hedar :global(.logo svg) { width: 1.9rem; }
+    .hedar :global(.logo-ime) { font-size: 1.0625rem; }
+    .hedar .telefon { font-size: 0.9375rem; padding-block: 0.6rem; }
+  }
+
+  .menyu { width: 100%; max-width: 28rem; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 0 var(--pole) 2rem; border: 0; background: var(--chay); color: var(--grafit); overflow-y: auto; }
+  .menyu::backdrop { background: rgb(59 51 44 / 0.45); }
+  .menyu-gore { display: flex; justify-content: space-between; align-items: center; height: var(--hedar); }
+  .menyu nav { padding-block: 1.25rem; }
+  .golyama { display: block; padding-block: 0.55rem; font-family: var(--zaglavie); font-size: 1.625rem; font-weight: 500; text-decoration: none; }
+  .malki { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; margin-top: 1.25rem; }
+  .malki a { padding-block: 0.6rem; }
+  .menyu-tel { display: inline-flex; gap: 0.6rem; align-items: center; font-size: 1.25rem; padding-block: 0.6rem; }
+</style>

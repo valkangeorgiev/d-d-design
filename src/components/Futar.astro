@@ -1,0 +1,51 @@
+---
+import Logo from './Logo.astro';
+import { glavnoMenu, kategoriiMenu } from '@/data/navigatsiya';
+import { site } from '@/lib/site';
+const socials = [
+  { href: site.facebook, tekst: 'Facebook' },
+  { href: site.instagram, tekst: 'Instagram' },
+].filter((s) => s.href);
+---
+
+<footer class="futar">
+  <div class="obvivka mrezha">
+    <div class="za">
+      <Logo />
+      <p>Мебели по поръчка за дома и офиса. Доставяме и монтираме в Хасковска област и в цяла България.</p>
+    </div>
+    <nav aria-label="Мебели">
+      <h2>Мебели</h2>
+      <a href="/kuhni/">Кухни</a>
+      {kategoriiMenu.map((v) => <a href={v.href}>{v.tekst}</a>)}
+    </nav>
+    <nav aria-label="Страници">
+      <h2>Сайтът</h2>
+      {glavnoMenu.map((v) => <a href={v.href}>{v.tekst}</a>)}
+      <a href="/poveritelnost/">Поверителност</a>
+    </nav>
+    <div class="vrazka">
+      <h2>Връзка</h2>
+      <a class="telefon" href={site.phoneHref} data-sabitie="phone">{site.phone}</a>
+      {site.email && <a href={`mailto:${site.email}`} data-sabitie="email">{site.email}</a>}
+      {(site.city || site.hours) && <p>{[site.city, site.hours].filter(Boolean).join(', ')}</p>}
+      {socials.length > 0 && <p class="sotsialni">{socials.map((s) => <a href={s.href}>{s.tekst}</a>)}</p>}
+    </div>
+  </div>
+  <p class="obvivka dolu">© {new Date().getFullYear()} {site.name}{site.demo && <span>Демо версия. Телефонът, адресът, работното време и отзивите са примерни.</span>}</p>
+</footer>
+
+<style>
+  .futar { background: var(--grafit); color: var(--krem); padding-block: clamp(3rem, 6vw, 5.5rem) calc(2rem + var(--lenta)); }
+  .mrezha { display: grid; grid-template-columns: 1.7fr 1fr 1fr 1.4fr; gap: 2.5rem clamp(1.5rem, 4vw, 5rem); }
+  .za p { max-width: 24rem; margin-top: 1.25rem; color: var(--len); }
+  h2 { font-size: 1.125rem; margin-bottom: 0.6rem; }
+  a { text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  nav a, .vrazka > a { display: block; padding-block: 0.32rem; width: fit-content; }
+  .vrazka p { padding-block: 0.32rem; }
+  .sotsialni { display: flex; gap: 1.25rem; }
+  .dolu { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; margin-top: clamp(2.5rem, 5vw, 4.5rem); font-size: 0.9375rem; color: var(--len); }
+  .futar :focus-visible { outline-color: var(--len); }
+  @media (max-width: 899.98px) { .mrezha { grid-template-columns: 1fr 1fr; } .za, .vrazka { grid-column: 1 / -1; } nav a, .vrazka > a { padding-block: 0.55rem; } }
+</style>

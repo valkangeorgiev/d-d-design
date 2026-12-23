@@ -1,0 +1,20 @@
+---
+import Ikona from './Ikona.astro';
+import { site } from '@/lib/site';
+interface Props { formaHref: string }
+const { formaHref } = Astro.props;
+---
+
+<div class="lenta" role="group" aria-label="Връзка с нас" data-lenta>
+  <a class="buton buton--leko" href={site.phoneHref} data-sabitie="phone"><Ikona ime="telefon" />Обади се</a>
+  <a class="buton" href={formaHref}>Запитване</a>
+</div>
+
+<style>
+  .lenta { display: none; }
+  @media (max-width: 899.98px) {
+    .lenta { position: fixed; inset: auto 0 0; z-index: 15; display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; padding: 0.5rem 0.75rem calc(0.5rem + env(safe-area-inset-bottom)); background: var(--krem); border-top: 1px solid color-mix(in srgb, var(--grafit) 22%, transparent); transition: transform 0.25s var(--ease), visibility 0.25s; }
+    .lenta[data-skrita] { transform: translateY(110%); visibility: hidden; }
+    .buton { padding-inline: 0.5rem; min-height: 3.1rem; }
+  }
+</style>

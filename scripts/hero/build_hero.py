@@ -160,7 +160,10 @@ def build_maps(frames, direction):
         return np.where(changed, m, near * k + prior * (1 - k)).astype(np.float32)
     start, end = fill(start), fill(end)
     end = cv2.GaussianBlur(cv2.medianBlur(end, 5), (0, 0), 2.2)
-    start = cv2.GaussianBlur(cv2.medianBlur(start, 5), (0, 0), 3.2)
+    # Без дупки и откъснати петна пред фронта: малките острови взимат времето на околните
+    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (25, 25))
+    start = cv2.morphologyEx(cv2.morphologyEx(start, cv2.MORPH_OPEN, kernel), cv2.MORPH_CLOSE, kernel)
+    start = cv2.GaussianBlur(start, (0, 0), 3.2)
     start = np.minimum(start, end - 1.2)
     last = n - 1
     return np.clip(start / last, 0, 1), np.clip(end / last, 0, 1), direction
