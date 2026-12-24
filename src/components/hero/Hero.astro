@@ -16,6 +16,7 @@ const small = await getImage({ src: finalPhoto, width: 720, format: 'webp', qual
   <div class="pin">
     <div class="obvivka red">
       <div class="tekst">
+        <p class="broyach" aria-hidden="true"><span data-broyach>0</span><small>%</small></p>
         <h1><span class="rachno">Първо рисуваме кухнята&nbsp;ви.</span> <span class="posle">После я правим.</span></h1>
         <p class="pod">Правим кухни, гардероби и мебели за целия дом в собствен цех. Преди изработката виждате 3D&nbsp;проект, а накрая идваме и монтираме.</p>
         <div class="deystviya">
@@ -34,7 +35,6 @@ const small = await getImage({ src: finalPhoto, width: 720, format: 'webp', qual
           <p class="belezhka na-mebel visochina" aria-hidden="true">до тавана</p>
           <canvas data-platno aria-hidden="true"></canvas>
           <p class="belezhka razmer" aria-hidden="true">размер по замерване</p>
-          <p class="belezhka broyach" aria-hidden="true" data-broyach>0 %</p>
           <p class="belezhka gotova" aria-hidden="true" data-gotova>същата кухня, вече монтирана</p>
         </div>
       </div>
@@ -75,11 +75,12 @@ const small = await getImage({ src: finalPhoto, width: 720, format: 'webp', qual
   .razmer, .gotova { position: absolute; top: calc(100% + 3.9%); left: 50%; translate: -50% 0; padding-inline: 0.8rem; background: var(--krem); white-space: nowrap; }
   .razmer { opacity: var(--razmer, 1); }
   .gotova { opacity: var(--gotova, 0); }
-  /* Зареждане: вижда се само скицата, която се чертае, и броячът върху размерната ѝ линия */
-  .broyach { display: none; position: absolute; top: calc(100% + 3.9%); left: 50%; translate: -50% 0; margin-top: -0.45rem; padding-inline: 1rem; background: var(--krem); font-size: clamp(2rem, 2.3vw, 3.25rem); line-height: 1.2; white-space: nowrap; }
-  :global(.js.zarezhda) .broyach { display: block; }
+  /* Зареждане: вижда се само скицата, която се чертае, и броячът на мястото на текста */
+  .broyach { position: absolute; inset: 0; display: none; align-items: center; font-family: var(--zaglavie); font-size: clamp(5rem, 8vw, 11rem); font-weight: 600; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .broyach small { align-self: center; margin: 0 0 0.9em 0.2em; color: var(--dab); font-size: 0.42em; }
+  :global(.js.zarezhda) .broyach { display: flex; }
   :global(.js.zarezhda) .skitsa :global(path) { stroke-dasharray: 1 1.1; stroke-dashoffset: 1.05; }
-  :global(.js.zarezhda) :is(.tekst, .na-mebel, .razmer) { opacity: 0; }
+  :global(.js.zarezhda) :is(.tekst > :not(.broyach), .na-mebel, .razmer) { opacity: 0; }
   :global(.js.zaredeno) .rachno { animation: izpisvane 1.1s cubic-bezier(0.5, 0, 0.2, 1) 0.15s both; }
   :global(.js.zaredeno) .posle { animation: izpisvane 0.9s cubic-bezier(0.5, 0, 0.2, 1) 0.75s both; }
   :global(.js.zaredeno) .pod { animation: izdigane 0.9s var(--ease) 1.05s both; }

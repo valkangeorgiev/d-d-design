@@ -56,7 +56,7 @@ export function startLoader(root: HTMLElement): ((part: number) => void) | undef
       stroke.drawn = drawn;
       stroke.path.style.strokeDashoffset = String(1.05 * (1 - drawn));
     }
-    counter.textContent = `${Math.round(p * 100)} %`;
+    counter.textContent = String(Math.round(p * 100));
   };
 
   const finish = () => {
