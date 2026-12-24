@@ -5,6 +5,7 @@ import Chertezh from '@/components/Chertezh.astro';
 import Klipove from '@/components/Klipove.astro';
 import Mostri from '@/components/Mostri.astro';
 import Lenta from '@/components/Lenta.astro';
+import ProektKarta from '@/components/ProektKarta.astro';
 import Snimka from '@/components/Snimka.astro';
 import Trohi from '@/components/Trohi.astro';
 import Zapitvane from '@/components/Zapitvane.astro';
@@ -76,7 +77,11 @@ const og = await getImage({ src: parva.src, width: ogWidth, height: Math.round((
 
   <Zapitvane zaglavie="Искате подобен проект?" uvod="Кажете ни какво харесвате тук и какво да е различно при вас. Проектът вече е отбелязан във формуляра." nuzhda={kategoriiTekst[glavna].nuzhda} proekt={proekt.ime} />
 
-  {oshte.length > 0 && <Lenta zaglavie="Още проекти" proekti={oshte} />}
+  {oshte.length > 0 && (
+    <Lenta id="oshte" zaglavie="Още проекти" kakvo="проекти">
+      {oshte.map((p) => <li><ProektKarta proekt={p} sizes="(min-width: 900px) 28vw, (min-width: 600px) 40vw, 74vw" /></li>)}
+    </Lenta>
+  )}
 </Layout>
 
 <style>

@@ -1,41 +1,34 @@
 ---
+import Lenta from '../Lenta.astro';
 import { otzivi } from '@/data/otzivi';
 import { site } from '@/lib/site';
+const NAY_MNOGO = 5;
 /** Примерните отзиви съществуват само в демото. */
-const shown = otzivi.filter((o) => site.demo || !o.primeren);
+const shown = otzivi.filter((o) => site.demo || !o.primeren).slice(0, NAY_MNOGO);
 const hasSamples = shown.some((o) => o.primeren);
 ---
 
 {shown.length > 0 && (
-  <section class="sektsiya otzivi">
-    <div class="obvivka">
-      <div class="glava">
-        <h2>Какво казват клиентите</h2>
-        {hasSamples && <p class="etiket">Примерни отзиви</p>}
-      </div>
-      <ul>
-        {shown.map((o) => (
-          <li>
-            <figure>
-              <blockquote><p>{o.tekst}</p></blockquote>
-              <figcaption><strong>{o.ime}</strong>, {o.grad} · {o.mebel}</figcaption>
-            </figure>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
+  <Lenta id="otzivi" zaglavie="Какво казват клиентите" kakvo="отзиви" fokus class="otzivi">
+    {hasSamples && <p class="etiket" slot="do-zaglavieto">Примерни отзиви</p>}
+    {shown.map((o) => (
+      <li class="otziv">
+        <figure data-ramka>
+          <blockquote><p>{o.tekst}</p></blockquote>
+          <figcaption><strong>{o.ime}</strong><span>{o.grad} · {o.mebel}</span></figcaption>
+        </figure>
+      </li>
+    ))}
+  </Lenta>
 )}
 
 <style>
-  .otzivi { padding-bottom: 0; }
-  .glava { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.75rem 1.5rem; }
   .etiket { padding: 0.15rem 0.7rem; border: 1.5px solid var(--dab); border-radius: 3px; font-size: 0.9375rem; font-weight: 600; }
-  ul { columns: 3; column-gap: clamp(1.5rem, 4vw, 4.5rem); margin-top: clamp(2.25rem, 4vw, 4rem); }
-  li { break-inside: avoid; padding-bottom: clamp(2rem, 3.5vw, 3.25rem); }
-  blockquote { font-family: var(--zaglavie); font-size: var(--t-m); line-height: 1.45; }
-  li:first-child blockquote { font-size: var(--t-l); line-height: 1.3; }
-  figcaption { margin-top: 0.8rem; font-size: 1rem; }
-  @media (max-width: 1099.98px) { ul { columns: 2; } }
-  @media (max-width: 699.98px) { ul { columns: 1; } }
+  :global(section.otzivi ul.lenta) { align-items: stretch; }
+  /* Под отзивите веднага идва чертата с молива, втора линия е излишна */
+  :global(section.otzivi div.hod.hod) { display: none; }
+  figure { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 1.75rem; height: 100%; padding: clamp(1.25rem, 2.2vw, 2.5rem); }
+  blockquote { font-family: var(--zaglavie); font-size: clamp(1.125rem, 0.95rem + 0.45vw, 1.5rem); line-height: 1.5; }
+  figcaption { font-size: 1rem; }
+  strong { display: block; font-family: var(--raka); font-size: 1.625rem; font-weight: 400; line-height: 1.3; -webkit-text-stroke: 0.014em currentColor; }
 </style>

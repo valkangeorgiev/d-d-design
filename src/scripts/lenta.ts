@@ -1,4 +1,4 @@
-/** Лентата „Още проекти“ (Lenta.astro): стрелки, влачене с мишка и линията, която показва докъде сте. */
+/** Лентите с проекти и отзиви (Lenta.astro): стрелки, влачене с мишка и линията, която показва докъде сте. */
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 for (const root of document.querySelectorAll<HTMLElement>('[data-lenta]')) {
