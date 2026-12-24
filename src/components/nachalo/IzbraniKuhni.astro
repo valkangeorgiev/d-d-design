@@ -25,7 +25,7 @@ const pokazani = kuhni.slice(0, Math.max(8, Math.ceil((izbrani - 2) / 3) * 3 + 2
     <Mozayka broy={pokazani.length} posledna={photoOf(golyama.proekt, golyama.snimka, here)} zaglavie="Вижте и останалите кухни" href="/kuhni/" buton="Всички кухни">
       {pokazani.map((p) => <li><ProektKarta proekt={p} kategoriya="kuhni" sizes="(min-width: 900px) 30vw, 44vw" /></li>)}
     </Mozayka>
-    <Obadete tekst="Харесахте ли нещо? Кажете ни какво, а ние ще го пригодим към вашата стена." />
+    <Obadete tekst={'Харесахте ли нещо? Обадете\u00a0ни\u00a0се и\u00a0нека заедно направим мечтаната ви мебел.'} konsultatsiya />
   </div>
 </section>
 

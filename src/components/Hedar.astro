@@ -24,7 +24,7 @@ const current = (href: string) => (path === href ? 'page' : path.startsWith(href
       {glavnoMenu.map((v) => <a href={v.href} aria-current={current(v.href)}>{v.tekst}</a>)}
     </nav>
     <a class="telefon slushalka" href={site.phoneHref} aria-label={`Обадете се на ${site.phone}`} title={site.phone} data-sabitie="phone"><Ikona ime="telefon" razmer="1.625rem" /></a>
-    <a class="buton zap" href={formaHref}>Запитване</a>
+    <a class="buton zap" href={site.phoneHref} title={site.phone} data-sabitie="phone">Безплатна консултация</a>
     <button class="burger" type="button" aria-label="Меню" aria-haspopup="dialog" data-otvori-menyu><Ikona ime="menyu" razmer="1.75rem" /></button>
     <a class="bez-skript" href="#vsichki-stranitsi">Меню</a>
   </div>
@@ -76,6 +76,8 @@ const current = (href: string) => (path === href ? 'page' : path.startsWith(href
     .burger { display: none; }
     .bez-skript { display: block; }
   }
+  /* Слушалката е за телефон и малък таблет, на по-голям екран има бутон */
+  @media (min-width: 900px) { .slushalka { display: none; } }
   @media (max-width: 899.98px) {
     .zap { display: none; }
     .red { gap: 0.5rem; }
