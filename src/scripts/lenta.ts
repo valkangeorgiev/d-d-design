@@ -50,7 +50,8 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-lenta]')) {
     const li = link.closest('li');
     if (!li || !link.matches(':focus-visible')) return;
     const { left, right } = li.getBoundingClientRect();
-    if (left < 0 || right > innerWidth) go(items.indexOf(li) * step());
+    const box = row.getBoundingClientRect();
+    if (left < box.left || right > box.right) go(items.indexOf(li) * step());
   });
 
   // Влачене с мишка. С пръст и с тъчпад браузърът си плъзга сам
