@@ -8,8 +8,9 @@ const { vaprosi, zaglavie = 'Въпроси, преди да поръчате' }
 
 <section class="sektsiya cherta">
   <div class="obvivka red">
-    <div class="lyavo"><h2>{zaglavie}</h2><Chertezh ime="list" /></div>
-    <div>
+    <h2>{zaglavie}</h2>
+    <Chertezh ime="list" class="tefter" />
+    <div class="vaprosi">
       {vaprosi.map(({ vapros, otgovor }) => (
         <details>
           <summary><h3>{vapros}</h3><Ikona ime="nadolu" /></summary>
@@ -21,8 +22,10 @@ const { vaprosi, zaglavie = 'Въпроси, преди да поръчате' }
 </section>
 
 <style>
-  .red { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 2rem clamp(2rem, 6vw, 7rem); align-items: start; }
-  .lyavo :global(.chertezh) { width: clamp(10rem, 16vw, 22rem); margin: clamp(2rem, 3.5vw, 3.5rem) auto 0; position: relative; z-index: -1; }
+  /* Тефтерът стои до въпросите и започва от първия ред */
+  .red { display: grid; grid-template-columns: clamp(8rem, 11vw, 13rem) minmax(0, 1fr); gap: clamp(2rem, 3.5vw, 3.5rem) clamp(2.5rem, 7vw, 8rem); align-items: start; }
+  h2 { grid-column: 1 / -1; }
+  .red > :global(.tefter) { width: 100%; position: relative; z-index: -1; }
   details { position: relative; }
   details::after, details:first-child::before { content: ''; position: absolute; left: 0; right: 0; bottom: -3px; height: 6px; background: var(--dab); mask: var(--liniya); }
   details:first-child::before { bottom: auto; top: -3px; }
@@ -33,5 +36,9 @@ const { vaprosi, zaglavie = 'Въпроси, преди да поръчате' }
   summary :global(.ikona) { transition: transform 0.25s var(--ease); }
   details[open] summary :global(.ikona) { transform: rotate(180deg); }
   p { max-width: 42rem; padding-bottom: 1.5rem; }
-  @media (max-width: 899.98px) { .red { grid-template-columns: 1fr; } .lyavo :global(.chertezh) { width: 10rem; margin: 1.75rem auto 1rem; } }
+  @media (max-width: 699.98px) {
+    .red { grid-template-columns: minmax(0, 1fr) 5.5rem; column-gap: 1.25rem; align-items: center; }
+    h2 { grid-column: 1; }
+    .vaprosi { grid-column: 1 / -1; }
+  }
 </style>

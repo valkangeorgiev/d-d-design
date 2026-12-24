@@ -331,6 +331,66 @@ function byuro(): Chertezh {
   return { viewBox: frame(chasti), chasti };
 }
 
+/** ПДЧ в разрез: сърцевина от дървени частици и покритие с десен, което ляга отгоре. */
+function pdch(): Chertezh {
+  const [W, D] = [150, 84];
+  const chip = (i: number, len: number) => { const a = i * 2.4; return [Math.cos(a) * 4, Math.sin(a) * 1.8, len] as const; };
+  const front = Array.from({ length: 46 }, (_, i) => { const [u, v] = chip(i, 0); const x = 7 + ((i * 47) % (W - 14)), z = 8 + ((i * i * 5 + i * 3) % 17); return path([[x - u, D, z - v], [x + u, D, z + v]], false); }).join('');
+  const sideFace = Array.from({ length: 27 }, (_, i) => { const [u, v] = chip(i + 3, 0); const y = 7 + ((i * 31) % (D - 14)), z = 8 + ((i * i * 3 + i * 7) % 17); return path([[W, y - u, z - v], [W, y + u, z + v]], false); }).join('');
+  const grain = [12, 24, 33, 47, 58, 71].map((y, k) => path(Array.from({ length: 13 }, (_, i): P3 => [4 + i * 11.8, y + Math.sin(i * 0.8 + k) * 2.2, 33]), false)).join('');
+  const chasti: Chast[] = [
+    { steni: box(0, W, 0, D, 0, 3), ot: move(0, 0, -40), kade: [0, 0.42] },
+    { steni: box(0, W, 0, D, 3, 29), linii: front + sideFace, ot: move(-60, 0, 0), kade: [0.16, 0.7] },
+    { steni: box(0, W, 0, D, 29, 33), linii: grain, ot: move(0, 0, 50), posle: move(0, 0, 14), kade: [0.5, 1] },
+  ];
+  return { viewBox: frame(chasti, 18), chasti };
+}
+
+/** Вратички от МДФ: едната с фрезована рамка, другата гладка с гланц. */
+function mdf(): Chertezh {
+  const inset = (x: number, w: number, m: number, H: number, y: number) => path([[x + m, y, m], [x + w - m, y, m], [x + w - m, y, H - m], [x + m, y, H - m]]);
+  const [W, H] = [66, 116];
+  const corner = (x: number, a: number, b: number) => [[a, a, b, b], [W - a, a, W - b, b], [W - a, H - a, W - b, H - b], [a, H - a, b, H - b]].map(([x0, z0, x1, z1]) => path([[x + x0!, 7, z0!], [x + x1!, 7, z1!]], false)).join('');
+  const chasti: Chast[] = [
+    { steni: box(0, W, 0, 7, 0, H), linii: inset(0, W, 13, H, 7) + inset(0, W, 18, H, 7) + corner(0, 13, 18) + inset(0, W, 24, H, 7), ot: move(-56, 0, 0), kade: [0, 0.55] },
+    { steni: box(W + 5, 2 * W + 5, 0, 7, 0, H), linii: path([[W + 16, 7, 62], [W + 44, 7, 104]], false) + path([[W + 24, 7, 60], [W + 50, 7, 99]], false) + path([[W + 38, 7, 16], [W + 58, 7, 46]], false), ot: move(60, 0, 0), posle: move(0, 14, 0), kade: [0.3, 0.85] },
+  ];
+  // По-широко поле, за да е линията дебела колкото при другите три
+  const [x, y, w, h] = frame(chasti, 12).split(' ').map(Number) as [number, number, number, number];
+  return { viewBox: `${x - 40} ${y} ${w + 80} ${h}`, chasti };
+}
+
+/** Плот с мивка и същия десен по гърба. */
+function plot(): Chertezh {
+  const W = 178;
+  const vein = (pts: [number, number][], at: (u: number, v: number) => P3) => path(pts.map(([u, v]) => at(u, v)), false);
+  const top = (u: number, v: number): P3 => [u, v, 9];
+  const wall = (u: number, v: number): P3 => [u, 0, v];
+  const chasti: Chast[] = [
+    { steni: box(0, W, -5, 0, 0, 62), linii: vein([[8, 14], [26, 30], [38, 34], [58, 56]], wall) + vein([[38, 34], [52, 26], [74, 30], [96, 50]], wall) + vein([[104, 14], [122, 32], [146, 38], [170, 56]], wall), ot: move(0, 0, 56), kade: [0.3, 0.75] },
+    { steni: [...box(0, W, 0, 66, 0, 9)], linii: vein([[6, 58], [22, 40], [40, 36], [58, 10]], top) + vein([[40, 36], [56, 48], [66, 62]], top) + vein([[150, 8], [160, 28], [174, 40]], top), ot: move(0, 70, 0), kade: [0, 0.5] },
+    { steni: [path([[82, 14, 9], [140, 14, 9], [140, 52, 9], [82, 52, 9]]), path([[87, 19, 9], [135, 19, 9], [135, 47, 9], [87, 47, 9]])], ot: move(0, 0, 40), kade: [0.5, 0.84] },
+    { steni: [], linii: path([[111, 8, 9], [111, 8, 38], [111, 28, 38], [111, 28, 31]], false), ot: move(0, 0, 44), kade: [0.64, 1] },
+  ];
+  return { viewBox: frame(chasti, 10), chasti };
+}
+
+/** Обков: чекмедже, което излиза по водачите си, и панта с чашка и рамо. */
+function obkov(): Chertezh {
+  const [W, D] = [92, 84];
+  const cup = Array.from({ length: 24 }, (_, i): P3 => { const a = (i / 24) * 2 * Math.PI; return [206 + Math.cos(a) * 14, 5, 66 + Math.sin(a) * 14]; });
+  const rail = (x: number, a: number): Chast => ({ steni: box(x, x + 5, 0, D, 0, 7), linii: path([[x + 5, 0, 3.5], [x + 5, D, 3.5]], false), ot: move(0, -60, 0), kade: [a, a + 0.36] });
+  const chasti: Chast[] = [
+    rail(-7, 0), rail(W + 2, 0.08),
+    { steni: tray(0, W, 2, D, 6, 38), linii: path([[2, 4, 38], [2, 4, 12]], false) + path([[2, 50, 12], [2, 4, 12], [44, 4, 12]], false) + handle(W / 2 - 14, W / 2 + 14, D, 28), ot: move(0, 90, 0), posle: move(0, 22, 0), kade: [0.24, 0.66] },
+    { steni: box(176, 236, 0, 5, 24, 114), ot: move(60, 0, 0), kade: [0.4, 0.74] },
+    { steni: [path(cup)], ot: move(0, 30, 0), kade: [0.6, 0.84] },
+    { steni: box(201, 211, 5, 42, 62, 71), linii: path([[206, 18, 71], [206, 36, 71]], false), ot: move(0, 50, 0), kade: [0.68, 0.94] },
+    { steni: box(194, 218, 42, 46, 54, 79), ot: move(0, 60, 0), kade: [0.76, 1] },
+  ];
+  return { viewBox: frame(chasti, 22), chasti };
+}
+
 /** Жилище отгоре: стените се изчертават, после мебелите идват в стаите. */
 function dom(): Chertezh {
   const chasti: Chast[] = [
@@ -388,7 +448,7 @@ function plan(): Chertezh {
   return { viewBox: '-40 -40 356 256', chasti };
 }
 
-export const chertezhi = { kuhnya: kuhnya(), kuhnyaUglova: uglova(false), kuhnyaOstrov: uglova(true), byuro: byuro(), garderob: garderob(), leglo: leglo(), antre: antre(), tv: tv(), plan: plan(), dom: dom(), zamervane: zamervane(), mostri: mostri(), vratichki: vratichki(), garderobOtpred: garderobOtpred(), staya: staya(), koridor: koridor(), stena: stena(), list: list() };
+export const chertezhi = { kuhnya: kuhnya(), kuhnyaUglova: uglova(false), kuhnyaOstrov: uglova(true), byuro: byuro(), garderob: garderob(), leglo: leglo(), antre: antre(), tv: tv(), plan: plan(), dom: dom(), zamervane: zamervane(), mostri: mostri(), pdch: pdch(), mdf: mdf(), plot: plot(), obkov: obkov(), vratichki: vratichki(), garderobOtpred: garderobOtpred(), staya: staya(), koridor: koridor(), stena: stena(), list: list() };
 
 /** Скиците, които показват готова мебел. Имената се пишат в proekt.yaml (skitsa) */
 export const SKITSI = { prava: 'kuhnya', uglova: 'kuhnyaUglova', ostrov: 'kuhnyaOstrov', garderob: 'garderob', leglo: 'leglo', byuro: 'byuro', antre: 'antre', tv: 'tv' } as const;
