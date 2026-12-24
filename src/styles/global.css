@@ -81,15 +81,15 @@ main:not(:has(> section.tamno:last-of-type)) + .cherta::before, .tamno + .cherta
 main > .tamno { position: relative; }
 /* Заглавие с чертеж до него. Чертежът запълва свободната част, а текстът е по средата му.
    Частите минават зад снимките, докато се сглобяват */
-.s-chertezh { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: center; gap: 2rem clamp(2rem, 5vw, 6rem); }
+.s-chertezh { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; gap: 2rem clamp(2rem, 5vw, 6rem); }
 .sektsiya:has(.chertezh) { isolation: isolate; }
-.s-chertezh > .chertezh { width: 100%; max-height: clamp(17rem, 27vw, 36rem); z-index: -1; position: relative; }
+.s-chertezh > .chertezh { width: 100%; max-height: clamp(13rem, 20vw, 27rem); z-index: -1; position: relative; }
 /* Голям чертеж отляво, заглавие и списък отдясно */
-.s-chertezh.golyam { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-.s-chertezh.golyam > .chertezh { max-height: clamp(22rem, 36vw, 44rem); }
+.s-chertezh.golyam { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+.s-chertezh.golyam > .chertezh { max-height: clamp(16rem, 26vw, 33rem); }
 @media (max-width: 899.98px) {
   .s-chertezh, .s-chertezh.golyam { grid-template-columns: minmax(0, 1fr); }
-  .s-chertezh > .chertezh { width: min(var(--wm, 17rem), 100%); max-height: none; margin: 1.25rem auto 0.5rem; }
+  .s-chertezh > .chertezh { width: min(calc(var(--wm, 17rem) * 0.78), 100%); max-height: none; margin: 1.25rem auto 0.5rem; }
 }
 /* Текстове, които се появяват при скрол (scripts/tekstove.ts слага и маха класовете) */
 .chaka { opacity: 0; }

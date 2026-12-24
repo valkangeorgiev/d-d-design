@@ -77,12 +77,12 @@ const vkashti = photoOf('tv-sektsiya-s-letvi', 2, here);
   /* Чертежът върви до стъпките и се сглобява, докато ги четете */
   .hod { isolation: isolate; }
   .hod-chertezh { z-index: -1; }
-  .hod-chertezh :global(.chertezh) { width: 100%; max-height: 74vh; }
+  .hod-chertezh :global(.chertezh) { width: 78%; margin-inline: auto; max-height: min(52vh, 30rem); }
   @media (min-width: 1100px) {
     .hod { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(3rem, 5vw, 6rem); align-items: start; }
     .hod-chertezh { order: 2; position: sticky; top: calc(var(--hedar) + 3rem); }
   }
-  @media (max-width: 1099.98px) { .hod-chertezh { width: min(16rem, 100%); margin: 0 auto 1.5rem; } }
+  @media (max-width: 1099.98px) { .hod-chertezh { width: min(12.5rem, 100%); margin: 0 auto 1.5rem; } }
   .stapki { position: relative; }
   .stapki li { display: grid; grid-template-columns: clamp(6rem, 15vw, 15rem) minmax(0, 1fr); gap: clamp(1.25rem, 4vw, 4.5rem); align-items: center; padding-block: clamp(1.5rem, 3.5vw, 3.25rem); }
   .stapki li { position: relative; }

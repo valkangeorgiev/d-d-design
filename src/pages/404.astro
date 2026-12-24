@@ -16,8 +16,8 @@ import Chertezh from '@/components/Chertezh.astro';
 
 <style>
   section { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(2rem, 6vw, 7rem); align-items: center; padding-block: var(--sektsiya); min-height: 65svh; }
-  section :global(.r) { width: 100%; }
+  section :global(.r) { width: 75%; margin-inline: auto; }
   h1 { font-size: var(--t-xl); }
   .red { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; margin-top: 2rem; }
-  @media (max-width: 640px) { section { grid-template-columns: 1fr; align-content: center; } section :global(.r) { width: 12rem; } }
+  @media (max-width: 640px) { section { grid-template-columns: 1fr; align-content: center; } section :global(.r) { width: 10rem; margin: 0; } }
 </style>

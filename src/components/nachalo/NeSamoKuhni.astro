@@ -38,7 +38,7 @@ const redove = [
   /* Отляво е готовата мебел, а до нея същата мебел се чертае и сглобява */
   li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1rem, 2vw, 2.5rem); }
   .do-snimkata { display: flex; flex-direction: column; justify-content: space-between; gap: 1.25rem; }
-  .do-snimkata > :global(.chertezh) { position: relative; z-index: -1; width: 100%; max-height: clamp(7rem, 17vw, 24rem); }
+  .do-snimkata > :global(.chertezh) { position: relative; z-index: -1; width: 78%; margin-inline: auto; max-height: clamp(6rem, 13vw, 18rem); }
   .ramka :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; transition: transform 0.9s var(--ease); }
   li:hover .ramka :global(img) { transform: scale(1.025); }
   h3 a { text-decoration: none; }
@@ -46,5 +46,5 @@ const redove = [
   li:hover h3 a { text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--dab); }
   p:not(.uvod) { margin-top: 0.3rem; font-size: 1rem; line-height: 1.45; }
   @media (min-width: 900px) { li:nth-child(even) { margin-top: 6rem; } }
-  @media (max-width: 899.98px) { ul { grid-template-columns: 1fr; } .do-snimkata > :global(.chertezh) { max-height: 14rem; } .ramka, .ramka :global(:is(picture, img)) { height: 100%; } .ramka :global(img) { aspect-ratio: 3 / 4; } }
+  @media (max-width: 899.98px) { ul { grid-template-columns: 1fr; } .do-snimkata > :global(.chertezh) { max-height: 11rem; } .ramka, .ramka :global(:is(picture, img)) { height: 100%; } .ramka :global(img) { aspect-ratio: 3 / 4; } }
 </style>

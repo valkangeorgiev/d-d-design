@@ -86,8 +86,8 @@ const og = await getImage({ src: parva.src, width: ogWidth, height: Math.round((
 
 <style>
   .klip-red { isolation: isolate; }
-  .klip-glava :global(.chertezh) { position: relative; z-index: -1; width: min(100%, 34rem); margin-top: clamp(1.75rem, 4vw, 4rem); }
-  @media (max-width: 899.98px) { .klip-glava :global(.chertezh) { width: 15rem; margin: 1.5rem auto; } }
+  .klip-glava :global(.chertezh) { position: relative; z-index: -1; width: min(75%, 24rem); margin-top: clamp(1.75rem, 4vw, 4rem); }
+  @media (max-width: 899.98px) { .klip-glava :global(.chertezh) { width: 12rem; margin: 1.5rem auto; } }
   .glava { padding-block: clamp(1.25rem, 3vw, 3rem) clamp(2rem, 4vw, 3.5rem); }
   h1 { font-size: var(--t-xl); }
   .glava p { margin-top: 1.25rem; max-width: 38rem; }
@@ -108,7 +108,7 @@ const og = await getImage({ src: parva.src, width: ogWidth, height: Math.round((
   article { padding-bottom: var(--sektsiya); }
   .oshte { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.25rem, 3vw, 3.5rem); margin-top: clamp(2rem, 4vw, 3.5rem); align-items: start; }
   @media (min-width: 900px) {
-    .glava > :global(.chertezh) { max-height: clamp(15rem, 23vw, 30rem); }
+    .glava > :global(.chertezh) { max-height: clamp(11.5rem, 17vw, 23rem); }
     /* Дясната колона е висока, колкото голямата снимка */
     .vdyasno { grid-auto-rows: minmax(0, 1fr); }
     .vdyasno :global(:is(.oz, .list)) { height: 100%; }
