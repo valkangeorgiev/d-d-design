@@ -1,6 +1,7 @@
 // Показва готовия билд така, както ще работи във Vercel: статичните файлове, 404 и функцията на формуляра.
 // Пускане: npm run build, после npm run preview (по желание: npm run preview -- 4400)
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
+import { cp, rm } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -8,7 +9,6 @@ import { brotliCompressSync, constants } from 'node:zlib';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const output = join(root, '.vercel', 'output');
-const files = join(output, 'static');
 const port = Number(process.argv[2] ?? process.env.PORT ?? 4400);
 if (!Number.isInteger(port) || port < 1 || port > 65535) {
   console.error('✗ Портът трябва да е число, например: npm run preview -- 4400');
@@ -27,6 +27,28 @@ const headerRules = JSON.parse(readFileSync(join(root, 'vercel.json'), 'utf8')).
 const func = join(output, 'functions', '_render.func');
 const { handler } = JSON.parse(readFileSync(join(func, '.vc-config.json'), 'utf8'));
 const { default: app } = await import(pathToFileURL(join(func, handler)).href);
+
+// Показва се копие на билда. При нов билд папката output се изпразва за десетина секунди и без копие
+// всяка отворена тогава страница дава грешка. config.json се записва последен: щом се смени, билдът е готов.
+const config = join(output, 'config.json');
+const builtAt = () => { try { return statSync(config).mtimeMs; } catch { return 0; } };
+const copies = ['a', 'b'].map((name) => join(root, '.vercel', `pregled-${port}`, name));
+let files = '';
+let shownBuild = 0;
+async function refresh() {
+  const build = builtAt();
+  if (!build || build === shownBuild) return;
+  const next = copies.find((c) => c !== files);
+  await rm(next, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  await cp(join(output, 'static'), next, { recursive: true });
+  // Ако междувременно е тръгнал друг билд, копието може да е непълно: остава старото
+  if (builtAt() !== build) return;
+  files = next;
+  shownBuild = build;
+}
+await refresh();
+const watch = () => setTimeout(() => refresh().catch(() => { /* билдът още се пише, следващият опит е след малко */ }).finally(watch), 500);
+watch();
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json',

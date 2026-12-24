@@ -12,14 +12,14 @@ const { id, zaglavie, kakvo, fokus = false, class: klas } = Astro.props;
 
 <section class:list={['sektsiya', klas]} aria-labelledby={`${id}-zaglavie`} data-lenta>
   <div class="obvivka gore">
-    <div class="imena"><h2 id={`${id}-zaglavie`}>{zaglavie}</h2><slot name="do-zaglavieto" /></div>
-    <div class="strelki">
-      <button type="button" class="nazad" aria-label={`Предишните ${kakvo}`} aria-controls={id} data-posoka="-1"><Ikona ime="strelka" razmer="1.625rem" /></button>
-      <button type="button" aria-label={`Следващите ${kakvo}`} aria-controls={id} data-posoka="1"><Ikona ime="strelka" razmer="1.625rem" /></button>
-    </div>
+    <h2 id={`${id}-zaglavie`}>{zaglavie}</h2><slot name="do-zaglavieto" />
   </div>
   <ul class="lenta" id={id} role="list" tabindex={fokus ? 0 : undefined} aria-labelledby={fokus ? `${id}-zaglavie` : undefined} data-lenta-red><slot /></ul>
-  <div class="obvivka"><div class="hod" aria-hidden="true"></div></div>
+  <div class="obvivka strelki">
+    <button type="button" class="nazad" aria-label={`Предишните ${kakvo}`} aria-controls={id} data-posoka="-1"><Ikona ime="strelka" razmer="1.625rem" /></button>
+    <div class="hod" aria-hidden="true"></div>
+    <button type="button" aria-label={`Следващите ${kakvo}`} aria-controls={id} data-posoka="1"><Ikona ime="strelka" razmer="1.625rem" /></button>
+  </div>
 </section>
 
 <script>
@@ -27,11 +27,12 @@ const { id, zaglavie, kakvo, fokus = false, class: klas } = Astro.props;
 </script>
 
 <style>
-  .gore { display: flex; align-items: center; justify-content: space-between; gap: 1rem 2rem; }
-  .imena { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.75rem 1.5rem; }
-  .strelki { display: none; flex: none; gap: 0.75rem; }
-  .strelki button { display: inline-flex; align-items: center; justify-content: center; width: 3.25rem; height: 3.25rem; padding: 0; border: 1.5px solid var(--grafit); border-radius: 3px; background: none; color: var(--grafit); cursor: pointer; transition: background 0.2s, color 0.2s, opacity 0.2s; }
-  .strelki button:hover { background: var(--grafit); color: var(--krem); }
+  .gore { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.75rem 1.5rem; }
+  /* Под картите, в средата: стрелка, линията докъде сте стигнали, стрелка */
+  .strelki { display: none; align-items: center; justify-content: center; gap: clamp(1rem, 2vw, 2rem); margin-top: clamp(0.75rem, 1.5vw, 1.5rem); }
+  :global(.js) .strelki { display: flex; }
+  .strelki button { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 3.5rem; height: 3.5rem; padding: 0; border: 1.5px solid var(--grafit); border-radius: 3px; background: var(--grafit); color: var(--krem); cursor: pointer; transition: background 0.2s, color 0.2s, opacity 0.2s; }
+  @media (hover: hover) { .strelki button:hover { background: none; color: var(--grafit); } }
   .strelki button[aria-disabled='true'] { opacity: 0.35; background: none; color: var(--grafit); cursor: default; }
   .nazad :global(svg) { scale: -1 1; }
 
@@ -48,20 +49,16 @@ const { id, zaglavie, kakvo, fokus = false, class: klas } = Astro.props;
   .lenta[data-vlachi] { scroll-snap-type: none; cursor: grabbing; user-select: none; }
   .lenta[data-vlachi] :global(a) { pointer-events: none; }
 
-  /* Линията показва докъде сте стигнали */
-  .hod { display: none; position: relative; height: 6px; }
+  .hod { position: relative; flex: 0 1 18rem; height: 6px; }
   .hod::before, .hod::after { content: ''; position: absolute; inset: 0; background: var(--dab); mask: var(--liniya); }
   .hod::before { opacity: 0.25; }
   .hod::after { clip-path: inset(0 calc(100% - var(--do, 0%)) 0 0); }
-  :global(.js) .hod { display: block; }
 
-  @media (min-width: 900px) { :global(.js) .strelki { display: flex; } }
   @media (min-width: 600px) and (max-width: 899.98px) { .lenta > :global(li) { width: 40vw; } }
   @media (max-width: 599.98px) {
     /* Един проект в средата, а отстрани се подават съседните */
     .lenta { --karta: 74vw; --otstap: calc((100% - var(--karta)) / 2); gap: 1rem; }
     .lenta > :global(li) { width: var(--karta); scroll-snap-align: center; }
     .lenta :global(.ramka img) { aspect-ratio: 4 / 5; }
-    .hod { width: 74vw; margin-inline: auto; }
   }
 </style>
