@@ -3,7 +3,7 @@ import { doorPath, type Vrata } from '@/lib/vrata';
 
 type Point = [number, number];
 interface Part { el: SVGGElement; paths: SVGPathElement[]; drawn: number; from: Point; span: Point; after: Point; door?: Vrata }
-interface Drawing { svg: SVGSVGElement; parts: Part[]; now: number; visible: boolean }
+interface Drawing { svg: SVGSVGElement; hod: HTMLElement | null; parts: Part[]; now: number; visible: boolean }
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const ease = (t: number) => 1 - (1 - t) ** 3;
@@ -32,7 +32,7 @@ function place({ parts }: Drawing, p: number) {
 
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const drawings: Drawing[] = [...document.querySelectorAll<SVGSVGElement>('[data-chertezh]')].map((svg) => ({
-    svg, now: 0, visible: false,
+    svg, hod: svg.closest<HTMLElement>('[data-hod]'), now: 0, visible: false,
     parts: [...svg.querySelectorAll<SVGGElement>('[data-chast]')].map((el) => {
       const [from, span, after, door] = JSON.parse(el.dataset.chast!) as [Point, Point, Point, Vrata?];
       return { el, paths: [...el.querySelectorAll('path')], drawn: -1, from, span, after, door };
@@ -44,13 +44,18 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(step); } };
   function step(time: number) {
     queued = false;
-    // След пауза се тръгва от един кадър, за да няма скок
-    const dt = time - last > 100 ? 16 : time - last;
+    // Ограничено, за да няма скок след пауза, но и да не изостава при бавни кадри
+    const dt = Math.min(time - last, 60);
     last = time;
     const h = innerHeight;
     // Първо се чете, после се пише, за да не се преизчислява страницата по няколко пъти
     const goals = drawings.map((d) => {
       if (!d.visible) return null;
+      // Закаченият чертеж следва стъпките до него, а не собственото си място
+      if (d.hod && getComputedStyle(d.svg.parentElement!).position === 'sticky') {
+        const steps = d.hod.getBoundingClientRect();
+        return Math.min(END, Math.max(0.12, ((h * 0.62 - steps.top) / (steps.height * 0.92)) * END));
+      }
       const box = d.svg.getBoundingClientRect();
       // 0, когато средата влиза отдолу; 1, когато е малко под средата на екрана
       return Math.min(END, Math.max(0, (h * 0.98 - (box.top + box.height / 2)) / (h * 0.46)));

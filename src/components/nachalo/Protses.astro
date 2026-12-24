@@ -7,7 +7,7 @@ import { stapki } from '@/data/stapki';
 
 <section class="sektsiya">
   <div class="obvivka">
-    <div class="s-chertezh" style="--w:clamp(16rem, 24vw, 27rem);--wm:16rem">
+    <div class="s-chertezh" style="--wm:16rem">
       <h2>Какво става, след като се обадите</h2>
       <Chertezh ime="zamervane" />
     </div>
@@ -25,7 +25,6 @@ import { stapki } from '@/data/stapki';
 </section>
 
 <style>
-  .s-chertezh { align-items: center; }
   h2 { max-width: 20ch; }
   ol { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(1rem, 2.2vw, 2.75rem); margin-top: clamp(2.5rem, 5vw, 4.5rem); counter-reset: s; }
   li { position: relative; counter-increment: s; }

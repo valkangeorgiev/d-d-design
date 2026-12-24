@@ -6,7 +6,7 @@ interface Props { ime: keyof typeof chertezhi; class?: string }
 const { ime, class: klas } = Astro.props;
 const { viewBox, chasti } = chertezhi[ime];
 /** Дебелината е в единиците на чертежа, за да излиза линията еднаква при всички и да може да се изчертава */
-const debelina = (Number(viewBox.split(' ')[2]) / 300).toFixed(2);
+const debelina = (Number(viewBox.split(' ')[2]) / 340).toFixed(2);
 ---
 
 <svg class:list={['chertezh', klas]} viewBox={viewBox} stroke-width={debelina} data-chertezh aria-hidden="true">

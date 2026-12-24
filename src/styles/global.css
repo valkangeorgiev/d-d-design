@@ -77,11 +77,18 @@ main:not(:has(> section.tamno:last-of-type)) + .cherta::before, .tamno + .cherta
 /* В тъмната секция моливът е под линията, за да не го реже ръбът */
 .moliv.otdolu { margin-top: 0; scale: 1 -1; }
 main > .tamno { position: relative; }
-/* Заглавие с чертеж до него. Частите минават зад снимките, докато се сглобяват */
-.s-chertezh { display: grid; grid-template-columns: minmax(0, 46rem) auto; justify-content: space-between; align-items: end; gap: 2rem clamp(2rem, 6vw, 7rem); max-width: none; }
+/* Заглавие с чертеж до него. Чертежът запълва свободната част, а текстът е по средата му.
+   Частите минават зад снимките, докато се сглобяват */
+.s-chertezh { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: center; gap: 2rem clamp(2rem, 5vw, 6rem); }
 .sektsiya:has(.chertezh) { isolation: isolate; }
-.s-chertezh > .chertezh { width: var(--w); z-index: -1; position: relative; }
-@media (max-width: 899.98px) { .s-chertezh { grid-template-columns: minmax(0, 1fr); } .s-chertezh > .chertezh { width: min(var(--wm, 17rem), 100%); margin: 1.25rem auto 0.5rem; } }
+.s-chertezh > .chertezh { width: 100%; max-height: clamp(17rem, 27vw, 36rem); z-index: -1; position: relative; }
+/* Голям чертеж отляво, заглавие и списък отдясно */
+.s-chertezh.golyam { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.s-chertezh.golyam > .chertezh { max-height: clamp(22rem, 36vw, 44rem); }
+@media (max-width: 899.98px) {
+  .s-chertezh, .s-chertezh.golyam { grid-template-columns: minmax(0, 1fr); }
+  .s-chertezh > .chertezh { width: min(var(--wm, 17rem), 100%); max-height: none; margin: 1.25rem auto 0.5rem; }
+}
 /* Текстове, които се появяват при скрол (scripts/tekstove.ts слага и маха класовете) */
 .chaka { opacity: 0; }
 /* Изрязването е само по време на движението: напълно изрязан текст не се засича при скрол */

@@ -80,7 +80,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(step); } };
   function step(time: number) {
     queued = false;
-    const dt = time - last > 100 ? 16 : time - last;
+    const dt = Math.min(time - last, 60);
     last = time;
     const h = innerHeight;
     const end = scrollY + h >= document.documentElement.scrollHeight - 2;

@@ -18,26 +18,26 @@ const vkashti = photoOf('tv-sektsiya-s-letvi', 2, here);
 <Layout title="Как работим: от замерването до монтажа | D&D Design" description="Пет стъпки до готовите мебели: разговор, оглед и замерване, 3D проект, изработка в собствен цех, доставка и монтаж. Вижте какво става на всяка." trohi={trohi}>
   <div class="obvivka">
     <Trohi trohi={trohi} />
-    <header class="glava s-chertezh" style="--w:clamp(16rem, 27vw, 30rem);--wm:15rem">
-      <div>
-        <h1>Как работим</h1>
-        <p class="uvod">Пет стъпки от първото обаждане до готовите мебели. На третата вече виждате какво ще получите.</p>
-      </div>
-      <Chertezh ime="zamervane" />
+    <header class="glava">
+      <h1>Как работим</h1>
+      <p class="uvod">Пет стъпки от първото обаждане до готовите мебели. На третата вече виждате какво ще получите.</p>
     </header>
-    <ol class="stapki">
-      {stapki.map((s) => (
-        <li>
-          <Risunka ime={s.risunka} class="r" />
-          <div><h2>{s.ime}</h2><p>{s.dalgo}</p></div>
-        </li>
-      ))}
-    </ol>
+    <div class="hod" data-hod>
+      <div class="hod-chertezh"><Chertezh ime="zamervane" /></div>
+      <ol class="stapki">
+        {stapki.map((s) => (
+          <li>
+            <Risunka ime={s.risunka} class="r" />
+            <div><h2>{s.ime}</h2><p>{s.dalgo}</p></div>
+          </li>
+        ))}
+      </ol>
+    </div>
   </div>
 
   <section class="sektsiya tamno sravnenie">
     <div class="obvivka">
-      <div class="s-chertezh" style="--w:clamp(17rem, 26vw, 29rem);--wm:16rem">
+      <div class="s-chertezh" style="--wm:16rem">
       <div>
       <h2>Първо на екрана, после на стената</h2>
       <p class="uvod">Вляво е визуализацията на една ТВ секция, вдясно е готовата секция на стената.</p>
@@ -51,17 +51,19 @@ const vkashti = photoOf('tv-sektsiya-s-letvi', 2, here);
     </div>
   </section>
 
-  <section class="sektsiya obvivka prigotvi">
-    <div class="s-chertezh" style="--w:clamp(17rem, 27vw, 30rem);--wm:17rem">
-      <h2>Какво да подготвите за разговора</h2>
+  <section class="sektsiya prigotvi">
+    <div class="obvivka s-chertezh golyam" style="--wm:17rem">
       <Chertezh ime="plan" />
+      <div>
+        <h2>Какво да подготвите за разговора</h2>
+        <ul>
+          <li><strong>Размерите на стаята,</strong> дори приблизителни. Точните взимаме ние.</li>
+          <li><strong>Снимка или скица,</strong> на която се виждат прозорецът, вратата и тръбите.</li>
+          <li><strong>Списък на уредите,</strong> които остават, и на тези, които ще купувате.</li>
+          <li><strong>Нещо, което харесвате:</strong> проект от сайта или снимка отдругаде.</li>
+        </ul>
+      </div>
     </div>
-    <ul>
-      <li><strong>Размерите на стаята,</strong> дори приблизителни. Точните взимаме ние.</li>
-      <li><strong>Снимка или скица,</strong> на която се виждат прозорецът, вратата и тръбите.</li>
-      <li><strong>Списък на уредите,</strong> които остават, и на тези, които ще купувате.</li>
-      <li><strong>Нещо, което харесвате:</strong> проект от сайта или снимка отдругаде.</li>
-    </ul>
   </section>
 
   <Vaprosi vaprosi={vaprosiKuhni} />
@@ -69,10 +71,19 @@ const vkashti = photoOf('tv-sektsiya-s-letvi', 2, here);
 </Layout>
 
 <style>
-  .glava { align-items: center; padding-block: clamp(1.5rem, 4vw, 4rem) clamp(1rem, 3vw, 2.5rem); }
+  .glava { padding-block: clamp(1.5rem, 4vw, 4rem) clamp(1rem, 3vw, 2.5rem); }
   h1 { font-size: var(--t-xl); }
-  .stapki { position: relative; max-width: 72rem; }
-  .stapki li { display: grid; grid-template-columns: clamp(6rem, 22vw, 18rem) minmax(0, 1fr); gap: clamp(1.25rem, 6vw, 7rem); align-items: center; padding-block: clamp(1.5rem, 3.5vw, 3.25rem); }
+  /* Чертежът върви до стъпките и се сглобява, докато ги четете */
+  .hod { isolation: isolate; }
+  .hod-chertezh { z-index: -1; }
+  .hod-chertezh :global(.chertezh) { width: 100%; max-height: 74vh; }
+  @media (min-width: 1100px) {
+    .hod { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(3rem, 5vw, 6rem); align-items: start; }
+    .hod-chertezh { order: 2; position: sticky; top: calc(var(--hedar) + 3rem); }
+  }
+  @media (max-width: 1099.98px) { .hod-chertezh { width: min(16rem, 100%); margin: 0 auto 1.5rem; } }
+  .stapki { position: relative; }
+  .stapki li { display: grid; grid-template-columns: clamp(6rem, 15vw, 15rem) minmax(0, 1fr); gap: clamp(1.25rem, 4vw, 4.5rem); align-items: center; padding-block: clamp(1.5rem, 3.5vw, 3.25rem); }
   .stapki li { position: relative; }
   .stapki li + li::before { content: ''; position: absolute; inset: -3px 0 auto; height: 6px; background: var(--dab); mask: var(--liniya); }
   .stapki h2 { font-size: var(--t-l); }
@@ -82,9 +93,8 @@ const vkashti = photoOf('tv-sektsiya-s-letvi', 2, here);
   .dve { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(0.75rem, 3vw, 3.5rem); margin-top: clamp(2rem, 4vw, 3.5rem); align-items: end; }
   .dve :global(img) { width: 100%; aspect-ratio: 1 / 1.1; object-fit: cover; }
   .dve figcaption { margin-top: 0.6rem; }
-  .prigotvi { padding-bottom: 0; }
-  .prigotvi ul { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem clamp(2rem, 6vw, 7rem); margin-top: 2rem; max-width: 72rem; }
+  .prigotvi ul { display: grid; gap: clamp(1.5rem, 2vw, 2.25rem); margin-top: clamp(2rem, 3vw, 3rem); }
   .prigotvi li { position: relative; padding-top: 1.1rem; }
   .prigotvi li::before { content: ''; position: absolute; inset: -0.55rem 0 auto; height: 1.1rem; background: var(--dab); mask: var(--merka-shirina); }
-  @media (max-width: 640px) { .prigotvi ul { grid-template-columns: 1fr; } .stapki li { align-items: start; } }
+  @media (max-width: 640px) { .stapki li { align-items: start; } }
 </style>
