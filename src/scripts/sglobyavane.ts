@@ -57,6 +57,8 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
         return Math.min(END, Math.max(0.12, ((h * 0.62 - steps.top) / (steps.height * 0.92)) * END));
       }
       const box = d.svg.getBoundingClientRect();
+      // Чертеж от първия екран се рисува сам при отваряне, без да чака скрол
+      if (box.top + scrollY + box.height / 2 < h) return END;
       // 0, когато средата влиза отдолу; 1, когато е малко под средата на екрана
       return Math.min(END, Math.max(0, (h * 0.98 - (box.top + box.height / 2)) / (h * 0.46)));
     });

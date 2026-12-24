@@ -1,6 +1,5 @@
 import type { Kategoriya } from './kategorii';
 import type { NUZHDI } from '@/lib/zapitvane';
-import type drawings from './risunki.json';
 
 interface KategoriyaTekst {
   title: string;
@@ -8,7 +7,6 @@ interface KategoriyaTekst {
   h1: string;
   uvod: string;
   nuzhda: (typeof NUZHDI)[number];
-  risunka: keyof typeof drawings;
   /** Кое се решава още на проекта */
   zaglavieSaveti: string;
   saveti: { ime: string; tekst: string }[];
@@ -22,7 +20,6 @@ export const kategoriiTekst: Record<Kategoriya, KategoriyaTekst> = {
     h1: 'Кухни по поръчка',
     uvod: 'Всяка е правена за конкретна стая: с прозорец в ъгъла, с хладилник, който трябваше да остане, или с бар към хола. Отворете проект, за да видите всички снимки и материалите в него.',
     nuzhda: 'Кухня',
-    risunka: 'montazh',
     zaglavieSaveti: 'Какво си струва да решите рано',
     saveti: [
       { ime: 'Кои уреди остават', tekst: 'Хладилник или печка, които ще ползвате и занапред, определят ширината на съседните шкафове. Измерете ги, преди да говорим.' },
@@ -38,7 +35,6 @@ export const kategoriiTekst: Record<Kategoriya, KategoriyaTekst> = {
     h1: 'Гардероби по поръчка',
     uvod: 'Правим ги по мястото, което имате: до тавана, в ъгъла или от стена до стена. Отвътре се делят според дрехите ви.',
     nuzhda: 'Гардероб',
-    risunka: 'garderob',
     zaglavieSaveti: 'Преди да начертаем гардероба',
     saveti: [
       { ime: 'Пребройте дългите дрехи', tekst: 'Палтата и роклите искат висока част. Ризите и панталоните се събират на две нива и мястото се удвоява.' },
@@ -53,7 +49,6 @@ export const kategoriiTekst: Record<Kategoriya, KategoriyaTekst> = {
     h1: 'Спални и детски стаи по поръчка',
     uvod: 'Легло, нощни шкафчета, гардероб и бюро в един и същ цвят и с размери, които оставят място да се минава.',
     nuzhda: 'Спалня или детска стая',
-    risunka: 'leglo',
     zaglavieSaveti: 'Какво да измерите първо',
     saveti: [
       { ime: 'Матракът', tekst: 'Леглото се прави по него. Ако ще купувате нов, изберете размера, преди да започнем проекта.' },
@@ -68,7 +63,6 @@ export const kategoriiTekst: Record<Kategoriya, KategoriyaTekst> = {
     h1: 'Антрета по поръчка',
     uvod: 'Коридорът често е тесен и всяка врата се отваря нанякъде. Затова антрето се чертае по сантиметри, с място за обувките, якетата и чантата, която иначе остава на стола.',
     nuzhda: 'Антре',
-    risunka: 'antre',
     zaglavieSaveti: 'Да се побере всичко на входа',
     saveti: [
       { ime: 'Колко обувки са навън', tekst: 'Пребройте ги един делничен ден. По това се вижда дали стигат две чекмеджета под пейката.' },
@@ -83,7 +77,6 @@ export const kategoriiTekst: Record<Kategoriya, KategoriyaTekst> = {
     h1: 'ТВ секции по поръчка',
     uvod: 'Стена за телевизора, която прибира и книгите, и рутера, и всичко, което не искате да гледате вечер.',
     nuzhda: 'ТВ секция',
-    risunka: 'tv',
     zaglavieSaveti: 'Преди да окачите телевизора',
     saveti: [
       { ime: 'Размерът на екрана', tekst: 'Секцията се чертае около него. Ако ще сменяте телевизора скоро, кажете ни, за да оставим място.' },

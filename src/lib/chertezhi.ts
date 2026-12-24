@@ -203,9 +203,85 @@ function tv(): Chertezh {
   return { viewBox: frame(chasti), chasti };
 }
 
+/** Засечки в краищата на размерна линия, гледана отпред или отгоре. */
+const mark = (...pts: [number, number][]) => pts.map(([x, y]) => `M${x - 4} ${y + 5}L${x + 4} ${y - 5}`).join('');
+const item = (steni: string[], ot: [number, number], a: number, linii?: string): Chast => ({ steni, linii, ot, kade: [a, a + 0.34] });
+
+/** Гардероб отпред: висока част за дългите дрехи, две нива за късите, чекмеджета и рафт най-горе. */
+function garderobOtpred(): Chertezh {
+  const hang = (x: number, y: number, h: number, w: number) => `M${x} ${y}L${x} ${y + 6}M${x - w} ${y + 13}L${x} ${y + 6}L${x + w} ${y + 13}L${x + w + 2} ${y + h}L${x - w - 2} ${y + h}Z`;
+  const drawer = (y: number, a: number) => item([rect(104, y, 92, 22)], [0, 60], a, `M140 ${y + 7}L160 ${y + 7}`);
+  const chasti: Chast[] = [
+    line(rect(0, 0, 300, 240) + 'M100 0L100 240M200 0L200 240M0 40L300 40', 0, 0.34),
+    line('M0 -16L300 -16' + mark([0, -16], [300, -16]) + 'M-18 0L-18 240' + mark([-18, 0], [-18, 240]), 0.2, 0.46),
+    line('M4 52L96 52M204 52L296 52M204 146L296 146', 0.28, 0.5),
+    line(hang(24, 52, 150, 11) + hang(50, 52, 164, 11) + hang(76, 52, 138, 11), 0.36, 0.66),
+    line([222, 246, 271].map((x) => hang(x, 52, 68, 9)).join('') + [228, 260].map((x) => hang(x, 146, 72, 10)).join(''), 0.46, 0.76),
+    item([rect(104, 74, 92, 4)], [0, -50], 0.44), item([rect(104, 108, 92, 4)], [0, -60], 0.5),
+    drawer(160, 0.54), drawer(186, 0.59), drawer(212, 0.64),
+    item([rect(112, 58, 34, 8), rect(114, 66, 32, 8), rect(156, 92, 30, 8), rect(154, 100, 34, 8)], [40, 0], 0.62),
+    item([rect(14, 14, 44, 26), rect(222, 18, 54, 22)], [0, -50], 0.66, 'M30 24L42 24M242 27L256 27'),
+  ];
+  return { viewBox: '-28 -28 340 278', chasti };
+}
+
+/** Стаята отгоре: бюро под прозореца, радиатор и легло с мярката на матрака. */
+function staya(): Chertezh {
+  const chasti: Chast[] = [
+    line('M210 220L0 220L0 0L300 0L300 220L260 220', 0, 0.32),
+    line('M210 227L-7 227L-7 -7L307 -7L307 227L260 227L260 220M210 227L210 220', 0.06, 0.38),
+    line('M170 -7L170 0M280 -7L280 0M170 -3.5L280 -3.5M170 -22L280 -22' + mark([170, -22], [280, -22]), 0.3, 0.5),
+    line('M260 220L260 170C232 170 210 192 210 220', 0.38, 0.58),
+    item([rect(178, 2, 94, 8)], [0, -40], 0.4, [190, 202, 214, 226, 238, 250, 262].map((x) => `M${x} 2L${x} 10`).join('')),
+    item([rect(156, 14, 140, 36)], [60, -30], 0.46, 'M168 22L196 22L196 42L168 42ZM256 14L256 50'),
+    item([rect(208, 56, 30, 28), rect(210, 80, 26, 7)], [30, 60], 0.56),
+    item([rect(0, 66, 118, 96)], [-70, 0], 0.44, 'M8 66L8 162'),
+    item([rect(14, 74, 24, 34), rect(14, 120, 24, 34)], [-60, 0], 0.56),
+    item([rect(48, 66, 70, 96)], [50, 30], 0.6, 'M58 66L58 162'),
+    item([rect(0, 34, 26, 26)], [-50, -30], 0.5), item([rect(0, 168, 26, 26)], [-50, 30], 0.54),
+    line('M8 206L118 206' + mark([8, 206], [118, 206]) + 'M134 66L134 162' + mark([134, 66], [134, 162]), 0.78, 1),
+  ];
+  return { viewBox: '-18 -36 336 274', chasti };
+}
+
+/** Коридорът отгоре: вратите се отварят, а шкафът и пейката стоят там, където не ги удрят. */
+function koridor(): Chertezh {
+  const shoe = (x: number) => `M${x} 26C${x} 19 ${x + 8} 19 ${x + 8} 26L${x + 7} 42C${x + 6} 46 ${x + 2} 46 ${x + 1} 42Z`;
+  const chasti: Chast[] = [
+    line('M0 24L0 0L320 0L320 150L250 150M190 150L0 150L0 84', 0, 0.32),
+    line('M0 24L-7 24L-7 -7L327 -7L327 157L250 157L250 150M190 150L190 157L-7 157L-7 84L0 84', 0.06, 0.4),
+    line('M0 84L60 84C60 51 33 24 0 24', 0.34, 0.58),
+    line('M250 150L250 90C217 90 190 117 190 150', 0.42, 0.66),
+    item([rect(236, 0, 84, 48)], [60, -30], 0.44, 'M278 0L278 48M272 40L272 44M284 40L284 44'),
+    item([rect(96, 0, 136, 34)], [0, -60], 0.52, 'M164 0L164 34'),
+    line([110, 121, 140, 151, 180, 191].map(shoe).join(''), 0.68, 0.88),
+    item([rect(70, 144, 44, 6)], [0, 40], 0.6, 'M92 144L92 150'),
+    line('M96 -22L320 -22' + mark([96, -22], [320, -22]) + 'M340 0L340 150' + mark([340, 0], [340, 150]), 0.74, 1),
+  ];
+  return { viewBox: '-18 -36 372 206', chasti };
+}
+
+/** Стената за телевизора отпред: екранът с диагонала, кабелите зад него, рафтове и шкафове. */
+function stena(): Chertezh {
+  const low = (x: number, a: number) => item([rect(x, 176, 80, 34)], [0, 60], a, `M${x + 30} 183L${x + 50} 183`);
+  const chasti: Chast[] = [
+    line('M-24 226L344 226M0 0L0 210M320 0L320 210M0 0L320 0', 0, 0.32),
+    line('M0 -16L320 -16' + mark([0, -16], [320, -16]), 0.22, 0.42),
+    line([12, 24, 36, 48, 216, 228].map((x) => `M${x} 0L${x} 176`).join(''), 0.24, 0.5),
+    low(0, 0.36), low(80, 0.41), low(160, 0.46), low(240, 0.51),
+    item([rect(244, 0, 76, 176)], [70, 0], 0.4, 'M244 44L320 44M244 88L320 88M244 132L320 132'),
+    item([rect(60, 44, 146, 86), rect(64, 48, 138, 78)], [0, -60], 0.5),
+    line('M70 120L196 54' + mark([70, 120], [196, 54]), 0.72, 0.88),
+    line('M133 130L133 158L152 158L152 176M146 150L158 150L158 164L146 164ZM150 157L150.500 157M154 157L154.500 157', 0.66, 0.9),
+    item([rect(254, 14, 6, 30), rect(262, 18, 7, 26), rect(271, 12, 6, 32)], [40, -30], 0.6),
+    line('M288 88L284 70L302 70L298 88ZM293 70C293 60 286 56 282 54M293 70C293 58 300 54 305 54', 0.72, 0.94),
+    line('M262 132L262 118C262 108 280 108 280 118L280 132Z', 0.78, 1),
+  ];
+  return { viewBox: '-28 -30 376 262', chasti };
+}
+
 /** Жилище отгоре: стените се изчертават, после мебелите идват в стаите. */
 function dom(): Chertezh {
-  const item = (steni: string[], ot: [number, number], a: number, linii?: string): Chast => ({ steni, linii, ot, kade: [a, a + 0.34] });
   const chasti: Chast[] = [
     line('M275 210L340 210L340 0L0 0L0 210L240 210', 0, 0.3),
     line('M275 216L346 216L346 -6L-6 -6L-6 216L240 216L240 210M275 216L275 210', 0.05, 0.36),
@@ -261,4 +337,4 @@ function plan(): Chertezh {
   return { viewBox: '-40 -40 356 256', chasti };
 }
 
-export const chertezhi = { kuhnya: kuhnya(), garderob: garderob(), leglo: leglo(), antre: antre(), tv: tv(), plan: plan(), dom: dom(), zamervane: zamervane(), mostri: mostri(), vratichki: vratichki(), list: list() };
+export const chertezhi = { kuhnya: kuhnya(), garderob: garderob(), leglo: leglo(), antre: antre(), tv: tv(), plan: plan(), dom: dom(), zamervane: zamervane(), mostri: mostri(), vratichki: vratichki(), garderobOtpred: garderobOtpred(), staya: staya(), koridor: koridor(), stena: stena(), list: list() };

@@ -4,10 +4,8 @@ import drawings from '@/data/risunki.json';
 interface Props {
   ime: keyof typeof drawings;
   class?: string;
-  /** false за рисунки, които се виждат веднага при отваряне */
-  dorisuva?: boolean;
 }
-const { ime, class: klas, dorisuva = true } = Astro.props;
+const { ime, class: klas } = Astro.props;
 const { viewBox, d, soft } = drawings[ime];
 ---
 
@@ -15,7 +13,7 @@ const { viewBox, d, soft } = drawings[ime];
   class:list={['risunka', klas]}
   viewBox={viewBox}
   stroke-width="1.6"
-  data-risuva={dorisuva ? '' : undefined}
+  data-risuva
   aria-hidden="true"
 >
   <path d={d} pathLength="1"></path>

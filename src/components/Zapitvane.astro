@@ -1,15 +1,17 @@
 ---
+import Chertezh from './Chertezh.astro';
 import Ikona from './Ikona.astro';
 import Merka from './Merka.astro';
 import { site } from '@/lib/site';
 import { LIMITS, NUZHDI } from '@/lib/zapitvane';
-interface Props { zaglavie?: string; uvod?: string; nuzhda?: (typeof NUZHDI)[number]; proekt?: string; nivo?: 'h1' | 'h2' }
+interface Props { zaglavie?: string; uvod?: string; nuzhda?: (typeof NUZHDI)[number]; proekt?: string; nivo?: 'h1' | 'h2'; chertezh?: 'zamervane' }
 const {
   zaglavie = 'Разкажете ни какво ви трябва',
   uvod = 'Стигат няколко думи и приблизителни размери. Ако имате снимка или скица на стаята, приложете я.',
   nuzhda,
   proekt,
   nivo: Zaglavie = 'h2',
+  chertezh,
 } = Astro.props;
 const Podzaglavie = Zaglavie === 'h1' ? 'h2' : 'h3';
 ---
@@ -27,6 +29,7 @@ const Podzaglavie = Zaglavie === 'h1' ? 'h2' : 'h3';
         {site.email && <a class="imeyl" href={`mailto:${site.email}`} data-sabitie="email">{site.email}</a>}
         {site.kadeIKoga && <p class="kade">{site.kadeIKoga}</p>}
       </div>
+      {chertezh && <Chertezh ime={chertezh} class="do-kontakta" />}
     </div>
 
     <div class="list-forma">
@@ -116,6 +119,9 @@ const Podzaglavie = Zaglavie === 'h1' ? 'h2' : 'h3';
   .krag { position: absolute; inset: -0.6rem -2.1rem -0.6rem -1.7rem; width: calc(100% + 3.8rem); height: calc(100% + 1.2rem); max-width: none; stroke-width: 2; pointer-events: none; }
   .golyam:hover { text-decoration: underline; }
   .kade { padding-top: 0.3rem; }
+  /* На телефон формулярът идва веднага след контактите */
+  .vod :global(.do-kontakta) { width: min(100%, 30rem); max-height: 17rem; margin-top: 2.5rem; }
+  @media (max-width: 899.98px) { .vod :global(.do-kontakta) { display: none; } }
   form, .uspeh { --fon: var(--krem); --lice: var(--grafit); background: var(--fon); color: var(--lice); padding: clamp(1.25rem, 3vw, 2.75rem); border-radius: 3px; }
   .list-forma { position: relative; }
   .list-forma :global(.do-formata) { position: absolute; top: -0.5rem; bottom: -0.5rem; right: calc(100% + 0.9rem); }
