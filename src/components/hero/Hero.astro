@@ -18,11 +18,11 @@ const small = await getImage({ src: finalPhoto, width: 720, format: 'webp', qual
       <div class="tekst">
         <p class="broyach" aria-hidden="true"><span data-broyach>0</span><small>%</small></p>
         <p class="nadslov">Кухни и мебели по поръчка</p>
-        <h1><span class="rachno">Домът ти не е&nbsp;каталог.</span> <span class="posle">Направи го по&nbsp;твоя&nbsp;мярка.</span></h1>
+        <h1><span class="rachno">Домът ви не е&nbsp;каталог.</span> <span class="posle">Направете го по&nbsp;ваша&nbsp;мярка.</span></h1>
         <p class="pod">Индивидуално проектиране, прецизна изработка и&nbsp;монтаж.</p>
         <div class="deystviya">
           <a class="buton" href={site.phoneHref} data-sabitie="phone">Безплатна консултация</a>
-          <a class="buton buton--leko" href="/proekti/">Виж нашите проекти</a>
+          <a class="buton buton--leko" href="/proekti/">Проекти</a>
         </div>
       </div>
       <div class="myasto">
@@ -65,7 +65,8 @@ const small = await getImage({ src: finalPhoto, width: 720, format: 'webp', qual
   .rachno { display: block; }
   .posle { display: block; margin-top: 0.14em; }
   .pod { margin-top: 1.4rem; max-width: 29rem; font-size: 1.125rem; }
-  .deystviya { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem 1rem; margin-top: 2rem; }
+  .deystviya { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem 0.85rem; margin-top: 2rem; }
+  .deystviya .buton { padding-inline: 1.15rem; }
 
   .myasto { display: grid; place-items: center; min-width: 0; padding-inline-end: min(7vw, 8rem); }
   .stsena { position: relative; width: min(56vw, calc((100svh - var(--hedar) - 9rem) * var(--ar)), 94rem); aspect-ratio: var(--ar); }
@@ -108,7 +109,7 @@ const small = await getImage({ src: finalPhoto, width: 720, format: 'webp', qual
   }
   @media (max-width: 1179.98px) { .stsena { width: min(50vw, calc((100svh - var(--hedar) - 9rem) * var(--ar))); } }
 
-  @media (min-width: 900px) and (max-width: 1299.98px) { .deystviya { gap: 0.7rem; } .deystviya .buton { min-height: 3rem; padding-inline: 1.1rem; font-size: 0.9375rem; } .pod { margin-top: 1rem; font-size: 1rem; line-height: 1.5; } .deystviya { margin-top: 1.4rem; } }
+  @media (min-width: 900px) and (max-width: 1299.98px) { .deystviya { gap: 0.6rem; } .deystviya .buton { min-height: 3rem; padding-inline: 0.85rem; font-size: 0.875rem; } .pod { margin-top: 1rem; font-size: 1rem; line-height: 1.5; } .deystviya { margin-top: 1.4rem; } }
   /* Нисък прозорец на лаптоп: текстът да остане между линията на тавана и пода */
   @media (min-width: 900px) and (max-height: 740px) {
     .stsena { width: min(52vw, calc((100svh - var(--hedar) - 7rem) * var(--ar))); }
@@ -126,7 +127,7 @@ const small = await getImage({ src: finalPhoto, width: 720, format: 'webp', qual
 
   /* Телефон и изправен таблет: текстът горе, цялата кухня под него */
   @media (max-width: 899.98px) {
-    .pin { height: calc(100svh - var(--hedar) - var(--lenta)); min-height: 24rem; }
+    .pin { height: calc(100svh - var(--hedar)); min-height: 24rem; }
     .red { display: flex; flex-direction: column; align-items: stretch; padding-top: clamp(0.5rem, 2.5svh, 2.5rem); }
     .tekst { max-width: 36rem; }
     h1 { font-size: clamp(1.9rem, 1.05rem + 4.1vw, 3.25rem); }
@@ -136,7 +137,7 @@ const small = await getImage({ src: finalPhoto, width: 720, format: 'webp', qual
     .deystviya { display: grid; grid-template-columns: auto auto; gap: 0.6rem; max-width: 26rem; margin-top: 0.9rem; }
     .deystviya .buton { min-height: 2.875rem; padding: 0.35rem 0.4rem; font-size: 0.8125rem; text-align: center; }
     .myasto { flex: 1; min-height: 0; margin-inline: calc(-1 * var(--pole)); padding: 0; container-type: size; grid-template-rows: 1fr auto 1.7fr; }
-    .stsena { grid-row: 2; width: min(100cqw, calc((100cqh - 3.5rem) * var(--ar))); }
+    .stsena { grid-row: 2; width: min(100cqw, calc((100cqh - 4.5rem) * var(--ar))); }
     .skitsa { --m: 1.9; }
     .razmer, .gotova { top: calc(100% + 0.75rem); font-size: 1.125rem; }
     .na-mebel { font-size: 1.0625rem; }

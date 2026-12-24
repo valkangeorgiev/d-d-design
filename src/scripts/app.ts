@@ -45,9 +45,3 @@ const drawn = new IntersectionObserver((entries) => {
 }, { rootMargin: '0px 0px -12% 0px' });
 document.querySelectorAll('[data-risuva]').forEach((el) => drawn.observe(el));
 
-// Долната лента отстъпва, докато формулярът е на екрана
-const bar = document.querySelector<HTMLElement>('[data-lenta]');
-const form = document.querySelector('[data-forma]');
-if (bar && form) {
-  new IntersectionObserver(([entry]) => bar.toggleAttribute('data-skrita', entry.isIntersecting), { rootMargin: '0px 0px -25% 0px' }).observe(form);
-}

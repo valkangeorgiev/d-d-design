@@ -23,7 +23,7 @@ const current = (href: string) => (path === href ? 'page' : path.startsWith(href
       </details>
       {glavnoMenu.map((v) => <a href={v.href} aria-current={current(v.href)}>{v.tekst}</a>)}
     </nav>
-    <a class="telefon" href={site.phoneHref} data-sabitie="phone">{site.phone}</a>
+    <a class="telefon slushalka" href={site.phoneHref} aria-label={`Обадете се на ${site.phone}`} title={site.phone} data-sabitie="phone"><Ikona ime="telefon" razmer="1.625rem" /></a>
     <a class="buton zap" href={formaHref}>Запитване</a>
     <button class="burger" type="button" aria-label="Меню" aria-haspopup="dialog" data-otvori-menyu><Ikona ime="menyu" razmer="1.75rem" /></button>
     <a class="bez-skript" href="#vsichki-stranitsi">Меню</a>
@@ -39,7 +39,10 @@ const current = (href: string) => (path === href ? 'page' : path.startsWith(href
     {[kuhniMenu, ...kategoriiMenu].map((v) => <a class="golyama" href={v.href}>{v.tekst}</a>)}
     <div class="malki">{glavnoMenu.map((v) => <a href={v.href}>{v.tekst}</a>)}</div>
   </nav>
-  <a class="menyu-tel telefon" href={site.phoneHref} data-sabitie="phone"><Ikona ime="telefon" />{site.phone}</a>
+  <div class="menyu-dolu">
+    <a class="buton" href={formaHref}>Запитване</a>
+    <a class="menyu-tel telefon" href={site.phoneHref} data-sabitie="phone"><Ikona ime="telefon" />{site.phone}</a>
+  </div>
 </dialog>
 
 <style>
@@ -59,6 +62,9 @@ const current = (href: string) => (path === href ? 'page' : path.startsWith(href
   .buton { min-height: 2.75rem; padding: 0.45rem 1.25rem; }
   .telefon { text-decoration: none; }
   .telefon:hover { text-decoration: underline; }
+  .slushalka { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; }
+  .slushalka :global(svg) { transition: rotate 0.3s var(--ease); }
+  .slushalka:hover :global(svg) { rotate: -12deg; }
   .burger { display: none; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; margin-inline-end: -0.6rem; padding: 0; border: 0; background: none; cursor: pointer; }
   @media (max-width: 1179.98px) {
     .nav { display: none; }
@@ -78,9 +84,8 @@ const current = (href: string) => (path === href ? 'page' : path.startsWith(href
     .hedar :global(.logo) { gap: 0.4rem; }
     .hedar :global(.logo svg) { width: 1.9rem; }
     .hedar :global(.logo-ime) { font-size: 1.0625rem; }
-    .hedar .telefon { font-size: 0.9375rem; padding-block: 0.6rem; }
   }
-  @media (max-width: 350px) { .hedar .telefon { font-size: 0.875rem; } .red { gap: 0.15rem; } .hedar :global(.logo-ime) { font-size: 1rem; } }
+  @media (max-width: 350px) { .red { gap: 0.15rem; } .hedar :global(.logo-ime) { font-size: 1rem; } }
 
   .menyu { width: 100%; max-width: 28rem; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 0 var(--pole) 2rem; border: 0; background: var(--krem); color: var(--grafit); overflow-y: auto; }
   .menyu::backdrop { background: rgb(59 51 44 / 0.45); }
@@ -89,5 +94,6 @@ const current = (href: string) => (path === href ? 'page' : path.startsWith(href
   .golyama { display: block; padding-block: 0.55rem; font-family: var(--zaglavie); font-size: 1.625rem; font-weight: 500; text-decoration: none; }
   .malki { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; margin-top: 1.25rem; }
   .malki a { padding-block: 0.6rem; }
+  .menyu-dolu { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; }
   .menyu-tel { display: inline-flex; gap: 0.6rem; align-items: center; font-size: 1.25rem; padding-block: 0.6rem; }
 </style>

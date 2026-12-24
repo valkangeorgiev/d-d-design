@@ -2,7 +2,6 @@
 import '@/styles/global.css';
 import Futar from '@/components/Futar.astro';
 import Hedar from '@/components/Hedar.astro';
-import MobilnaLenta from '@/components/MobilnaLenta.astro';
 import { businessJsonLd, breadcrumbJsonLd, type Troha } from '@/lib/jsonld';
 import { site } from '@/lib/site';
 
@@ -59,7 +58,6 @@ const jsonLd = [businessJsonLd(Astro.site!), ...(trohi ? [breadcrumbJsonLd(trohi
     <Hedar formaHref={formaHref} />
     <main id="sadarzhanie" tabindex="-1"><slot /></main>
     <Futar />
-    <MobilnaLenta formaHref={formaHref} />
     <script>
       import '@/scripts/app';
     </script>

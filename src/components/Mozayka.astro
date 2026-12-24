@@ -27,7 +27,7 @@ const { broy, posledna, zaglavie, href, buton, nivo: Zaglavie = 'h3' } = Astro.p
   .mozayka { --mezhdu: clamp(1.5rem, 3.3vw, 4rem); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(2rem, 3.3vw, 4rem) var(--mezhdu); align-items: start; }
   .mozayka > :global(li:not(.posledna) .ramka img) { width: 100%; aspect-ratio: 1; object-fit: cover; }
   .posledna { position: relative; grid-column: 1 / -1; margin-top: 1rem; }
-  .ekran { position: relative; overflow: clip; width: 100vw; margin-inline: calc(50% - 50vw); height: min(56vw, 100svh - var(--hedar) - var(--lenta)); }
+  .ekran { position: relative; overflow: clip; width: 100vw; margin-inline: calc(50% - 50vw); height: min(56vw, 100svh - var(--hedar)); }
   .platno, .vatre, .platno :global(:is(.oz, .list, picture, img)) { display: block; width: 100%; height: 100%; }
   .platno { position: absolute; inset: 0; overflow: hidden; }
   .vatre { position: relative; }
@@ -57,8 +57,8 @@ const { broy, posledna, zaglavie, href, buton, nivo: Zaglavie = 'h3' } = Astro.p
   }
   @media (prefers-reduced-motion: no-preference) {
     /* Мястото за порастването е запазено от самото начало, за да не подскача страницата */
-    :global(.js) .posledna { height: calc(245svh - var(--hedar) - var(--lenta)); pointer-events: none; }
-    :global(.js) .ekran { position: sticky; top: var(--hedar); height: calc(100svh - var(--hedar) - var(--lenta)); }
+    :global(.js) .posledna { height: calc(245svh - var(--hedar)); pointer-events: none; }
+    :global(.js) .ekran { position: sticky; top: var(--hedar); height: calc(100svh - var(--hedar)); }
     :global(.js) .platno { transform-origin: 50% 0; will-change: transform; }
     :global(.js) .vatre { will-change: transform; }
     :global(.js) .mozayka:not([data-gotova]) :is(.platno, .nad) { visibility: hidden; }
