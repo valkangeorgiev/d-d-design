@@ -76,7 +76,7 @@ const small = await getImage({ src: finalPhoto, width: 720, format: 'webp', qual
   .razmer { opacity: var(--razmer, 1); }
   .gotova { opacity: var(--gotova, 0); }
   /* Зареждане: вижда се само скицата, която се чертае, и броячът на мястото на текста */
-  .broyach { position: absolute; inset: 0; display: none; align-items: center; font-family: var(--zaglavie); font-size: clamp(5rem, 8vw, 11rem); font-weight: 600; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .broyach { position: absolute; inset: 0; display: none; align-items: center; font-family: var(--raka); font-size: clamp(6rem, 9.5vw, 13rem); font-weight: 400; line-height: 1; -webkit-text-stroke: 0.012em currentColor; white-space: nowrap; }
   .broyach small { align-self: center; margin: 0 0 0.9em 0.2em; color: var(--dab); font-size: 0.42em; }
   :global(.js.zarezhda) .broyach { display: flex; }
   :global(.js.zarezhda) .skitsa :global(path) { stroke-dasharray: 1 1.1; stroke-dashoffset: 1.05; }
