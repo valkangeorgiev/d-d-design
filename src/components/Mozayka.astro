@@ -69,6 +69,10 @@ const { broy, posledna, zaglavie, href, buton, nivo: Zaglavie = 'h3' } = Astro.p
     @media (min-width: 900px) {
       :global(.js) .posledna { grid-row: var(--posleden-red); margin-top: 0; padding-top: calc((100% - 2 * var(--mezhdu)) / 3 * 0.7); height: calc(245svh - var(--hedar) + (min(100vw, var(--shirina) + 2 * var(--pole)) - 2 * var(--pole) - 2 * var(--mezhdu)) / 3 * 0.7); }
     }
-    @media (max-width: 899.98px) { :global(.js) .posledna { height: calc(205svh - var(--hedar) - var(--lenta)); } }
+    /* На телефон и таблет снимката не спира: position: sticky трепери в Safari, докато се скролва */
+    @media (max-width: 899.98px), (pointer: coarse) {
+      :global(.js) .posledna { grid-row: auto; height: auto; margin-top: 4.5rem; padding-top: 0; }
+      :global(.js) .ekran { position: relative; top: 0; }
+    }
   }
 </style>

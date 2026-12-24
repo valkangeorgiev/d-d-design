@@ -1,12 +1,12 @@
 /**
  * Снимките при скрол: колоните се движат с различна скорост, всяка снимка влиза по-едра и се намества,
- * а последната в Mozayka.astro спира под менюто и порасва на цял екран.
+ * а последната в Mozayka.astro спира под менюто и порасва на цял екран (на телефон расте, без да спира).
  *
  * Всяка мрежа с data-mozayka участва. Крайното положение е обикновената подредба от CSS, затова
  * без скрипт и при намалено движение всичко си е на мястото.
  */
 interface Tile { el: HTMLElement; top: number; height: number; from: number; origin: string }
-interface Last { li: HTMLElement; screen: HTMLElement; photo: HTMLElement; inner: HTMLElement; nad: string; top: number; grow: number; w: number; h: number; tileW: number; tileH: number; from: number }
+interface Last { li: HTMLElement; screen: HTMLElement; photo: HTMLElement; inner: HTMLElement; nad: string; top: number; grow: number; ease: number; w: number; h: number; tileW: number; tileH: number; from: number }
 interface Grid { el: HTMLElement; tiles: Tile[]; begin: number; end: number; last?: Last }
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
@@ -54,12 +54,15 @@ if (found.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         const sample = items[0]?.querySelector<HTMLElement>('.ramka') ?? items[0];
         const w = screen.clientWidth, h = screen.clientHeight;
         const fit = Math.min(1, (h * 0.8) / (sample?.offsetHeight || h));
+        // На телефон снимката не спира, а расте, докато се качва към менюто: в Safari на iPhone спрялата снимка трепери
+        const flows = getComputedStyle(screen).position !== 'sticky';
+        const pin = pageTop(lastLi) + pad - (document.querySelector<HTMLElement>('.hedar')?.offsetHeight ?? 0);
         grid.last = {
           li: lastLi, screen, photo: screen.querySelector('[data-platno-raste]')!, inner: screen.querySelector('[data-platno-vatre]')!, nad: '',
-          top: pageTop(lastLi) + pad - parseFloat(getComputedStyle(screen).top), grow: Math.max(1, lastLi.offsetHeight - pad - h - vh * 0.35),
+          top: flows ? pin - vh * 0.75 : pin, grow: flows ? vh * 0.7 : Math.max(1, lastLi.offsetHeight - pad - h - vh * 0.35), ease: flows ? 1.25 : 1.8,
           w, h, tileW: (sample?.offsetWidth || w) * fit, tileH: (sample?.offsetHeight || h) * fit, from: -pad,
         };
-        grid.end = Math.min(grid.end, grid.last.top - 1);
+        grid.end = Math.min(grid.end, pin - 1);
       }
       el.dataset.gotova = '';
       return grid;
@@ -80,7 +83,7 @@ if (found.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
    */
   function lastAt(last: Last, away: number, y: number) {
     const { w, h, tileW, tileH } = last;
-    const t = 1 - (1 - clamp((y - last.top) / last.grow)) ** 1.8;
+    const t = 1 - (1 - clamp((y - last.top) / last.grow)) ** last.ease;
     const sx = mix(tileW, w, t) / w, sy = mix(tileH, h, t) / h;
     const scale = Math.max(sx, sy);
     const enter = clamp((y + vh - last.top - last.from * away) / (vh * 0.7));
@@ -112,45 +115,6 @@ if (found.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     }
   }
 
-  /**
-   * На телефон същото движение се дава на браузъра като анимация по скрола. Тя върви заедно с пръста,
-   * дори когато скриптовете изостават. Където я няма, остава paint().
-   */
-  const Timeline = (window as unknown as { ScrollTimeline?: new (o: object) => AnimationTimeline }).ScrollTimeline;
-  const native = touch && !!Timeline && 'rangeStart' in Animation.prototype && CSS.supports('animation-timeline: scroll()');
-  let running: Animation[] = [];
-
-  function bind() {
-    for (const animation of running) animation.cancel();
-    running = [];
-    const timeline = new Timeline!({ source: document.documentElement, axis: 'block' });
-    const run = (el: Element, from: number, to: number, frame: (y: number) => Keyframe, pseudoElement?: string) => {
-      const steps = Math.max(2, Math.ceil((to - from) / 24));
-      const frames = Array.from({ length: steps + 1 }, (_, i) => frame(from + ((to - from) * i) / steps));
-      running.push(el.animate(frames, { timeline, fill: 'both', easing: 'linear', rangeStart: `${from}px`, rangeEnd: `${to}px`, pseudoElement } as KeyframeAnimationOptions));
-    };
-    for (const grid of grids) {
-      const { tiles, last } = grid;
-      const begin = Math.max(0, grid.begin);
-      for (const tile of tiles) {
-        tile.el.style.transformOrigin = tile.origin;
-        run(tile.el, begin, Math.max(begin + 1, grid.end, tile.top + Math.max(0, tile.from) - vh * 0.3), (y) => {
-          const { move, scale } = tileAt(tile, awayAt(grid, y), y);
-          return { transform: `translate3d(0,${move.toFixed(2)}px,0) scale(${scale.toFixed(5)})` };
-        });
-      }
-      if (!last) continue;
-      const end = last.top + last.grow;
-      const at = (y: number) => lastAt(last, awayAt(grid, y), y);
-      const nad = last.screen.querySelector('[data-nad]')!;
-      last.screen.style.setProperty('--nad', '1');
-      run(last.photo, begin, end, (y) => ({ transform: at(y).photo }));
-      run(last.inner, begin, end, (y) => ({ transform: at(y).inner }));
-      run(last.inner, last.top, end, (y) => ({ opacity: at(y).nad }), '::after');
-      run(nad, last.top, end, (y) => ({ opacity: at(y).nad, transform: `translate3d(0,${((1 - at(y).nad) * 40).toFixed(1)}px,0)` }));
-    }
-  }
-
   function step(now: number) {
     raf = 0;
     const dt = Math.min(60, now - time);
@@ -163,13 +127,10 @@ if (found.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   }
   const queue = () => { raf ||= requestAnimationFrame(step); };
 
-  const again = () => { measure(); if (native) bind(); else queue(); };
+  const again = () => { measure(); queue(); };
   measure();
-  if (native) bind();
-  else {
-    paint(shown);
-    addEventListener('scroll', queue, { passive: true });
-  }
+  paint(shown);
+  addEventListener('scroll', queue, { passive: true });
   addEventListener('resize', () => { if (!touch || innerWidth !== vw) again(); });
   // Филтър, шрифтове и отворени въпроси местят всичко надолу
   new ResizeObserver(again).observe(document.querySelector('main')!);
