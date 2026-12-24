@@ -92,6 +92,9 @@ main > .tamno { position: relative; }
 @media (max-width: 899.98px) {
   .s-chertezh, .s-chertezh.golyam { grid-template-columns: minmax(0, 1fr); }
   .s-chertezh > .chertezh { width: min(calc(var(--wm, 17rem) * 0.78), 100%); max-height: none; margin: 1.25rem auto 0.5rem; }
+  /* В началото на страницата: първо скицата, после текстът и бутоните, накрая снимките */
+  header.s-chertezh { row-gap: 1.25rem; }
+  header.s-chertezh > .chertezh { order: -1; margin-block: 0; }
 }
 /* Текстове, които се появяват при скрол (scripts/tekstove.ts слага и маха класовете) */
 .chaka { opacity: 0; }
