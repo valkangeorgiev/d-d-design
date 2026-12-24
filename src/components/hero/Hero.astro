@@ -26,7 +26,7 @@ const small = await getImage({ src: finalPhoto, width: 720, format: 'webp', qual
       <div class="myasto">
         <div class="stsena" style={`--ar:${width / height}`} data-stsena>
           <svg class="skitsa" viewBox={`0 0 ${width} ${height}`} data-skitsa role="img" aria-label="Скица на кухня с бели шкафове, дървен плот и вградени уреди">
-            <g class="osnova" set:html={strokes(sketch.base)} />
+            <g class="osnova" set:html={strokes(sketch.base)} data-osnova />
             <g class="detayli" set:html={strokes(sketch.detail)} data-detayli />
           </svg>
           <p class="belezhka na-mebel vratichki" aria-hidden="true">вратички без дръжки<svg viewBox="0 0 40 46"><path d="M4 3C20 5 31 17 31 40M23 31L31 42L37 29" /></svg></p>
@@ -34,6 +34,7 @@ const small = await getImage({ src: finalPhoto, width: 720, format: 'webp', qual
           <p class="belezhka na-mebel visochina" aria-hidden="true">до тавана</p>
           <canvas data-platno aria-hidden="true"></canvas>
           <p class="belezhka razmer" aria-hidden="true">размер по замерване</p>
+          <p class="belezhka broyach" aria-hidden="true" data-broyach>0 %</p>
           <p class="belezhka gotova" aria-hidden="true" data-gotova>същата кухня, вече монтирана</p>
         </div>
       </div>
@@ -48,8 +49,9 @@ const small = await getImage({ src: finalPhoto, width: 720, format: 'webp', qual
 
 <script>
   import { startHero } from './hero';
+  import { startLoader } from './zarezhdane';
   const root = document.querySelector<HTMLElement>('[data-hero]');
-  if (root) startHero(root);
+  if (root) startHero(root, startLoader(root));
 </script>
 
 <style>
@@ -73,6 +75,16 @@ const small = await getImage({ src: finalPhoto, width: 720, format: 'webp', qual
   .razmer, .gotova { position: absolute; top: calc(100% + 3.9%); left: 50%; translate: -50% 0; padding-inline: 0.8rem; background: var(--krem); white-space: nowrap; }
   .razmer { opacity: var(--razmer, 1); }
   .gotova { opacity: var(--gotova, 0); }
+  /* Зареждане: вижда се само скицата, която се чертае, и броячът върху размерната ѝ линия */
+  .broyach { display: none; position: absolute; top: calc(100% + 3.9%); left: 50%; translate: -50% 0; margin-top: -0.45rem; padding-inline: 1rem; background: var(--krem); font-size: clamp(2rem, 2.3vw, 3.25rem); line-height: 1.2; white-space: nowrap; }
+  :global(.js.zarezhda) .broyach { display: block; }
+  :global(.js.zarezhda) .skitsa :global(path) { stroke-dasharray: 1 1.1; stroke-dashoffset: 1.05; }
+  :global(.js.zarezhda) :is(.tekst, .na-mebel, .razmer) { opacity: 0; }
+  :global(.js.zaredeno) .rachno { animation: izpisvane 1.1s cubic-bezier(0.5, 0, 0.2, 1) 0.15s both; }
+  :global(.js.zaredeno) .posle { animation: izpisvane 0.9s cubic-bezier(0.5, 0, 0.2, 1) 0.75s both; }
+  :global(.js.zaredeno) .pod { animation: izdigane 0.9s var(--ease) 1.05s both; }
+  :global(.js.zaredeno) .deystviya { animation: izdigane 0.9s var(--ease) 1.3s both; }
+  :global(.js.zaredeno) :is(.na-mebel, .razmer) { animation: poyavyavane 0.8s ease-out 0.5s backwards; }
   /* Бележките на майстора по скицата */
   .na-mebel { position: absolute; white-space: nowrap; opacity: var(--razmer, 1); }
   .vratichki { left: 37%; bottom: 103%; }

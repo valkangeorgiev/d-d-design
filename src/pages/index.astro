@@ -17,6 +17,19 @@ import { vaprosiKuhni } from '@/data/vaprosi';
   title="Кухни и мебели по поръчка в Хасково | D&D Design"
   description="Кухни, гардероби и мебели по поръчка от собствен цех. Първо виждате 3D проект, после изработваме, доставяме и монтираме в Хасково и цяла България."
 >
+  <script is:inline slot="head">
+    // Зареждането е само при влизане в сайта: не при връщане от друга страница, при линк към част от тази или при изключени анимации
+    (function () {
+      var html = document.documentElement;
+      var nav = performance.getEntriesByType('navigation')[0];
+      var type = nav ? nav.type : 'navigate';
+      var inside = type === 'navigate' && document.referrer.indexOf(location.origin + '/') === 0;
+      if (inside || type === 'back_forward' || location.hash || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      html.classList.add('zarezhda');
+      // Ако нещо се обърка, страницата се показва и без него
+      setTimeout(function () { html.classList.remove('zarezhda'); }, 11000);
+    })();
+  </script>
   <Hero />
   <Doverie />
   <IzbraniKuhni />

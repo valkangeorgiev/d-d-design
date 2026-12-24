@@ -72,7 +72,8 @@ class Mask {
 /** Пуска браузъра да обработи скрол и докосване между тежките стъпки. */
 const breathe = () => new Promise((done) => setTimeout(done));
 
-export function startHero(root: HTMLElement): void {
+/** report получава каква част от началния екран е дошла (0–1); има го само докато върви зареждането. */
+export function startHero(root: HTMLElement, report?: (part: number) => void): void {
   const scene = root.querySelector<HTMLElement>('[data-stsena]')!;
   const svg = root.querySelector<SVGSVGElement>('[data-skitsa]')!;
   const canvas = root.querySelector<HTMLCanvasElement>('[data-platno]')!;
@@ -80,7 +81,7 @@ export function startHero(root: HTMLElement): void {
   const out = canvas.getContext('2d');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   // Без платно няма анимация: страницата показва скицата и готовата снимка
-  if (!out) { document.documentElement.classList.remove('js'); return; }
+  if (!out) { document.documentElement.classList.remove('js', 'zarezhda'); return; }
 
   const count = Number(root.dataset.kadri);
   const aspect = scene.style.getPropertyValue('--ar');
@@ -268,11 +269,16 @@ export function startHero(root: HTMLElement): void {
       await Promise.allSettled(batch.map(async (i) => {
         const image = await loadImage(src(i));
         if (small === smallFrames) frames[i] = image;
-      }));
+      }).map((job) => job.finally(arrive)));
       dirty = true;
       schedule();
     }
   };
+
+  // Кадрите, снимката, картата, шрифтовете и самата страница
+  const parts = count + 4;
+  let arrived = 0;
+  const arrive = () => { report?.(++arrived / parts); };
 
   const load = async () => {
     if (requested || calm.matches) return;
@@ -280,8 +286,8 @@ export function startHero(root: HTMLElement): void {
     const small = isSmall();
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     const [picture, mapImage] = await Promise.all([
-      loadImage((small ? root.dataset.snimkaMalka : root.dataset.snimka)!),
-      loadImage(`/hero/karta.png?v=${root.dataset.versiya}`),
+      loadImage((small ? root.dataset.snimkaMalka : root.dataset.snimka)!).finally(arrive),
+      loadImage(`/hero/karta.png?v=${root.dataset.versiya}`).finally(arrive),
     ]);
     const map = readMap(mapImage);
     await breathe();
@@ -291,7 +297,7 @@ export function startHero(root: HTMLElement): void {
     dirty = true;
     schedule();
     // При пестене на данни снимката се появява част по част и без кадрите
-    if (connection?.saveData) return;
+    if (connection?.saveData) { report?.(1); return; }
     await breathe();
     await rasterise();
     await loadFrames(small);
@@ -306,8 +312,14 @@ export function startHero(root: HTMLElement): void {
     const begin = () => load().catch(() => {
       // Снимката не дойде: остава скицата, а при следващ скрол опитваме пак
       requested = false;
+      report?.(1);
     });
-    if (document.readyState === 'complete') begin();
+    if (report) {
+      document.fonts.ready.finally(arrive);
+      if (document.readyState === 'complete') arrive();
+      else addEventListener('load', arrive, { once: true });
+      begin();
+    } else if (document.readyState === 'complete') begin();
     else addEventListener('load', begin, { once: true });
   };
 
