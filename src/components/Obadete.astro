@@ -1,22 +1,14 @@
 ---
 import { site } from '@/lib/site';
-/** С konsultatsiya има само един бутон: на телефон започва обаждане, на компютър води към формуляра. */
-interface Props { tekst: string; konsultatsiya?: boolean }
-const { tekst, konsultatsiya = false } = Astro.props;
+interface Props { tekst: string }
+const { tekst } = Astro.props;
 ---
 
 <div class="obadete">
   <p>{tekst}</p>
   <div class="red">
-    {konsultatsiya
-      ? <>
-          <a class="buton samo-kompyutar" href="#zapitvane">Безплатна консултация</a>
-          <a class="buton samo-telefon" href={site.phoneHref} data-sabitie="phone">Безплатна консултация</a>
-        </>
-      : <>
-          <a class="buton" href="#zapitvane">Изпратете запитване</a>
-          <a class="telefon" href={site.phoneHref} data-sabitie="phone">{site.phone}</a>
-        </>}
+    <a class="buton" href="#zapitvane">Изпратете запитване</a>
+    <a class="telefon" href={site.phoneHref} data-sabitie="phone">{site.phone}</a>
   </div>
 </div>
 

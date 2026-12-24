@@ -1,7 +1,6 @@
 ---
 import Chertezh from '../Chertezh.astro';
 import Mozayka from '../Mozayka.astro';
-import Obadete from '../Obadete.astro';
 import ProektKarta from '../ProektKarta.astro';
 import { photoOf, proekti } from '@/lib/proekti';
 const here = 'src/components/nachalo/Proekti.astro';
@@ -30,12 +29,10 @@ const pokazani = Array.from({ length: broy }, (_, i) => (MESTA_DRUGI.includes(i)
     <Mozayka broy={pokazani.length} posledna={photoOf(golyam.proekt, golyam.snimka, here)} zaglavie="Вижте и останалите проекти" href="/proekti/" buton="Всички проекти">
       {pokazani.map((p) => <li><ProektKarta proekt={p} sizes="(min-width: 900px) 30vw, 44vw" /></li>)}
     </Mozayka>
-    <Obadete tekst={'Харесахте ли нещо? Обадете\u00a0ни\u00a0се и\u00a0нека заедно направим мечтаната ви мебел.'} konsultatsiya />
   </div>
 </section>
 
 <style>
-  .proekti { overflow-x: clip; }
+  .proekti { overflow-x: clip; padding-bottom: 0; }
   .glava { margin-bottom: clamp(2.5rem, 5vw, 5rem); }
-  .proekti :global(.obadete) { margin-top: clamp(3rem, 6vw, 6rem); }
 </style>
