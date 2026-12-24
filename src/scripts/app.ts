@@ -3,6 +3,7 @@ import { track } from './otchitane';
 import './risuvane';
 import './prehodi';
 import './sglobyavane';
+import './mozayka';
 import './tekstove';
 
 // Кликове по телефона и имейла

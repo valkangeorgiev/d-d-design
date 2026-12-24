@@ -4,7 +4,7 @@
  * а без скрипт всичко си е видимо.
  */
 const TEXT = 'main :is(h2, h3, p, dt, dd, figcaption, blockquote, .ime, .mostri li, .prigotvi li)';
-const SKIP = 'form, dialog, details, [role="status"], .vizualno-skrito, [data-hero]';
+const SKIP = 'form, dialog, details, [role="status"], .vizualno-skrito, [data-hero], [data-nad]';
 
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const all = [...document.querySelectorAll<HTMLElement>(TEXT)].filter((el) => !el.closest(SKIP) && !el.parentElement!.closest(TEXT));

@@ -52,7 +52,6 @@ export const proekti: Proekt[] = entries.map(({ id, data }) => {
 }).sort((a, b) => (a.izbran ?? 99) - (b.izbran ?? 99) || a.ime.localeCompare(b.ime, 'bg'));
 
 export const inCategory = (kategoriya: Kategoriya) => proekti.filter((p) => p.kategorii.includes(kategoriya));
-export const izbraniKuhni = inCategory('kuhni').filter((p) => p.izbran !== undefined);
 
 /** Проект, който страница показва по име. `where` е файлът, в който името е записано. */
 export function projectBySlug(slug: string, where: string): Proekt {

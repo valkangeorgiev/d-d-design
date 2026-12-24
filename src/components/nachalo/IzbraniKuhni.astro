@@ -1,13 +1,19 @@
 ---
-import Ikona from '../Ikona.astro';
 import Chertezh from '../Chertezh.astro';
+import Mozayka from '../Mozayka.astro';
 import Obadete from '../Obadete.astro';
 import ProektKarta from '../ProektKarta.astro';
-import { izbraniKuhni } from '@/lib/proekti';
-const sizes = '(min-width: 1800px) 32vw, (min-width: 900px) 44vw, 92vw';
+import { inCategory, photoOf } from '@/lib/proekti';
+const here = 'src/components/nachalo/IzbraniKuhni.astro';
+/** Кухнята, която порасва на цял екран */
+const golyama = { proekt: 'kuhnya-ostrov-siv-mramor', snimka: 2 };
+// Първо избраните, после останалите, докато се запълнят редовете: 8, 11, 14…
+const kuhni = inCategory('kuhni').filter((p) => p.slug !== golyama.proekt);
+const izbrani = kuhni.filter((p) => p.izbran !== undefined).length;
+const pokazani = kuhni.slice(0, Math.max(8, Math.ceil((izbrani - 2) / 3) * 3 + 2));
 ---
 
-<section class="sektsiya">
+<section class="sektsiya kuhni">
   <div class="obvivka">
     <div class="glava s-chertezh" style="--wm:16rem">
       <div>
@@ -16,36 +22,15 @@ const sizes = '(min-width: 1800px) 32vw, (min-width: 900px) 44vw, 92vw';
       </div>
       <Chertezh ime="kuhnya" />
     </div>
-    <ul class="kuhni">
-      {izbraniKuhni.map((p, i) => <li><ProektKarta proekt={p} kategoriya="kuhni" sizes={sizes} merka={i === 0 ? 'visochina' : undefined} /></li>)}
-    </ul>
-    <p class="vsichki"><a href="/kuhni/">Вижте всички кухни <Ikona ime="strelka" /></a></p>
+    <Mozayka broy={pokazani.length} posledna={photoOf(golyama.proekt, golyama.snimka, here)} zaglavie="Вижте и останалите кухни" href="/kuhni/" buton="Всички кухни">
+      {pokazani.map((p) => <li><ProektKarta proekt={p} kategoriya="kuhni" sizes="(min-width: 900px) 30vw, 44vw" /></li>)}
+    </Mozayka>
     <Obadete tekst="Харесахте ли нещо? Кажете ни какво, а ние ще го пригодим към вашата стена." />
   </div>
 </section>
 
 <style>
-  .kuhni { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2.5rem, 5vw, 5rem) clamp(1.5rem, 6vw, 7rem); margin-top: clamp(2.5rem, 5vw, 5rem); }
-  .vsichki { margin-block: clamp(2rem, 4vw, 3.5rem) clamp(3rem, 6vw, 6rem); }
-  .vsichki a { display: inline-flex; align-items: center; gap: 0.6rem; padding-block: 0.6rem; font-weight: 600; }
-  /* Разместени редове, като снимки, оставени на масата */
-  @media (min-width: 900px) and (max-width: 1799.98px) {
-    /* Чертежът слиза в празното над втората колона */
-    .glava { align-items: start; }
-    .glava :global(.chertezh) { margin-bottom: calc(-1 * clamp(2rem, 7vw, 7rem)); }
-    li:nth-child(odd) { padding-right: clamp(0rem, 3vw, 4rem); }
-    li:nth-child(even) { margin-top: clamp(4rem, 11vw, 11rem); margin-bottom: calc(-1 * clamp(4rem, 11vw, 11rem)); }
-    .vsichki { margin-top: clamp(5rem, 9vw, 9rem); }
-  }
-  @media (min-width: 1800px) {
-    .kuhni { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5rem 4rem; }
-    li:nth-child(3n + 2) { margin-top: 7rem; margin-bottom: -7rem; }
-    .vsichki { margin-top: 8rem; }
-  }
-  @media (max-width: 899.98px) {
-    .kuhni { gap: 2.25rem 1rem; }
-    li:nth-child(3n + 1) { grid-column: 1 / -1; }
-    li:not(:nth-child(3n + 1)) :global(h3) { font-size: 1.0625rem; }
-    li:not(:nth-child(3n + 1)) :global(.proekt > p) { display: none; }
-  }
+  .kuhni { overflow-x: clip; }
+  .glava { margin-bottom: clamp(2.5rem, 5vw, 5rem); }
+  .kuhni :global(.obadete) { margin-top: clamp(3rem, 6vw, 6rem); }
 </style>

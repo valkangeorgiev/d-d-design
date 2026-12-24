@@ -54,7 +54,7 @@ const og = await getImage({ src: parva.src, width: ogWidth, height: Math.round((
       </div>
     </div>
     {drugi.length > 0 && (
-      <ul class="drugi" data-broy={drugi.length}>
+      <ul class="drugi" data-mozayka data-broy={drugi.length}>
         {drugi.map((s) => <li><Snimka src={s.src} alt={s.alt} sizes={drugi.length === 1 ? '(min-width: 900px) 60vw, 92vw' : '(min-width: 900px) 44vw, 92vw'} /></li>)}
       </ul>
     )}
@@ -95,6 +95,7 @@ const og = await getImage({ src: parva.src, width: ogWidth, height: Math.round((
   .drugi[data-broy='3'] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .klip-red { padding-top: var(--sektsiya); }
   .klip-red { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2rem clamp(2rem, 5vw, 6rem); }
+  article { overflow-x: clip; }
   article { padding-bottom: var(--sektsiya); }
   .oshte { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.25rem, 3vw, 3.5rem); margin-top: clamp(2rem, 4vw, 3.5rem); align-items: start; }
   @media (max-width: 899.98px) {

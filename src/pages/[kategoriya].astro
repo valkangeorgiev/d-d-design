@@ -3,7 +3,7 @@ import Layout from '@/layouts/Layout.astro';
 import Chertezh from '@/components/Chertezh.astro';
 import Klipove from '@/components/Klipove.astro';
 import Mostri from '@/components/Mostri.astro';
-import Podredba from '@/components/Podredba.astro';
+import Mozayka from '@/components/Mozayka.astro';
 import ProektKarta from '@/components/ProektKarta.astro';
 import Risunka from '@/components/Risunka.astro';
 import Snimka from '@/components/Snimka.astro';
@@ -15,7 +15,7 @@ import { kategoriiTekst } from '@/data/kategorii-tekst';
 import { klipove } from '@/data/klipove';
 import { vaprosiKuhni, vaprosiMebeli } from '@/data/vaprosi';
 import { materiali } from '@/lib/materiali';
-import { inCategory, projectBySlug } from '@/lib/proekti';
+import { cover, inCategory, photoOf, projectBySlug } from '@/lib/proekti';
 
 export function getStaticPaths() {
   return Object.keys(KATEGORII).map((kategoriya) => ({ params: { kategoriya } }));
@@ -24,6 +24,14 @@ const kategoriya = Astro.params.kategoriya as Kategoriya;
 const t = kategoriiTekst[kategoriya];
 const list = inCategory(kategoriya);
 const edin = list.length === 1 ? list[0] : undefined;
+// Последният проект порасва на цял екран, останалите са в мрежата. Празните места до 2, 5, 8… се допълват с още снимки
+const izbor: Partial<Record<Kategoriya, { proekt: string; snimka: number }>> = { spalni: { proekt: 'kuhnya-spalnya-dab-taros', snimka: 4 } };
+const golyama = izbor[kategoriya];
+const posleden = golyama ? projectBySlug(golyama.proekt, 'src/pages/[kategoriya].astro') : list.at(-1);
+const golyamaSnimka = golyama ? photoOf(golyama.proekt, golyama.snimka, 'src/pages/[kategoriya].astro') : posleden && cover(posleden, kategoriya);
+const ostanali = list.filter((p) => p !== posleden);
+const pokazani = new Set([golyamaSnimka, ...ostanali.map((p) => cover(p, kategoriya))]);
+const dopalnitelni = list.filter((p) => p.kategorii[0] === kategoriya).flatMap((p) => p.snimki).filter((s) => !pokazani.has(s)).slice(0, (5 - (ostanali.length % 3)) % 3);
 const kuhni = kategoriya === 'kuhni';
 /** Чертежът до съветите показва мебелта, за която е страницата */
 const chertezh = ({ kuhni: 'plan', garderobi: 'garderob', spalni: 'leglo', antreta: 'antre', 'tv-sektsii': 'tv' } as const)[kategoriya];
@@ -37,7 +45,7 @@ const bar = projectBySlug('kuhnya-hikori-navona', 'src/pages/[kategoriya].astro'
 ---
 
 <Layout title={t.title} description={t.description} trohi={trohi}>
-  <div class="obvivka">
+  <div class="obvivka gore">
     <Trohi trohi={trohi} />
     <header class="glava">
       <div>
@@ -49,7 +57,7 @@ const bar = projectBySlug('kuhnya-hikori-navona', 'src/pages/[kategoriya].astro'
 
     {edin ? (
       <div class="edin">
-        <div class="edin-snimki">
+        <div class="edin-snimki" data-mozayka>
           {edin.snimki.map((s, i) => <Snimka src={s.src} alt={s.alt} sizes="(min-width: 900px) 40vw, 92vw" nezabavno={i === 0} merka={i === 0 ? 'visochina' : undefined} />)}
         </div>
         <div class="edin-tekst">
@@ -62,9 +70,10 @@ const bar = projectBySlug('kuhnya-hikori-navona', 'src/pages/[kategoriya].astro'
     ) : list.length === 0 ? (
       <p class="nyama">Снимки на такива мебели още няма в сайта. Обадете се или ни пишете и ще ви разкажем какво правим.</p>
     ) : (
-      <Podredba koloni={list.length === 2 ? 2 : 3}>
-        {list.map((p, i) => <li><ProektKarta proekt={p} kategoriya={kategoriya} nivo="h2" nezabavno={i === 0} merka={i === 0 ? 'visochina' : undefined} sizes="(min-width: 1200px) 30vw, (min-width: 561px) 44vw, 92vw" /></li>)}
-      </Podredba>
+      <Mozayka broy={ostanali.length + dopalnitelni.length} posledna={golyamaSnimka!} zaglavie={posleden!.ime} href={posleden!.href} buton="Вижте проекта" nivo="h2">
+        {ostanali.map((p, i) => <li><ProektKarta proekt={p} kategoriya={kategoriya} nivo="h2" nezabavno={i === 0} sizes="(min-width: 900px) 30vw, 44vw" /></li>)}
+        {dopalnitelni.map((s) => <li><div class="ramka"><Snimka src={s.src} alt={s.alt} sizes="(min-width: 900px) 30vw, 44vw" /></div></li>)}
+      </Mozayka>
     )}
   </div>
 
@@ -116,6 +125,7 @@ const bar = projectBySlug('kuhnya-hikori-navona', 'src/pages/[kategoriya].astro'
 </Layout>
 
 <style>
+  .gore { max-width: none; padding-inline: max(var(--pole), calc((100% - var(--shirina)) / 2)); overflow-x: clip; }
   .glava { display: flex; justify-content: space-between; align-items: end; gap: 2rem; padding-block: clamp(1.5rem, 4vw, 4rem) clamp(2.5rem, 5vw, 4.5rem); }
   h1 { font-size: var(--t-xl); }
   .glava :global(.glava-risunka) { flex: none; width: clamp(9rem, 19vw, 21rem); }

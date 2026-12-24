@@ -1,0 +1,72 @@
+---
+/**
+ * Снимки в три колони, които се движат различно при скрол, а последната спира и порасва на цял екран.
+ * Движението е в scripts/mozayka.ts. Без него снимките стоят в мрежа, а последната е широка под тях.
+ * Плочките се слагат като <li> и е най-добре да са 2, 5, 8, 11…: така голямата тръгва от средната колона.
+ */
+import Snimka from './Snimka.astro';
+import type { Snimka as Foto } from '@/lib/proekti';
+interface Props { broy: number; posledna: Foto; zaglavie: string; href: string; buton: string; nivo?: 'h2' | 'h3' }
+const { broy, posledna, zaglavie, href, buton, nivo: Zaglavie = 'h3' } = Astro.props;
+---
+
+<ul class="mozayka" data-mozayka style={`--posleden-red:${Math.ceil((broy + 1) / 3)}`}>
+  <slot />
+  <li class="posledna" data-posledna>
+    <div class="ekran" data-ekran>
+      <div class="platno" data-platno-raste><Snimka src={posledna.src} alt={posledna.alt} sizes="100vw" /></div>
+      <div class="nad tamno" data-nad>
+        <Zaglavie>{zaglavie}</Zaglavie>
+        <a class="buton" href={href}>{buton}</a>
+      </div>
+    </div>
+  </li>
+</ul>
+
+<style>
+  .mozayka { --mezhdu: clamp(1.5rem, 3.3vw, 4rem); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(2rem, 3.3vw, 4rem) var(--mezhdu); align-items: start; }
+  .mozayka > :global(li:not(.posledna) .ramka img) { width: 100%; aspect-ratio: 1; object-fit: cover; }
+  .posledna { position: relative; grid-column: 1 / -1; margin-top: 1rem; }
+  .ekran { position: relative; overflow: clip; width: 100vw; margin-inline: calc(50% - 50vw); height: min(56vw, 100svh - var(--hedar) - var(--lenta)); }
+  .platno, .platno :global(:is(.oz, .list, picture, img)) { display: block; width: 100%; height: 100%; }
+  .platno { position: absolute; inset: 0; }
+  .platno :global(img) { object-fit: cover; }
+  .platno :global(.kontur) { display: none; }
+  .nad { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 1.5rem; padding: clamp(2rem, 5vw, 5.5rem) max(var(--pole), calc((100% - var(--shirina)) / 2)); background: none; }
+  /* Потъмняването е върху самата снимка, за да расте с нея */
+  .platno::after { content: ''; position: absolute; inset: 0; opacity: var(--nad, 1); background: linear-gradient(to top, rgb(59 51 44 / 0.88), rgb(59 51 44 / 0.5) 38%, rgb(59 51 44 / 0) 72%); }
+  .nad :is(h2, h3) { max-width: 16ch; font-size: clamp(2.25rem, 5vw, 6rem); line-height: 1.04; }
+
+  @media (min-width: 900px) {
+    /* Средната колона е по-ниско, последната снимка продължава нея */
+    .mozayka > :global(li:nth-child(3n + 2):not(.posledna)) { margin-top: 70%; margin-bottom: -70%; }
+    /* Последният ред: две снимки отстрани, голямата между тях */
+    .mozayka > :global(li:nth-last-child(3):nth-child(3n + 1)) { grid-area: var(--posleden-red) / 1; }
+    .mozayka > :global(li:nth-last-child(2):nth-child(3n + 2)) { grid-area: var(--posleden-red) / 3; margin-block: 0; }
+  }
+  @media (max-width: 899.98px) {
+    .mozayka { --mezhdu: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 1rem; }
+    .mozayka > :global(li:not(.posledna) .ramka img) { aspect-ratio: 4 / 5; }
+    .mozayka > :global(li:nth-child(even):not(.posledna)) { margin-top: 35%; margin-bottom: -35%; }
+    .mozayka > :global(li :is(h2, h3)) { font-size: 1.0625rem; }
+    .mozayka > :global(li .proekt > p) { display: none; }
+    .posledna { margin-top: 4.5rem; }
+    .nad { padding-bottom: 2rem; }
+    .nad :is(h2, h3) { font-size: clamp(2rem, 9vw, 3.25rem); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* Мястото за порастването е запазено от самото начало, за да не подскача страницата */
+    :global(.js) .posledna { height: calc(245svh - var(--hedar) - var(--lenta)); pointer-events: none; }
+    :global(.js) .ekran { position: sticky; top: var(--hedar); height: calc(100svh - var(--hedar) - var(--lenta)); }
+    :global(.js) .platno { transform-origin: 50% 0; will-change: transform, clip-path; }
+    :global(.js) .mozayka:not([data-gotova]) :is(.platno, .nad) { visibility: hidden; }
+    :global(.js) .nad { opacity: var(--nad, 0); }
+    :global(.js) .platno::after { opacity: var(--nad, 0); }
+    :global(.js) .nad > * { translate: 0 calc((1 - var(--nad, 0)) * 2.5rem); }
+    :global(.js) .nad .buton { pointer-events: auto; }
+    @media (min-width: 900px) {
+      :global(.js) .posledna { grid-row: var(--posleden-red); margin-top: 0; padding-top: calc((100% - 2 * var(--mezhdu)) / 3 * 0.7); height: calc(245svh - var(--hedar) + (min(100vw, var(--shirina) + 2 * var(--pole)) - 2 * var(--pole) - 2 * var(--mezhdu)) / 3 * 0.7); }
+    }
+    @media (max-width: 899.98px) { :global(.js) .posledna { height: calc(205svh - var(--hedar) - var(--lenta)); } }
+  }
+</style>
