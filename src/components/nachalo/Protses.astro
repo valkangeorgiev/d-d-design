@@ -1,6 +1,7 @@
 ---
 import Chertezh from '../Chertezh.astro';
 import Ikona from '../Ikona.astro';
+import Ime from '../Ime.astro';
 import Risunka from '../Risunka.astro';
 import { stapki } from '@/data/stapki';
 ---
@@ -15,7 +16,7 @@ import { stapki } from '@/data/stapki';
       {stapki.map((s) => (
         <li>
           <Risunka ime={s.risunka} class="r" />
-          <h3>{s.ime}</h3>
+          <h3><Ime tekst={s.ime} /></h3>
           <p>{s.kratko}</p>
         </li>
       ))}

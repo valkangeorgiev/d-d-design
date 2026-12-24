@@ -1,4 +1,5 @@
 ---
+import Ime from '../Ime.astro';
 import Risunka from '../Risunka.astro';
 const fakti = [
   { risunka: 'tseh', ime: 'Собствен цех', tekst: 'Мебелите се правят при нас, по размерите от вашия дом.' },
@@ -13,7 +14,7 @@ const fakti = [
     {fakti.map((f) => (
       <li>
         <Risunka ime={f.risunka} class="r" />
-        <div><h3>{f.ime}</h3><p>{f.tekst}</p></div>
+        <div><h3><Ime tekst={f.ime} /></h3><p>{f.tekst}</p></div>
       </li>
     ))}
   </ul>
@@ -28,7 +29,6 @@ const fakti = [
   li::before, li:last-child::after { content: ''; position: absolute; top: -0.65rem; left: 0; width: 1.5px; height: 1.2rem; background: var(--dab); rotate: 38deg; }
   li:last-child::after { left: auto; right: 0; }
   li :global(.r) { flex: none; width: clamp(5rem, 7.5vw, 8rem); }
-  h3 { font-size: var(--t-m); }
   p { margin-top: 0.3rem; font-size: 1rem; line-height: 1.5; max-width: 19rem; }
   @media (max-width: 1099.98px) { li { flex-direction: column; align-items: flex-start; } }
   @media (max-width: 700px) {

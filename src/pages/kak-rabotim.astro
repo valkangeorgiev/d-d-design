@@ -1,4 +1,5 @@
 ---
+import Ime from '@/components/Ime.astro';
 import Layout from '@/layouts/Layout.astro';
 import Risunka from '@/components/Risunka.astro';
 import Chertezh from '@/components/Chertezh.astro';
@@ -28,7 +29,7 @@ const vkashti = photoOf('tv-sektsiya-s-letvi', 2, here);
         {stapki.map((s) => (
           <li>
             <Risunka ime={s.risunka} class="r" />
-            <div><h2 class="pravo">{s.ime}</h2><p>{s.dalgo}</p></div>
+            <div><h2><Ime tekst={s.ime} /></h2><p>{s.dalgo}</p></div>
           </li>
         ))}
       </ol>

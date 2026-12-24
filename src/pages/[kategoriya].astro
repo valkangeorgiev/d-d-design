@@ -61,7 +61,7 @@ const bar = projectBySlug('kuhnya-hikori-navona', 'src/pages/[kategoriya].astro'
           {edin.snimki.map((s, i) => <Snimka src={s.src} alt={s.alt} sizes="(min-width: 900px) 40vw, 92vw" nezabavno={i === 0} merka={i === 0 ? 'visochina' : undefined} />)}
         </div>
         <div class="edin-tekst">
-          <h2 class="pravo"><a href={edin.href}>{edin.ime}</a></h2>
+          <h2><a href={edin.href}>{edin.ime}</a></h2>
           <p>{edin.tekst}</p>
           {edin.materiali.length > 0 && <Mostri materiali={edin.materiali} />}
           <a class="buton" href={`${edin.href}#zapitvane`}>Искам подобно</a>
@@ -143,7 +143,6 @@ const bar = projectBySlug('kuhnya-hikori-navona', 'src/pages/[kategoriya].astro'
   dl > div { position: relative; padding-top: 1.35rem; }
   dl > div::before { content: ''; position: absolute; top: -3px; left: 0; right: 0; height: 6px; background: var(--dab); mask: var(--liniya); }
   dl > div::after { content: ''; position: absolute; top: -0.525rem; left: -0.4rem; width: 0.8rem; height: 1.05rem; background: var(--dab); mask: var(--chertichka) 0 0 / 100% 100% no-repeat; }
-  dt { font-family: var(--zaglavie); font-weight: 500; font-size: var(--t-m); line-height: 1.25; }
   dd { margin-top: 0.5rem; max-width: 42rem; }
   .grupa { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: 1.25rem 2rem; margin-top: clamp(2.25rem, 4vw, 3.75rem); }
   .otvatre .s-chertezh { margin-bottom: 3rem; }

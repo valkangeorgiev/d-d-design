@@ -43,7 +43,7 @@ const og = await getImage({ src: parva.src, width: ogWidth, height: Math.round((
         <p>{proekt.tekst}</p>
         {proekt.materiali.length > 0 && (
           <>
-            <h2 class="pravo">Материали</h2>
+            <h2>Материали</h2>
             <Mostri materiali={proekt.materiali} />
           </>
         )}
@@ -85,7 +85,7 @@ const og = await getImage({ src: parva.src, width: ogWidth, height: Math.round((
   .tekst { position: sticky; top: calc(var(--hedar) + 1.5rem); }
   h1 { font-size: var(--t-xl); }
   .tekst > p { margin-top: 1.25rem; max-width: 36rem; }
-  .tekst h2 { margin-block: 2rem 1rem; font-size: var(--t-m); }
+  .tekst h2 { margin-block: 2rem 1rem; font-size: var(--t-zm); }
   .tekst :global(.mostri) { max-width: 34rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .deystviya { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem 1.75rem; margin-top: 2rem; }
   .deystviya .telefon { font-size: 1.1875rem; padding-block: 0.5rem; }

@@ -16,7 +16,7 @@ const { broy, posledna, zaglavie, href, buton, nivo: Zaglavie = 'h3' } = Astro.p
     <div class="ekran" data-ekran>
       <div class="platno" data-platno-raste><Snimka src={posledna.src} alt={posledna.alt} sizes="100vw" /></div>
       <div class="nad tamno" data-nad>
-        <Zaglavie class="rakopisno">{zaglavie}</Zaglavie>
+        <Zaglavie>{zaglavie}</Zaglavie>
         <a class="buton" href={href}>{buton}</a>
       </div>
     </div>
@@ -48,7 +48,7 @@ const { broy, posledna, zaglavie, href, buton, nivo: Zaglavie = 'h3' } = Astro.p
     .mozayka { --mezhdu: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 1rem; }
     .mozayka > :global(li:not(.posledna) .ramka img) { aspect-ratio: 4 / 5; }
     .mozayka > :global(li:nth-child(even):not(.posledna)) { margin-top: 35%; margin-bottom: -35%; }
-    .mozayka > :global(li :is(h2, h3)) { font-size: 1.0625rem; }
+    .mozayka > :global(li :is(h2, h3)) { font-size: 1.375rem; }
     .mozayka > :global(li .proekt > p) { display: none; }
     .posledna { margin-top: 4.5rem; }
     .nad { padding-bottom: 2rem; }

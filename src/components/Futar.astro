@@ -15,16 +15,16 @@ const socials = [
       <p>{site.slogan}. Доставяме и монтираме в Хасковска област и в цяла България.</p>
     </div>
     <nav aria-label="Мебели" id="vsichki-stranitsi">
-      <h2 class="pravo">Мебели</h2>
+      <h2>Мебели</h2>
       {[kuhniMenu, ...kategoriiMenu].map((v) => <a href={v.href}>{v.tekst}</a>)}
     </nav>
     <nav aria-label="Страници">
-      <h2 class="pravo">Сайтът</h2>
+      <h2>Сайтът</h2>
       {glavnoMenu.map((v) => <a href={v.href}>{v.tekst}</a>)}
       <a href="/poveritelnost/">Поверителност</a>
     </nav>
     <div class="vrazka">
-      <h2 class="pravo">Връзка</h2>
+      <h2>Връзка</h2>
       <a class="telefon" href={site.phoneHref} data-sabitie="phone">{site.phone}</a>
       {site.email && <a href={`mailto:${site.email}`} data-sabitie="email">{site.email}</a>}
       {site.kadeIKoga && <p>{site.kadeIKoga}</p>}
@@ -38,7 +38,7 @@ const socials = [
   .futar { padding-block: clamp(3rem, 6vw, 5.5rem) calc(2rem + var(--lenta)); }
   .mrezha { display: grid; grid-template-columns: 1.7fr 1fr 1fr 1.4fr; gap: 2.5rem clamp(1.5rem, 4vw, 5rem); }
   .za p { max-width: 24rem; margin-top: 1.25rem; }
-  h2 { font-size: 1.125rem; margin-bottom: 0.6rem; }
+  h2 { font-size: 1.5rem; margin-bottom: 0.6rem; }
   a { text-decoration: none; }
   a:hover { text-decoration: underline; }
   nav a, .vrazka > a { display: block; padding-block: 0.32rem; width: fit-content; }

@@ -1,0 +1,8 @@
+---
+/** Име в ръкописно заглавие. Тройката в шрифта слиза под реда и „3D“ се чете като „зD“, затова я вдигаме. */
+interface Props { tekst: string }
+const [predi, ...sled] = Astro.props.tekst.split('3D');
+---
+{predi}{sled.map((s) => <><span class="tri">3</span>D{s}</>)}<style>
+  .tri { position: relative; top: -0.24em; margin-right: 0.03em; }
+</style>
