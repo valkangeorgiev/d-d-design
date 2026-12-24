@@ -24,7 +24,7 @@ const current = (href: string) => (path === href ? 'page' : path.startsWith(href
       {glavnoMenu.map((v) => <a href={v.href} aria-current={current(v.href)}>{v.tekst}</a>)}
     </nav>
     <a class="telefon slushalka" href={site.phoneHref} aria-label={`Обадете се на ${site.phone}`} title={site.phone} data-sabitie="phone"><Ikona ime="telefon" razmer="1.625rem" /></a>
-    <a class="buton zap" href={site.phoneHref} title={site.phone} data-sabitie="phone">Безплатна консултация</a>
+    <a class="buton zap" href={formaHref}>Безплатна консултация</a>
     <button class="burger" type="button" aria-label="Меню" aria-haspopup="dialog" data-otvori-menyu><Ikona ime="menyu" razmer="1.75rem" /></button>
     <a class="bez-skript" href="#vsichki-stranitsi">Меню</a>
   </div>

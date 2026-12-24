@@ -139,6 +139,9 @@ html:not(.js) .buton--leko { box-shadow: inset 0 0 0 1.5px var(--lice); }
 .kontur { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; overflow: visible; pointer-events: none; fill: none; stroke: var(--lice); stroke-width: 1.4; stroke-linecap: round; }
 [data-ramka] > .kontur { stroke-width: 1.1; opacity: 0.7; }
 .tamno [data-ramka] > .kontur { stroke: var(--dab); opacity: 1; }
+/* „Безплатна консултация“ звъни на телефон, а на компютър води към формуляра: там обаждането често не тръгва */
+@media (max-width: 899.98px) { .samo-kompyutar.buton { display: none; } }
+@media (min-width: 900px) { .samo-telefon.buton { display: none; } }
 .telefon { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 /* Рисунките: линиите се дорисуват веднъж, когато влязат в екрана (виж scripts/app.ts) */
