@@ -1,0 +1,68 @@
+---
+/**
+ * Проекти в една лента, която се мести настрани: с пръст на телефон, със стрелки или с влачене на компютър.
+ * Плъзгането е на самия браузър, затова работи и без скрипт. Стрелките са в scripts/lenta.ts.
+ */
+import Ikona from './Ikona.astro';
+import ProektKarta from './ProektKarta.astro';
+import type { Proekt } from '@/lib/proekti';
+interface Props { zaglavie: string; proekti: Proekt[] }
+const { zaglavie, proekti } = Astro.props;
+---
+
+<section class="sektsiya" aria-labelledby="lenta-zaglavie" data-lenta>
+  <div class="obvivka gore">
+    <h2 id="lenta-zaglavie">{zaglavie}</h2>
+    <div class="strelki">
+      <button type="button" class="nazad" aria-label="Предишните проекти" aria-controls="lenta" data-posoka="-1"><Ikona ime="strelka" razmer="1.625rem" /></button>
+      <button type="button" aria-label="Следващите проекти" aria-controls="lenta" data-posoka="1"><Ikona ime="strelka" razmer="1.625rem" /></button>
+    </div>
+  </div>
+  <ul class="lenta" id="lenta" role="list" data-lenta-red>
+    {proekti.map((p) => <li><ProektKarta proekt={p} sizes="(min-width: 900px) 28vw, (min-width: 600px) 40vw, 74vw" /></li>)}
+  </ul>
+  <div class="obvivka"><div class="hod" aria-hidden="true"></div></div>
+</section>
+
+<script>
+  import '@/scripts/lenta';
+</script>
+
+<style>
+  .gore { display: flex; align-items: center; justify-content: space-between; gap: 1rem 2rem; }
+  .strelki { display: none; gap: 0.75rem; }
+  .strelki button { display: inline-flex; align-items: center; justify-content: center; width: 3.25rem; height: 3.25rem; padding: 0; border: 1.5px solid var(--grafit); border-radius: 3px; background: none; color: var(--grafit); cursor: pointer; transition: background 0.2s, color 0.2s, opacity 0.2s; }
+  .strelki button:hover { background: var(--grafit); color: var(--krem); }
+  .strelki button[aria-disabled='true'] { opacity: 0.35; background: none; color: var(--grafit); cursor: default; }
+  .nazad :global(svg) { scale: -1 1; }
+
+  .lenta {
+    --otstap: max(var(--pole), calc((100% - var(--shirina)) / 2));
+    display: flex; align-items: flex-start; gap: clamp(1.25rem, 2.6vw, 3rem);
+    margin-top: clamp(1.25rem, 3vw, 2.75rem); padding: 0.75rem var(--otstap) 1.25rem; scroll-padding-inline: var(--otstap);
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+  }
+  .lenta::-webkit-scrollbar { display: none; }
+  /* Три цели и част от четвъртата, за да се вижда, че има още */
+  li { flex: none; width: min(27.5vw, 31rem); scroll-snap-align: start; }
+  li :global(.ramka img) { width: 100%; aspect-ratio: 1; object-fit: cover; }
+  .lenta[data-vlachi] { scroll-snap-type: none; cursor: grabbing; user-select: none; }
+  .lenta[data-vlachi] :global(a) { pointer-events: none; }
+
+  /* Линията показва докъде сте стигнали */
+  .hod { display: none; position: relative; height: 6px; }
+  .hod::before, .hod::after { content: ''; position: absolute; inset: 0; background: var(--dab); mask: var(--liniya); }
+  .hod::before { opacity: 0.25; }
+  .hod::after { clip-path: inset(0 calc(100% - var(--do, 0%)) 0 0); }
+  :global(.js) .hod { display: block; }
+
+  @media (min-width: 900px) { :global(.js) .strelki { display: flex; } }
+  @media (min-width: 600px) and (max-width: 899.98px) { li { width: 40vw; } }
+  @media (max-width: 599.98px) {
+    /* Един проект в средата, а отстрани се подават съседните */
+    .lenta { --karta: 74vw; --otstap: calc((100% - var(--karta)) / 2); gap: 1rem; }
+    li { width: var(--karta); scroll-snap-align: center; }
+    li :global(.ramka img) { aspect-ratio: 4 / 5; }
+    .hod { width: 74vw; margin-inline: auto; }
+  }
+</style>
