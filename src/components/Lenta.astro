@@ -50,6 +50,7 @@ const { id, zaglavie, kakvo, fokus = false, class: klas } = Astro.props;
   .strelka:hover { background: var(--krem); color: var(--grafit); }
   /* Накъдето няма повече, няма и стрелка */
   .strelka[aria-disabled='true'] { opacity: 0; pointer-events: none; }
+  .strelka[aria-disabled='true']:not(:focus) { visibility: hidden; }
   .strelka[aria-disabled='true']:focus-visible { opacity: 0.4; }
   @media (min-width: 900px) { :global(.js) .strelka { display: inline-flex; } }
 
