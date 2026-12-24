@@ -49,7 +49,7 @@ h1, h2, h3, p, ul, ol, dl, dd, figure, blockquote { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
 img, video, svg, canvas { display: block; max-width: 100%; }
 img, video { height: auto; }
-/* Всички заглавия са ръкописни. Шрифтът е тънък и дребен, затова малките са по-едри от околния текст (--t-zm) */
+/* Заглавията са ръкописни, без въпросите (Vaprosi) и долната част (Futar). Шрифтът е тънък и дребен, затова малките са по-едри от околния текст (--t-zm) */
 h1, h2, h3, dt { font-family: var(--raka); font-weight: 400; line-height: 1.24; letter-spacing: 0; text-wrap: balance; -webkit-text-stroke: 0.011em currentColor; }
 h2 { font-size: var(--t-xl); }
 h3, dt { font-size: var(--t-zm); -webkit-text-stroke-width: 0.018em; }
