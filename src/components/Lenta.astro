@@ -54,6 +54,8 @@ const { id, zaglavie, kakvo, fokus = false, class: klas } = Astro.props;
   .hod::before { opacity: 0.25; }
   .hod::after { clip-path: inset(0 calc(100% - var(--do, 0%)) 0 0); }
 
+  /* На телефон и таблет се плъзга с пръст, стрелките са за компютър */
+  @media (max-width: 899.98px) { .strelki button { display: none; } }
   @media (min-width: 600px) and (max-width: 899.98px) { .lenta > :global(li) { width: 40vw; } }
   @media (max-width: 599.98px) {
     /* Един проект в средата, а отстрани се подават съседните */
