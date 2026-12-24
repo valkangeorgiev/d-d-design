@@ -15,16 +15,16 @@ const socials = [
       <p>{site.slogan}. Доставяме и монтираме в Хасковска област и в цяла България.</p>
     </div>
     <nav aria-label="Мебели" id="vsichki-stranitsi">
-      <h2>Мебели</h2>
+      <h2 class="pravo">Мебели</h2>
       {[kuhniMenu, ...kategoriiMenu].map((v) => <a href={v.href}>{v.tekst}</a>)}
     </nav>
     <nav aria-label="Страници">
-      <h2>Сайтът</h2>
+      <h2 class="pravo">Сайтът</h2>
       {glavnoMenu.map((v) => <a href={v.href}>{v.tekst}</a>)}
       <a href="/poveritelnost/">Поверителност</a>
     </nav>
     <div class="vrazka">
-      <h2>Връзка</h2>
+      <h2 class="pravo">Връзка</h2>
       <a class="telefon" href={site.phoneHref} data-sabitie="phone">{site.phone}</a>
       {site.email && <a href={`mailto:${site.email}`} data-sabitie="email">{site.email}</a>}
       {site.kadeIKoga && <p>{site.kadeIKoga}</p>}

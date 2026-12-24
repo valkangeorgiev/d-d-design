@@ -16,7 +16,7 @@ const { broy, posledna, zaglavie, href, buton, nivo: Zaglavie = 'h3' } = Astro.p
     <div class="ekran" data-ekran>
       <div class="platno" data-platno-raste><Snimka src={posledna.src} alt={posledna.alt} sizes="100vw" /></div>
       <div class="nad tamno" data-nad>
-        <Zaglavie>{zaglavie}</Zaglavie>
+        <Zaglavie class="rakopisno">{zaglavie}</Zaglavie>
         <a class="buton" href={href}>{buton}</a>
       </div>
     </div>
@@ -35,7 +35,7 @@ const { broy, posledna, zaglavie, href, buton, nivo: Zaglavie = 'h3' } = Astro.p
   .nad { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 1.5rem; padding: clamp(2rem, 5vw, 5.5rem) max(var(--pole), calc((100% - var(--shirina)) / 2)); background: none; }
   /* Потъмняването е върху самата снимка, за да расте с нея */
   .platno::after { content: ''; position: absolute; inset: 0; opacity: var(--nad, 1); background: linear-gradient(to top, rgb(59 51 44 / 0.88), rgb(59 51 44 / 0.5) 38%, rgb(59 51 44 / 0) 72%); }
-  .nad :is(h2, h3) { max-width: 16ch; font-size: clamp(2.25rem, 5vw, 6rem); line-height: 1.04; }
+  .nad :is(h2, h3) { max-width: 16ch; font-size: clamp(2.5rem, 5.4vw, 6.5rem); line-height: 1.15; }
 
   @media (min-width: 900px) {
     /* Средната колона е по-ниско, последната снимка продължава нея */

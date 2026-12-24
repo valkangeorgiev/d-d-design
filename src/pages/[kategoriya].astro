@@ -61,7 +61,7 @@ const bar = projectBySlug('kuhnya-hikori-navona', 'src/pages/[kategoriya].astro'
           {edin.snimki.map((s, i) => <Snimka src={s.src} alt={s.alt} sizes="(min-width: 900px) 40vw, 92vw" nezabavno={i === 0} merka={i === 0 ? 'visochina' : undefined} />)}
         </div>
         <div class="edin-tekst">
-          <h2><a href={edin.href}>{edin.ime}</a></h2>
+          <h2 class="pravo"><a href={edin.href}>{edin.ime}</a></h2>
           <p>{edin.tekst}</p>
           {edin.materiali.length > 0 && <Mostri materiali={edin.materiali} />}
           <a class="buton" href={`${edin.href}#zapitvane`}>Искам подобно</a>

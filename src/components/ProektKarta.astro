@@ -9,7 +9,7 @@ const snimka = cover(proekt, kategoriya);
 
 <article class="proekt">
   <div class="ramka"><Snimka src={snimka.src} alt={snimka.alt} sizes={sizes} nezabavno={nezabavno} merka={merka} /></div>
-  <Zaglavie><a href={proekt.href}>{proekt.ime}</a></Zaglavie>
+  <Zaglavie class="pravo"><a href={proekt.href}>{proekt.ime}</a></Zaglavie>
   {proekt.materiali.length > 0 && <p>{proekt.materiali.map((m) => m.ime).join(', ')}</p>}
 </article>
 
