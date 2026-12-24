@@ -1,5 +1,4 @@
 ---
-import Chertezh from '../Chertezh.astro';
 import Ikona from '../Ikona.astro';
 import Ime from '../Ime.astro';
 import Risunka from '../Risunka.astro';
@@ -8,10 +7,7 @@ import { stapki } from '@/data/stapki';
 
 <section class="sektsiya">
   <div class="obvivka">
-    <div class="s-chertezh" style="--wm:16rem">
-      <h2>Какво става, след като се обадите</h2>
-      <Chertezh ime="zamervane" />
-    </div>
+    <h2>Какво става, след като се обадите</h2>
     <ol>
       {stapki.map((s) => (
         <li>

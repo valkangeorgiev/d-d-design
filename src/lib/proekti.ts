@@ -1,6 +1,7 @@
 import type { ImageMetadata } from 'astro';
 import { getCollection } from 'astro:content';
 import type { Kategoriya } from '@/data/kategorii';
+import { skitsaZa, type Skitsa } from './chertezhi';
 import { materialById, type Material } from './materiali';
 import { fail, FOLDER, photoNames } from './papki';
 
@@ -19,6 +20,8 @@ export interface Proekt {
   /** Снимката, с която проектът се показва на страницата на дадена категория */
   korici: Partial<Record<Kategoriya, number>>;
   klipove: string[];
+  /** Чертежът в началото на страницата */
+  skitsa: Skitsa;
 }
 
 const photoFiles = import.meta.glob<{ default: ImageMetadata }>('/src/content/proekti/*/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP,Jpg,Png}', { eager: true });
@@ -48,6 +51,7 @@ export const proekti: Proekt[] = entries.map(({ id, data }) => {
     href: `/proekti/${id}/`,
     materiali: data.materiali.map(({ mostra, kade }) => ({ ...materialById(mostra), kade })),
     snimki,
+    skitsa: data.skitsa ?? skitsaZa[data.kategorii[0]!],
   };
 }).sort((a, b) => (a.izbran ?? 99) - (b.izbran ?? 99) || a.ime.localeCompare(b.ime, 'bg'));
 

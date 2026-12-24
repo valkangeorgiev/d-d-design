@@ -10,6 +10,7 @@ import Trohi from '@/components/Trohi.astro';
 import Zapitvane from '@/components/Zapitvane.astro';
 import { KATEGORII } from '@/data/kategorii';
 import { kategoriiTekst } from '@/data/kategorii-tekst';
+import { SKITSI } from '@/lib/chertezhi';
 import { site } from '@/lib/site';
 import { proekti, type Proekt } from '@/lib/proekti';
 
@@ -27,7 +28,11 @@ const trohi = [
 const i = proekti.indexOf(proekt);
 const inOrder = [...proekti.slice(i + 1), ...proekti.slice(0, i)];
 const oshte = [...inOrder.filter((p) => p.kategorii.includes(glavna)), ...inOrder.filter((p) => !p.kategorii.includes(glavna))].slice(0, 3);
-const [parva, ...drugi] = proekt.snimki;
+const [parva, ...sled] = proekt.snimki;
+const imaMateriali = proekt.materiali.length > 0;
+// До голямата снимка стои втората. Когато няма материали и остава само още една, тя влиза под нея
+const vdyasno = sled.slice(0, !imaMateriali && sled.length === 2 ? 2 : 1);
+const drugi = sled.slice(vdyasno.length);
 // Снимката не се уголемява, затова при по-малка се пази само съотношението 1200×630
 const ogWidth = Math.floor(Math.min(1200, parva.src.width, (parva.src.height * 1200) / 630));
 const og = await getImage({ src: parva.src, width: ogWidth, height: Math.round((ogWidth * 630) / 1200), fit: 'cover', format: 'jpg', quality: 80 });
@@ -36,27 +41,30 @@ const og = await getImage({ src: parva.src, width: ogWidth, height: Math.round((
 <Layout title={`${proekt.ime} | D&D Design`} description={proekt.opisanie} trohi={trohi} ogImage={og.src}>
   <article class="obvivka">
     <Trohi trohi={trohi} />
-    <div class="gore">
-      <div class="parva"><Snimka src={parva.src} alt={parva.alt} sizes="(min-width: 900px) 52vw, 92vw" nezabavno merka="visochina" /></div>
-      <div class="tekst">
+    <header class="glava s-chertezh" style="--wm:15rem">
+      <div>
         <h1>{proekt.ime}</h1>
         <p>{proekt.tekst}</p>
-        {proekt.materiali.length > 0 && (
-          <>
-            <h2>Материали</h2>
-            <Mostri materiali={proekt.materiali} />
-          </>
-        )}
         <div class="deystviya">
           <a class="buton" href="#zapitvane">Искам подобен проект</a>
           <a class="telefon" href={site.phoneHref} data-sabitie="phone">{site.phone}</a>
         </div>
       </div>
+      <Chertezh ime={SKITSI[proekt.skitsa]} />
+    </header>
+    <div class="snimki" data-sama={vdyasno.length === 0 ? '' : undefined}>
+      <div class="parva"><Snimka src={parva.src} alt={parva.alt} sizes="(min-width: 900px) 52vw, 92vw" nezabavno merka="visochina" /></div>
+      {vdyasno.length > 0 && <div class="vdyasno">{vdyasno.map((s) => <Snimka src={s.src} alt={s.alt} sizes="(min-width: 900px) 48vw, 92vw" />)}</div>}
     </div>
-    {drugi.length > 0 && (
-      <ul class="drugi" data-mozayka data-broy={drugi.length}>
-        {drugi.map((s) => <li><Snimka src={s.src} alt={s.alt} sizes={drugi.length === 1 ? '(min-width: 900px) 60vw, 92vw' : '(min-width: 900px) 44vw, 92vw'} /></li>)}
-      </ul>
+    {(imaMateriali || drugi.length > 0) && (
+      <div class:list={['nadolu', { smateriali: imaMateriali }]}>
+        {imaMateriali && <div class="materiali"><h2>Материали</h2><Mostri materiali={proekt.materiali} /></div>}
+        {drugi.length > 0 && (
+          <ul class="drugi" data-mozayka data-broy={drugi.length}>
+            {drugi.map((s) => <li><Snimka src={s.src} alt={s.alt} sizes="(min-width: 900px) 50vw, 92vw" /></li>)}
+          </ul>
+        )}
+      </div>
     )}
     {proekt.klipove.length > 0 && (
       <section class="klip-red" aria-labelledby="otvatre">
@@ -80,34 +88,45 @@ const og = await getImage({ src: parva.src, width: ogWidth, height: Math.round((
   .klip-red { isolation: isolate; }
   .klip-glava :global(.chertezh) { position: relative; z-index: -1; width: min(100%, 34rem); margin-top: clamp(1.75rem, 4vw, 4rem); }
   @media (max-width: 899.98px) { .klip-glava :global(.chertezh) { width: 15rem; margin: 1.5rem auto; } }
-  .gore { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 2rem clamp(2rem, 5vw, 6rem); align-items: start; padding-top: clamp(1.25rem, 2.5vw, 2.5rem); }
-  .parva :global(img) { width: 100%; max-height: calc(100svh - var(--hedar) - 3rem); object-fit: cover; }
-  .tekst { position: sticky; top: calc(var(--hedar) + 1.5rem); }
+  .glava { padding-block: clamp(1.25rem, 3vw, 3rem) clamp(2rem, 4vw, 3.5rem); }
   h1 { font-size: var(--t-xl); }
-  .tekst > p { margin-top: 1.25rem; max-width: 36rem; }
-  .tekst h2 { margin-block: 2rem 1rem; font-size: var(--t-zm); }
-  .tekst :global(.mostri) { max-width: 34rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .glava p { margin-top: 1.25rem; max-width: 38rem; }
   .deystviya { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem 1.75rem; margin-top: 2rem; }
   .deystviya .telefon { font-size: 1.1875rem; padding-block: 0.5rem; }
-  .drugi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.25rem, 3vw, 3.5rem); align-items: start; margin-top: clamp(1.25rem, 3vw, 3.5rem); }
+  .snimki { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(1.25rem, 3vw, 3.5rem); }
+  .parva :global(img) { width: 100%; max-height: calc(100svh - var(--hedar) - 3rem); object-fit: cover; }
+  .vdyasno { display: grid; gap: clamp(1.25rem, 3vw, 3.5rem); }
+  .vdyasno :global(img) { width: 100%; }
+  .nadolu { margin-top: clamp(2rem, 4vw, 4.5rem); }
+  .materiali h2 { margin-bottom: 1rem; font-size: var(--t-l); }
+  .materiali :global(.mostri) { grid-template-columns: repeat(auto-fill, minmax(min(8.5rem, 28%), 1fr)); }
+  .drugi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.25rem, 3vw, 3.5rem); align-items: start; }
   .drugi :global(img) { width: 100%; }
-  .drugi[data-broy='1'] { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
-  .drugi[data-broy='3'] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .klip-red { padding-top: var(--sektsiya); }
   .klip-red { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2rem clamp(2rem, 5vw, 6rem); }
   article { overflow-x: clip; }
   article { padding-bottom: var(--sektsiya); }
   .oshte { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.25rem, 3vw, 3.5rem); margin-top: clamp(2rem, 4vw, 3.5rem); align-items: start; }
+  @media (min-width: 900px) {
+    .glava > :global(.chertezh) { max-height: clamp(15rem, 23vw, 30rem); }
+    /* Дясната колона е висока, колкото голямата снимка */
+    .vdyasno { grid-auto-rows: minmax(0, 1fr); }
+    .vdyasno :global(:is(.oz, .list)) { height: 100%; }
+    .vdyasno :global(.list) { position: relative; }
+    .vdyasno :global(img) { position: absolute; inset: 0; height: 100%; object-fit: cover; }
+    .smateriali { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(1.25rem, 3vw, 3.5rem); align-items: start; }
+    /* Само материали: заглавието е отляво, мострите отдясно */
+    .materiali:only-child { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; }
+    .smateriali .drugi[data-broy='1'] { grid-template-columns: minmax(0, 1fr); }
+    .smateriali .materiali:not(:only-child) { position: sticky; top: calc(var(--hedar) + 1.5rem); }
+  }
   @media (max-width: 899.98px) {
-    .gore { grid-template-columns: minmax(0, 1fr); }
-    .tekst { position: static; }
-    .parva { order: 2; }
-    .tekst { display: contents; }
-    .tekst > :global(*) { order: 3; margin-block: 0; }
-    .tekst h1 { order: 1; }
-    .gore { gap: 1.25rem; }
+    .snimki { grid-template-columns: minmax(0, 1fr); }
+    /* Същите два бутона са залепени долу на екрана */
+    .deystviya { display: none; }
     .klip-red { grid-template-columns: minmax(0, 1fr); }
-    .drugi, .drugi[data-broy] { grid-template-columns: minmax(0, 1fr); }
+    .drugi { grid-template-columns: minmax(0, 1fr); }
+    .materiali + .drugi { margin-top: 2.5rem; }
     .oshte { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: min(68%, 18rem); overflow-x: auto; margin-inline: calc(-1 * var(--pole)); padding-inline: var(--pole); padding-block: 0.6rem 1rem; }
   }
 </style>

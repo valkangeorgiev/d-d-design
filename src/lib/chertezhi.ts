@@ -280,6 +280,57 @@ function stena(): Chertezh {
   return { viewBox: '-28 -30 376 262', chasti };
 }
 
+/** Кухня в ъгъла: два реда шкафове, общ плот и висока колона с фурна. С остров, когато има такъв. */
+function uglova(ostrov: boolean): Chertezh {
+  const [D, W, L] = [56, 204, ostrov ? 150 : 176];
+  const mid = (D + L) / 2;
+  /** Чекмеджета по двете лица: x0..x1 на задната стена или y0..y1 на лявата */
+  const back = (x0: number, x1: number, a: number, linii: string): Chast => ({ steni: box(x0, x1, 0, D, 0, 72), linii, ot: move(20, 74, 0), kade: [a, a + 0.36] });
+  const side = (y0: number, y1: number, a: number): Chast => ({ steni: box(0, D, y0, y1, 0, 72), linii: [24, 48].map((z) => path([[D, y0, z], [D, y1, z]], false)).join('') + [18, 42, 66].map((z) => path([[D, (y0 + y1) / 2 - 8, z], [D, (y0 + y1) / 2 + 8, z]], false)).join(''), ot: move(74, 20, 0), kade: [a, a + 0.36] });
+  const upBack = (x0: number, x1: number, a: number): Chast => ({ steni: box(x0, x1, 0, 32, 118, 164), linii: path([[(x0 + x1) / 2, 32, 118], [(x0 + x1) / 2, 32, 164]], false), ot: move(0, 0, 54), kade: [a, a + 0.34] });
+  const upSide = (y0: number, y1: number, a: number): Chast => ({ steni: box(0, 32, y0, y1, 118, 164), linii: path([[32, (y0 + y1) / 2, 118], [32, (y0 + y1) / 2, 164]], false), ot: move(0, 0, 66), kade: [a, a + 0.34] });
+  const E = D + 3;
+  const chasti: Chast[] = [
+    back(D, 130, 0, path([[93, D, 0], [93, D, 72]], false) + path([[88, D, 42], [88, D, 62]], false) + path([[98, D, 42], [98, D, 62]], false)),
+    back(130, W, 0.06, [24, 48].map((z) => path([[130, D, z], [W, D, z]], false) + handle(158, 176, D, z - 6)).join('') + handle(158, 176, D, 66)),
+    side(D, mid, 0.12), side(mid, L, 0.18),
+    {
+      steni: [
+        path([[0, 0, 76], [W, 0, 76], [W, E, 76], [E, E, 76], [E, L + 2, 76], [0, L + 2, 76]]),
+        path([[E, E, 72], [W, E, 72], [W, E, 76], [E, E, 76]]),
+        path([[E, E, 72], [E, L + 2, 72], [E, L + 2, 76], [E, E, 76]]),
+        path([[0, L + 2, 72], [E, L + 2, 72], [E, L + 2, 76], [0, L + 2, 76]]),
+        path([[84, 14, 76], [124, 14, 76], [124, 44, 76], [84, 44, 76]]),
+        path([[12, mid - 24, 76], [46, mid - 24, 76], [46, mid + 24, 76], [12, mid + 24, 76]]),
+      ],
+      linii: path([[104, 9, 76], [104, 9, 98], [104, 26, 98], [104, 26, 92]], false), ot: move(0, 0, 40), kade: [0.38, 0.72],
+    },
+    upBack(0, 68, 0.44), upBack(68, 136, 0.49), upBack(136, W, 0.54),
+    upSide(32, (32 + L) / 2, 0.56), upSide((32 + L) / 2, L, 0.61),
+    { steni: box(W, W + 58, 0, D, 0, 164), linii: path([[W, D, 50], [W + 58, D, 50]], false) + path([[W + 6, D, 58], [W + 52, D, 58], [W + 52, D, 94], [W + 6, D, 94]]) + handle(W + 12, W + 46, D, 88) + path([[W, D, 102], [W + 58, D, 102]], false), ot: move(70, 0, 0), kade: [0.24, 0.6] },
+  ];
+  if (ostrov) chasti.push(
+    { steni: box(128, 236, 128, 180, 0, 72), linii: path([[182, 180, 0], [182, 180, 72]], false) + path([[176, 180, 40], [176, 180, 60]], false) + path([[188, 180, 40], [188, 180, 60]], false), ot: move(30, 70, 0), kade: [0.6, 0.9] },
+    { steni: box(122, 242, 122, 186, 72, 77), ot: move(0, 0, 40), kade: [0.72, 1] },
+  );
+  return { viewBox: frame(chasti), chasti };
+}
+
+/** Детска стая: бюро под прозореца с чекмеджета в средата и гардероб до него. */
+function byuro(): Chertezh {
+  const [W, D] = [204, 54];
+  const drawer = (z: number, open: number, a: number): Chast => ({ steni: tray(108, 148, 4, D - 2, z, z + 20), linii: handle(120, 136, D - 2, z + 14), ot: move(0, 70, 0), posle: move(0, open, 0), kade: [a, a + 0.32] });
+  const chasti: Chast[] = [
+    { steni: box(0, W, -4, 0, 0, 156), linii: path([[78, 0, 84], [186, 0, 84], [186, 0, 142], [78, 0, 142]]) + path([[83, 0, 89], [181, 0, 89], [181, 0, 137], [83, 0, 137]]) + path([[132, 0, 84], [132, 0, 142]], false), ot: move(0, -56, 0), kade: [0, 0.4] },
+    { steni: box(0, 56, 0, D + 4, 0, 156), linii: path([[28, D + 4, 0], [28, D + 4, 156]], false) + path([[23, D + 4, 64], [23, D + 4, 96]], false) + path([[33, D + 4, 64], [33, D + 4, 96]], false), ot: move(-64, 0, 0), kade: [0.1, 0.5] },
+    drawer(4, 0, 0.34), drawer(26, 0, 0.4), drawer(48, 20, 0.46),
+    { steni: box(W - 4, W, 0, D, 0, 70), ot: move(54, 0, 0), kade: [0.26, 0.6] },
+    { steni: box(56, W + 2, 0, D + 4, 70, 75), ot: move(0, 0, 44), kade: [0.52, 0.86] },
+    { steni: [...box(160, 178, 10, 26, 75, 77)], linii: path([[169, 18, 77], [169, 18, 98], [156, 26, 104]], false) + path([[150, 24, 98], [158, 32, 98], [160, 28, 106], [153, 22, 106], [150, 24, 98]], false), ot: move(0, 0, 40), kade: [0.7, 1] },
+  ];
+  return { viewBox: frame(chasti), chasti };
+}
+
 /** Жилище отгоре: стените се изчертават, после мебелите идват в стаите. */
 function dom(): Chertezh {
   const chasti: Chast[] = [
@@ -337,4 +388,10 @@ function plan(): Chertezh {
   return { viewBox: '-40 -40 356 256', chasti };
 }
 
-export const chertezhi = { kuhnya: kuhnya(), garderob: garderob(), leglo: leglo(), antre: antre(), tv: tv(), plan: plan(), dom: dom(), zamervane: zamervane(), mostri: mostri(), vratichki: vratichki(), garderobOtpred: garderobOtpred(), staya: staya(), koridor: koridor(), stena: stena(), list: list() };
+export const chertezhi = { kuhnya: kuhnya(), kuhnyaUglova: uglova(false), kuhnyaOstrov: uglova(true), byuro: byuro(), garderob: garderob(), leglo: leglo(), antre: antre(), tv: tv(), plan: plan(), dom: dom(), zamervane: zamervane(), mostri: mostri(), vratichki: vratichki(), garderobOtpred: garderobOtpred(), staya: staya(), koridor: koridor(), stena: stena(), list: list() };
+
+/** Скиците, които показват готова мебел. Имената се пишат в proekt.yaml (skitsa) */
+export const SKITSI = { prava: 'kuhnya', uglova: 'kuhnyaUglova', ostrov: 'kuhnyaOstrov', garderob: 'garderob', leglo: 'leglo', byuro: 'byuro', antre: 'antre', tv: 'tv' } as const;
+export type Skitsa = keyof typeof SKITSI;
+/** Ако проектът не е избрал скица, тя е според първия му вид */
+export const skitsaZa = { kuhni: 'uglova', garderobi: 'garderob', spalni: 'leglo', antreta: 'antre', 'tv-sektsii': 'tv' } as const;
