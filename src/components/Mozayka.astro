@@ -14,7 +14,7 @@ const { broy, posledna, zaglavie, href, buton, nivo: Zaglavie = 'h3' } = Astro.p
   <slot />
   <li class="posledna" data-posledna>
     <div class="ekran" data-ekran>
-      <div class="platno" data-platno-raste><Snimka src={posledna.src} alt={posledna.alt} sizes="100vw" /></div>
+      <div class="platno" data-platno-raste><div class="vatre" data-platno-vatre><Snimka src={posledna.src} alt={posledna.alt} sizes="100vw" /></div></div>
       <div class="nad tamno" data-nad>
         <Zaglavie>{zaglavie}</Zaglavie>
         <a class="buton" href={href}>{buton}</a>
@@ -28,13 +28,14 @@ const { broy, posledna, zaglavie, href, buton, nivo: Zaglavie = 'h3' } = Astro.p
   .mozayka > :global(li:not(.posledna) .ramka img) { width: 100%; aspect-ratio: 1; object-fit: cover; }
   .posledna { position: relative; grid-column: 1 / -1; margin-top: 1rem; }
   .ekran { position: relative; overflow: clip; width: 100vw; margin-inline: calc(50% - 50vw); height: min(56vw, 100svh - var(--hedar) - var(--lenta)); }
-  .platno, .platno :global(:is(.oz, .list, picture, img)) { display: block; width: 100%; height: 100%; }
-  .platno { position: absolute; inset: 0; }
+  .platno, .vatre, .platno :global(:is(.oz, .list, picture, img)) { display: block; width: 100%; height: 100%; }
+  .platno { position: absolute; inset: 0; overflow: hidden; }
+  .vatre { position: relative; }
   .platno :global(img) { object-fit: cover; }
   .platno :global(.kontur) { display: none; }
   .nad { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 1.5rem; padding: clamp(2rem, 5vw, 5.5rem) max(var(--pole), calc((100% - var(--shirina)) / 2)); background: none; }
   /* Потъмняването е върху самата снимка, за да расте с нея */
-  .platno::after { content: ''; position: absolute; inset: 0; opacity: var(--nad, 1); background: linear-gradient(to top, rgb(59 51 44 / 0.88), rgb(59 51 44 / 0.5) 38%, rgb(59 51 44 / 0) 72%); }
+  .vatre::after { content: ''; position: absolute; inset: 0; opacity: var(--nad, 1); background: linear-gradient(to top, rgb(59 51 44 / 0.88), rgb(59 51 44 / 0.5) 38%, rgb(59 51 44 / 0) 72%); }
   .nad :is(h2, h3) { max-width: 16ch; font-size: clamp(2.5rem, 5.4vw, 6.5rem); line-height: 1.15; }
 
   @media (min-width: 900px) {
@@ -58,10 +59,11 @@ const { broy, posledna, zaglavie, href, buton, nivo: Zaglavie = 'h3' } = Astro.p
     /* Мястото за порастването е запазено от самото начало, за да не подскача страницата */
     :global(.js) .posledna { height: calc(245svh - var(--hedar) - var(--lenta)); pointer-events: none; }
     :global(.js) .ekran { position: sticky; top: var(--hedar); height: calc(100svh - var(--hedar) - var(--lenta)); }
-    :global(.js) .platno { transform-origin: 50% 0; will-change: transform, clip-path; }
+    :global(.js) .platno { transform-origin: 50% 0; will-change: transform; }
+    :global(.js) .vatre { will-change: transform; }
     :global(.js) .mozayka:not([data-gotova]) :is(.platno, .nad) { visibility: hidden; }
     :global(.js) .nad { opacity: var(--nad, 0); }
-    :global(.js) .platno::after { opacity: var(--nad, 0); }
+    :global(.js) .vatre::after { will-change: opacity; opacity: var(--nad, 0); }
     :global(.js) .nad > * { translate: 0 calc((1 - var(--nad, 0)) * 2.5rem); }
     :global(.js) .nad .buton { pointer-events: auto; }
     @media (min-width: 900px) {
