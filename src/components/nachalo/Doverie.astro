@@ -16,7 +16,7 @@ const fakti = [
     <li>
       <Risunka ime="gotovi" class="r" />
       <div>
-        <h3><span class="vizualno-skrito">{PROEKTI}+ </span><span class="broy" aria-hidden="true"><span data-broy={PROEKTI}>{PROEKTI}</span>+</span> реализирани проекта</h3>
+        <h3><span class="vizualno-skrito">{PROEKTI}+ </span><span class="broy" aria-hidden="true"><span data-broy={PROEKTI}>{PROEKTI}</span><span class="plyus">+</span></span> реализирани проекта</h3>
         <p>Кухни, гардероби и мебели за целия дом.</p>
       </div>
     </li>
@@ -34,16 +34,20 @@ const fakti = [
   const el = document.querySelector<HTMLElement>('[data-broy]');
   if (el && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const end = Number(el.dataset.broy);
-    const LASTS = 2000;
+    const LASTS = 1800;
+    const plus = el.nextElementSibling as HTMLElement;
     el.textContent = '0';
+    plus.style.opacity = '0';
     const seen = new IntersectionObserver(([entry]) => {
       if (!entry!.isIntersecting) return;
       seen.disconnect();
-      const start = performance.now();
+      // Първо се появява заглавието, после тръгва числото
+      const start = performance.now() + 500;
       const tick = (now: number) => {
         const t = Math.min(1, Math.max(0, now - start) / LASTS);
         el.textContent = String(Math.round(end * (1 - (1 - t) ** 2.2)));
         if (t < 1) requestAnimationFrame(tick);
+        else plus.style.opacity = '';
       };
       requestAnimationFrame(tick);
     }, { rootMargin: '0px 0px -12% 0px' });
@@ -60,7 +64,9 @@ const fakti = [
   li::before, li:last-child::after { content: ''; position: absolute; top: -0.65rem; left: 0; width: 1.5px; height: 1.2rem; background: var(--dab); rotate: 38deg; }
   li:last-child::after { left: auto; right: 0; }
   li :global(.r) { flex: none; width: clamp(5rem, 7.5vw, 8rem); }
-  .broy { display: block; font-size: 1.9em; line-height: 1.05; }
+  /* Не е ръкописно: там цифрите са с различна ширина и при отброяване подскачат */
+  .broy { display: block; margin-bottom: 0.12em; font-family: var(--zaglavie); font-size: 1.75em; font-weight: 500; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .plyus { color: var(--dab); transition: opacity 0.4s ease-out; }
   p { margin-top: 0.3rem; font-size: 1rem; line-height: 1.5; max-width: 19rem; }
   @media (max-width: 1799.98px) { li { flex-direction: column; align-items: flex-start; } }
   @media (max-width: 1099.98px) {
