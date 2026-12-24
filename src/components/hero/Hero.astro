@@ -78,8 +78,8 @@ const small = await getImage({ src: finalPhoto, width: 720, format: 'webp', qual
   .razmer { opacity: var(--razmer, 1); }
   .gotova { opacity: var(--gotova, 0); }
   /* Зареждане: вижда се само скицата, която се чертае, и броячът на мястото на текста */
-  .broyach { position: absolute; inset: 0; display: none; align-items: center; font-family: var(--raka); font-size: clamp(6rem, 9.5vw, 13rem); font-weight: 400; line-height: 1; -webkit-text-stroke: 0.012em currentColor; white-space: nowrap; }
-  .broyach small { align-self: center; margin: 0 0 0.9em 0.2em; color: var(--dab); font-size: 0.42em; }
+  .broyach { position: absolute; inset: 0; display: none; align-items: center; font-family: var(--tsifri); font-size: clamp(6rem, 9.5vw, 13rem); font-weight: 400; line-height: 1; -webkit-text-stroke: 0.012em currentColor; white-space: nowrap; }
+  .broyach small { align-self: center; margin: 0 0 0.75em 0.15em; color: var(--dab); font-size: 0.42em; }
   :global(.js.zarezhda) .broyach { display: flex; }
   :global(.js.zarezhda) .skitsa :global(path) { stroke-dasharray: 1 1.1; stroke-dashoffset: 1.05; }
   :global(.js.zarezhda) :is(.tekst > :not(.broyach), .na-mebel, .razmer) { opacity: 0; }
@@ -129,7 +129,11 @@ const small = await getImage({ src: finalPhoto, width: 720, format: 'webp', qual
   @media (max-width: 899.98px) {
     .pin { height: calc(100svh - var(--hedar)); min-height: 24rem; }
     .red { display: flex; flex-direction: column; align-items: stretch; padding-top: clamp(0.5rem, 2.5svh, 2.5rem); }
-    .tekst { max-width: 36rem; }
+    .tekst > :not(.broyach) { max-width: 36rem; }
+    .tekst { max-width: none; }
+    .broyach { justify-content: center; }
+    /* Знакът виси отстрани, за да е числото точно по средата */
+    .broyach small { width: 0; margin-inline: 0.15em -0.15em; }
     h1 { font-size: clamp(1.9rem, 1.05rem + 4.1vw, 3.25rem); }
     .pod { margin-top: 0.7rem; font-size: 1rem; line-height: 1.5; }
     .nadslov { margin-bottom: 0.4rem; font-size: 0.8125rem; }
