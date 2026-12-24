@@ -25,8 +25,9 @@ const hasSamples = shown.some((o) => o.primeren);
 <style>
   .etiket { padding: 0.15rem 0.7rem; border: 1.5px solid var(--dab); border-radius: 3px; font-size: 0.9375rem; font-weight: 600; }
   :global(section.otzivi ul.lenta) { align-items: stretch; }
-  /* На телефон под отзивите веднага идва чертата с молива, втора линия е излишна */
-  @media (max-width: 899.98px) { :global(section.otzivi div.strelki.strelki) { display: none; } }
+  /* Под отзивите веднага идва чертата с молива, втора линия е излишна */
+  :global(section.otzivi div.hod.hod) { display: none; }
+  :global(section.otzivi div.okolo) { --sredata: 50%; }
   figure { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 1.75rem; height: 100%; padding: clamp(1.25rem, 2.2vw, 2.5rem); }
   blockquote { font-family: var(--zaglavie); font-size: clamp(1.125rem, 0.95rem + 0.45vw, 1.5rem); line-height: 1.5; }
   figcaption { font-size: 1rem; }
