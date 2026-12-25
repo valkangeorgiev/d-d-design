@@ -1,19 +1,17 @@
 /**
- * Началният екран: скица, която се дорисува, и кухня, която се сглобява върху нея при скрол.
+ * Началният екран: чертеж, който се дорисува, и молив, който го оцветява, докато стане истинската стая.
  *
- * Кога се появява всяка част идва от /hero/karta.png (прави я `npm run hero`):
- * червено = кога мястото е готово, зелено = кога започва да се строи. Затова тук никъде
- * не се предполага посока или брой кадри.
+ * Кога моливът минава през всяка точка идва от /hero/moliv-staya.webp (прави я `npm run hero`):
+ * 0–254 = моментът, 255 = никога, там остава хартията.
  */
 const TIMING = {
-  /** част от скрола, в която се дорисуват детайлите на скицата */
-  drawEnd: 0.22,
-  buildStart: 0.12,
-  buildEnd: 0.86,
+  /** част от скрола, в която се дорисуват детайлите на чертежа */
+  drawEnd: 0.26,
+  paintStart: 0.14,
+  paintEnd: 0.88,
 };
-/** Колко меки са ръбовете на частите, докато се появяват (част от сглобяването). */
-const SOFT_START = 0.03;
-const SOFT_END = 0.1;
+/** Колко бързо се наситва един щрих (част от оцветяването). */
+const SOFT = 0.045;
 /** Каква част от оставащото разстояние минава за 1/60 секунда. */
 const FOLLOW = 0.18;
 
@@ -28,20 +26,16 @@ async function loadImage(src: string): Promise<HTMLImageElement> {
   return img;
 }
 
-interface BuildMap { start: Uint8Array; end: Uint8Array; width: number; height: number }
+interface PencilMap { times: Uint8Array; width: number; height: number }
 
-function readMap(img: HTMLImageElement): BuildMap {
+function readMap(img: HTMLImageElement): PencilMap {
   const { naturalWidth: width, naturalHeight: height } = img;
   const ctx = context(width, height, true);
   ctx.drawImage(img, 0, 0);
   const { data } = ctx.getImageData(0, 0, width, height);
-  const start = new Uint8Array(width * height);
-  const end = new Uint8Array(width * height);
-  for (let i = 0; i < start.length; i++) {
-    end[i] = data[i * 4];
-    start[i] = data[i * 4 + 1];
-  }
-  return { start, end, width, height };
+  const times = new Uint8Array(width * height);
+  for (let i = 0; i < times.length; i++) times[i] = data[i * 4];
+  return { times, width, height };
 }
 
 function context(width: number, height: number, readback = false): CanvasRenderingContext2D {
@@ -51,19 +45,20 @@ function context(width: number, height: number, readback = false): CanvasRenderi
   return canvas.getContext('2d', { willReadFrequently: readback })!;
 }
 
-/** Маска: къде вече е „станало“ при време t. */
+/** Маска: къде моливът вече е минал при време t. */
 class Mask {
   readonly ctx: CanvasRenderingContext2D;
   private readonly pixels: ImageData;
-  constructor(private readonly times: Uint8Array, map: BuildMap, private readonly soft: number) {
+  constructor(private readonly map: PencilMap) {
     this.ctx = context(map.width, map.height);
     this.pixels = this.ctx.createImageData(map.width, map.height);
   }
   update(t: number): HTMLCanvasElement {
     const { data } = this.pixels;
+    const { times } = this.map;
     const lookup = new Uint8ClampedArray(256);
-    for (let v = 0; v < 256; v++) lookup[v] = 255 * smooth(clamp01((t * (1 + this.soft) - v / 255) / this.soft));
-    for (let i = 0; i < this.times.length; i++) data[i * 4 + 3] = lookup[this.times[i]];
+    for (let v = 0; v < 255; v++) lookup[v] = 255 * smooth(clamp01((t * (1 + SOFT) - v / 255) / SOFT));
+    for (let i = 0; i < times.length; i++) data[i * 4 + 3] = lookup[times[i]];
     this.ctx.putImageData(this.pixels, 0, 0);
     return this.ctx.canvas;
   }
@@ -83,13 +78,10 @@ export function startHero(root: HTMLElement, report?: (part: number) => void): v
   // Без платно няма анимация: страницата показва скицата и готовата снимка
   if (!out) { document.documentElement.classList.remove('js', 'zarezhda'); return; }
 
-  const count = Number(root.dataset.kadri);
   const aspect = scene.style.getPropertyValue('--ar');
-  const frames: (HTMLImageElement | undefined)[] = new Array(count);
   let photo: HTMLImageElement | undefined;
   let lines: HTMLImageElement | undefined;
-  let startMask: Mask | undefined;
-  let endMask: Mask | undefined;
+  let mask: Mask | undefined;
   let layer = context(1, 1);
 
   let top = 0;
@@ -106,7 +98,7 @@ export function startHero(root: HTMLElement, report?: (part: number) => void): v
     const pin = root.firstElementChild as HTMLElement;
     top -= parseFloat(getComputedStyle(pin).top) || 0;
     travel = Math.max(1, root.offsetHeight - pin.offsetHeight);
-    // Снимката е широка 1076 px, повече пиксели няма какво да покажат
+    // Над 1400 px разликата не се вижда, а рисуването се бави
     const w = Math.max(1, Math.round(Math.min(scene.clientWidth * Math.min(devicePixelRatio, 2), 1400)));
     const h = Math.round((w * scene.clientHeight) / Math.max(1, scene.clientWidth));
     if (canvas.width !== w || canvas.height !== h) {
@@ -119,53 +111,23 @@ export function startHero(root: HTMLElement, report?: (part: number) => void): v
 
   const readScroll = () => { target = clamp01((scrollY - top) / travel); };
 
-  const nearestFrame = (index: number) => {
-    for (let d = 0; d < count; d++) {
-      const hit = frames[index - d] ?? frames[index + d];
-      if (hit) return hit;
-    }
-    return undefined;
-  };
-
-  /** Рисува в междинния слой и го изрязва по маската. */
-  const paint = (mask: HTMLCanvasElement, mode: 'destination-in' | 'destination-out', draw: (ctx: CanvasRenderingContext2D) => void, alpha = 1) => {
-    const { width: w, height: h } = canvas;
-    layer.globalCompositeOperation = 'source-over';
-    layer.globalAlpha = 1;
-    layer.clearRect(0, 0, w, h);
-    draw(layer);
-    layer.globalAlpha = 1;
-    layer.globalCompositeOperation = mode;
-    layer.drawImage(mask, 0, 0, w, h);
-    out.globalAlpha = alpha;
-    out.drawImage(layer.canvas, 0, 0);
-    out.globalAlpha = 1;
-  };
-
-  const drawBuild = (t: number) => {
+  /** Снимката се вижда само там, където моливът е минал; линиите на чертежа остават отгоре и накрая избледняват. */
+  const drawPaint = (t: number) => {
     const { width: w, height: h } = canvas;
     out.clearRect(0, 0, w, h);
-    if (t <= 0 || !photo || !startMask || !endMask) return;
-    if (t >= 1) { out.drawImage(photo, 0, 0, w, h); return; }
-
-    const started = startMask.update(t);
-    const finished = endMask.update(t);
-    const at = t * (count - 1);
-    const from = nearestFrame(Math.floor(at));
-    const to = nearestFrame(Math.ceil(at));
-    if (from) {
-      paint(started, 'destination-in', (ctx) => {
-        ctx.drawImage(from, 0, 0, w, h);
-        if (to && to !== from) { ctx.globalAlpha = at % 1; ctx.drawImage(to, 0, 0, w, h); }
-      });
-      // Моливът остава върху частите, докато не застанат на мястото си
-      if (lines) paint(started, 'destination-in', (ctx) => {
-        ctx.drawImage(lines!, 0, 0, w, h);
-        ctx.globalCompositeOperation = 'destination-out';
-        ctx.drawImage(finished, 0, 0, w, h);
-      }, 0.55);
+    if (t <= 0 || !photo || !mask) return;
+    layer.globalCompositeOperation = 'source-over';
+    layer.clearRect(0, 0, w, h);
+    layer.drawImage(photo, 0, 0, w, h);
+    const ink = 1 - smooth(clamp01((t - 0.86) / 0.14));
+    if (lines && ink > 0) {
+      layer.globalAlpha = 0.7 * ink;
+      layer.drawImage(lines, 0, 0, w, h);
+      layer.globalAlpha = 1;
     }
-    paint(finished, 'destination-in', (ctx) => ctx.drawImage(photo!, 0, 0, w, h));
+    layer.globalCompositeOperation = 'destination-in';
+    layer.drawImage(mask.update(t), 0, 0, w, h);
+    out.drawImage(layer.canvas, 0, 0);
   };
 
   const drawDetails = (p: number) => {
@@ -175,11 +137,9 @@ export function startHero(root: HTMLElement, report?: (part: number) => void): v
 
   const render = (p: number) => {
     drawDetails(p);
-    const t = clamp01((p - TIMING.buildStart) / (TIMING.buildEnd - TIMING.buildStart));
-    drawBuild(t);
-    scene.style.setProperty('--razmer', String(1 - clamp01((p - 0.78) / 0.05)));
-    scene.style.setProperty('--belezhka-plot', String(1 - clamp01((p - 0.1) / 0.06)));
-    scene.style.setProperty('--gotova', String(clamp01((p - 0.86) / 0.05)));
+    const t = clamp01((p - TIMING.paintStart) / (TIMING.paintEnd - TIMING.paintStart));
+    drawPaint(t);
+    root.style.setProperty('--razmer', String(1 - clamp01((p - 0.78) / 0.05)));
   };
 
   const tick = (now: number) => {
@@ -206,14 +166,14 @@ export function startHero(root: HTMLElement, report?: (part: number) => void): v
 
   /** За каква големина и дебелина е начертана скицата в момента */
   let sketchKey = '';
-  let smallFrames = false;
+  let smallPhoto = false;
   /** Първото зареждане е минало и вече може да се сменя големина. */
   let ready = false;
   let refitTimer = 0;
   const isSmall = () => scene.clientWidth < 520;
   const thickness = () => getComputedStyle(svg).getPropertyValue('--m').trim() || '1';
 
-  /** Скицата като картинка, за да стои над сглобяващите се части. */
+  /** Чертежът като картинка, за да стои върху оцветеното. */
   const rasterise = async () => {
     const key = `${canvas.width}×${canvas.height}×${thickness()}`;
     if (key === sketchKey) return;
@@ -237,12 +197,11 @@ export function startHero(root: HTMLElement, report?: (part: number) => void): v
     } finally { URL.revokeObjectURL(url); }
   };
 
-  /** След завъртане или разширяване: скицата в новата големина, по-едри снимка и кадри, ако вече трябват. */
+  /** След завъртане или разширяване: скицата в новата големина, по-едра снимка, ако вече трябва. */
   const refit = async () => {
     if (!ready || calm.matches) return;
-    if (smallFrames && !isSmall()) {
-      smallFrames = false;
-      loadFrames(false);
+    if (smallPhoto && !isSmall()) {
+      smallPhoto = false;
       photo = await loadImage(root.dataset.snimka!).catch(() => photo);
       dirty = true;
       schedule();
@@ -255,52 +214,26 @@ export function startHero(root: HTMLElement, report?: (part: number) => void): v
     refitTimer = window.setTimeout(refit, 150);
   };
 
-  const loadFrames = async (small: boolean) => {
-    smallFrames = small;
-    const dir = small ? 'm' : 'd';
-    const src = (i: number) => `/hero/${dir}/${String(i).padStart(3, '0')}.webp?v=${root.dataset.versiya}`;
-    const all = Array.from({ length: count }, (_, i) => i);
-    // Първо опорни кадри през осем, за да работи скролът веднага, после останалите
-    const coarse = all.filter((i) => i % 8 === 0 || i === count - 1);
-    const rest = all.filter((i) => !coarse.includes(i));
-    const batches = [coarse];
-    for (let i = 0; i < rest.length; i += 6) batches.push(rest.slice(i, i + 6));
-    for (const batch of batches) {
-      await Promise.allSettled(batch.map(async (i) => {
-        const image = await loadImage(src(i));
-        if (small === smallFrames) frames[i] = image;
-      }).map((job) => job.finally(arrive)));
-      dirty = true;
-      schedule();
-    }
-  };
-
-  // Кадрите, снимката, картата, шрифтовете и самата страница
-  const parts = count + 4;
+  // Снимката, картата, шрифтовете и самата страница
+  const parts = 4;
   let arrived = 0;
   const arrive = () => { report?.(++arrived / parts); };
 
   const load = async () => {
     if (requested || calm.matches) return;
     requested = true;
-    const small = isSmall();
-    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    smallPhoto = isSmall();
     const [picture, mapImage] = await Promise.all([
-      loadImage((small ? root.dataset.snimkaMalka : root.dataset.snimka)!).finally(arrive),
-      loadImage(`/hero/karta.png?v=${root.dataset.versiya}`).finally(arrive),
+      loadImage((smallPhoto ? root.dataset.snimkaMalka : root.dataset.snimka)!).finally(arrive),
+      loadImage(root.dataset.karta!).finally(arrive),
     ]);
-    const map = readMap(mapImage);
     await breathe();
-    startMask = new Mask(map.start, map, SOFT_START);
-    endMask = new Mask(map.end, map, SOFT_END);
+    mask = new Mask(readMap(mapImage));
     photo = picture;
     dirty = true;
     schedule();
-    // При пестене на данни снимката се появява част по част и без кадрите
-    if (connection?.saveData) { report?.(1); return; }
     await breathe();
     await rasterise();
-    await loadFrames(small);
     ready = true;
     await refit(); // ако екранът се е завъртял междувременно
   };
@@ -335,6 +268,7 @@ export function startHero(root: HTMLElement, report?: (part: number) => void): v
       root.removeAttribute('data-aktiven');
       details.forEach((path) => path.style.removeProperty('stroke-dashoffset'));
       out.clearRect(0, 0, canvas.width, canvas.height);
+      root.removeAttribute('style');
       scene.removeAttribute('style');
       scene.style.setProperty('--ar', aspect);
     } else start();

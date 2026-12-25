@@ -3,7 +3,7 @@ import { doorPath, type Vrata } from '@/lib/vrata';
 
 type Point = [number, number];
 interface Part { el: SVGGElement; paths: SVGPathElement[]; drawn: number; from: Point; span: Point; after: Point; door?: Vrata }
-interface Drawing { svg: SVGSVGElement; hod: HTMLElement | null; parts: Part[]; now: number; visible: boolean }
+interface Drawing { svg: SVGSVGElement; hod: HTMLElement | null; holder: HTMLElement | null; end: number; parts: Part[]; now: number; visible: boolean }
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const ease = (t: number) => 1 - (1 - t) ** 3;
@@ -32,7 +32,7 @@ function place({ parts }: Drawing, p: number) {
 
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const drawings: Drawing[] = [...document.querySelectorAll<SVGSVGElement>('[data-chertezh]')].map((svg) => ({
-    svg, hod: svg.closest<HTMLElement>('[data-hod]'), now: 0, visible: false,
+    svg, hod: svg.closest<HTMLElement>('[data-hod]'), holder: svg.closest<HTMLElement>('[data-hod] > *'), end: END, now: 0, visible: false,
     parts: [...svg.querySelectorAll<SVGGElement>('[data-chast]')].map((el) => {
       const [from, span, after, door] = JSON.parse(el.dataset.chast!) as [Point, Point, Point, Vrata?];
       return { el, paths: [...el.querySelectorAll('path')], drawn: -1, from, span, after, door };
@@ -52,9 +52,13 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const goals = drawings.map((d) => {
       if (!d.visible) return null;
       // Закаченият чертеж следва стъпките до него, а не собственото си място
-      if (d.hod && getComputedStyle(d.svg.parentElement!).position === 'sticky') {
-        const steps = d.hod.getBoundingClientRect();
-        return Math.min(END, Math.max(0.12, ((h * 0.62 - steps.top) / (steps.height * 0.92)) * END));
+      if (d.hod && getComputedStyle(d.holder!).position === 'sticky') {
+        // Чертеж с повече етапи от сглобяване и отваряне казва сам докъде стига (data-hod="2.6") и върви само по стъпките:
+        // на телефон самият той стои над тях и иначе щеше да избързва
+        const own = Number(d.hod.dataset.hod);
+        const steps = (own ? d.hod.lastElementChild! : d.hod).getBoundingClientRect();
+        d.end = own || END;
+        return Math.min(d.end, Math.max(0.12, ((h * 0.62 - steps.top) / (steps.height * 0.92)) * d.end));
       }
       const box = d.svg.getBoundingClientRect();
       // Чертеж от първия екран се рисува сам при отваряне, без да чака скрол
@@ -66,7 +70,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const goal = goals[i];
       if (goal === null || goal === d.now) return;
       // Догонва скрола плавно, но цялото сглобяване трае поне около 3 секунди, за да се види
-      const max = dt * 0.00045;
+      const max = dt * 0.00045 * (d.end / END);
       const next = d.now + Math.min(max, Math.max(-max, (goal - d.now) * (1 - Math.exp(-dt / 110))));
       d.now = Math.abs(goal - next) < 0.002 ? goal : next;
       place(d, d.now);
@@ -74,7 +78,14 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     });
   }
   const seen = new IntersectionObserver((entries) => {
-    for (const { target, isIntersecting } of entries) drawings.find((d) => d.svg === target)!.visible = isIntersecting;
+    for (const { target, isIntersecting } of entries) {
+      drawings.find((d) => d.svg === target)!.visible = isIntersecting;
+      // Снимката, в която чертежът преминава, се тегли чак когато той наближи екрана
+      if (isIntersecting) for (const photo of target.querySelectorAll<SVGImageElement>('image[data-href]')) {
+        photo.setAttribute('href', photo.dataset.href!);
+        photo.removeAttribute('data-href');
+      }
+    }
     queue();
   }, { rootMargin: '15% 0px' });
   for (const d of drawings) { place(d, 0); d.svg.dataset.gotov = ''; seen.observe(d.svg); }

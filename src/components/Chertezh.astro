@@ -1,10 +1,11 @@
 ---
 import { chertezhi } from '@/lib/chertezhi';
+import type { Chertezh } from '@/lib/izometriya';
 import { doorPath } from '@/lib/vrata';
 /** Чертеж на заден план, който се сглобява при скрол (scripts/sglobyavane.ts). Без скрипт стои сглобен и отворен. */
-interface Props { ime: keyof typeof chertezhi; class?: string }
+interface Props { ime: keyof typeof chertezhi | Chertezh; class?: string }
 const { ime, class: klas } = Astro.props;
-const { viewBox, chasti } = chertezhi[ime];
+const { viewBox, chasti } = typeof ime === 'string' ? chertezhi[ime] : ime;
 /** Дебелината е в единиците на чертежа, за да излиза линията еднаква при всички и да може да се изчертава */
 const debelina = (Number(viewBox.split(' ')[2]) / 340).toFixed(2);
 ---
@@ -16,7 +17,7 @@ const debelina = (Number(viewBox.split(' ')[2]) / 340).toFixed(2);
       {c.steni.map((d) => <path d={d} pathLength="1" />)}
       {c.linii && <path class="linii" d={c.linii} pathLength="1" />}
     </g>
-  ))}
+  ))}<slot />
 </svg>
 
 <style>

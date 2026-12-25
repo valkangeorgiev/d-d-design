@@ -11,7 +11,7 @@
     "build": "node node_modules/astro/bin/astro.mjs build",
     "check": "node node_modules/astro/bin/astro.mjs check",
     "preview": "node scripts/preview.mjs",
-    "hero": "python scripts/hero/build_hero.py"
+    "hero": "node scripts/hero/staya.mjs"
   },
   "dependencies": {
     "@astrojs/vercel": "^12.0.3",

@@ -1,3 +1,4 @@
+import { describeSketch } from './skitsa';
 import { photoExtension, type Zapitvane } from './zapitvane';
 
 interface Nastroyki { klyuch: string; ot: string; do: string[] }
@@ -9,6 +10,7 @@ export async function sendInquiry(z: Zapitvane, { klyuch, ot, do: to }: Nastroyk
     `Телефон: ${z.telefon}`,
     `Нужда: ${z.nuzhda}`,
     z.proekt && `Харесан проект: ${z.proekt}`,
+    z.skitsa && z.skitsa !== 'greshna' && z.skitsa.map((m, i, all) => `Скица${all.length > 1 ? ` ${i + 1}` : ''}: ${describeSketch(m)}`).join('\n'),
     z.saobshtenie && `\n${z.saobshtenie}`,
   ].filter(Boolean);
   const attachments = z.snimka

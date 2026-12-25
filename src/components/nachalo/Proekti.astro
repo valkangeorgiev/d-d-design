@@ -16,7 +16,7 @@ const poVid = Map.groupBy(vsichki.filter((p) => !p.kategorii.includes('kuhni')),
 const drugi = [...poVid.values()].flatMap((g) => g.map((p, red) => ({ p, red }))).sort((a, b) => a.red - b.red).map(({ p }) => p);
 const broy = Math.floor((Math.min(NAY_MNOGO, vsichki.length) - 2) / 3) * 3 + 2;
 /** Местата на другите мебели сред кухните: разпръснати по колоните и на компютър, и на телефон */
-const MESTA_DRUGI = [2, 4, 7, 9];
+const MESTA_DRUGI = [0, 2, 4, 6, 8];
 const pokazani = Array.from({ length: broy }, (_, i) => (MESTA_DRUGI.includes(i) ? drugi.shift() ?? kuhni.shift() : kuhni.shift() ?? drugi.shift())!);
 ---
 

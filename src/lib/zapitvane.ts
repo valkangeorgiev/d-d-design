@@ -1,3 +1,5 @@
+import { parseSketch, type Skitsa } from './skitsa';
+
 /** Правилата на формуляра. Едни и същи в браузъра и на сървъра. */
 export const NUZHDI = [
   'Кухня',
@@ -18,7 +20,7 @@ const PHOTO_TYPES: Record<string, string> = {
   'image/jpeg': 'jpg', 'image/jpg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/heic': 'heic', 'image/heif': 'heif',
 };
 
-export type Pole = 'ime' | 'telefon' | 'nuzhda' | 'saobshtenie' | 'snimka' | 'saglasie';
+export type Pole = 'ime' | 'telefon' | 'nuzhda' | 'saobshtenie' | 'snimka' | 'saglasie' | 'skitsa';
 export type Greshki = Partial<Record<Pole, string>>;
 
 export interface Zapitvane {
@@ -27,6 +29,8 @@ export interface Zapitvane {
   nuzhda: string;
   saobshtenie: string;
   proekt: string;
+  /** Скицата от „Начертайте кухнята си“; null, когато няма, и 'greshna', когато записът не е наш */
+  skitsa: Skitsa[] | 'greshna' | null;
   saglasie: boolean;
   snimka: File | null;
 }
@@ -41,12 +45,14 @@ export const cleanPhone = (value: string) => value.replace(/[\u200b-\u200f\u202a
 
 export function readForm(data: FormData): Zapitvane {
   const file = data.get('snimka');
+  const skitsa = text(data, 'skitsa');
   return {
     ime: text(data, 'ime'),
     telefon: cleanPhone(text(data, 'telefon')),
     nuzhda: text(data, 'nuzhda'),
     saobshtenie: text(data, 'saobshtenie'),
     proekt: text(data, 'proekt').slice(0, LIMITS.proekt),
+    skitsa: skitsa ? parseSketch(skitsa) ?? 'greshna' : null,
     saglasie: data.get('saglasie') === 'da',
     snimka: file instanceof File && file.size > 0 ? file : null,
   };
@@ -66,6 +72,7 @@ export function validate(z: Zapitvane): Greshki {
   if (z.saobshtenie.length > LIMITS.saobshtenie) errors.saobshtenie = `Съобщението е по-дълго от ${LIMITS.saobshtenie} знака. Съкратете го малко.`;
   // Празен вид значи, че телефонът не го е казал: снимката се проверява при отварянето
   if (z.snimka?.type && !z.snimka.type.startsWith('image/')) errors.snimka = 'Файлът не е снимка. Прикачете JPG или PNG.';
+  if (z.skitsa === 'greshna') errors.skitsa = 'Скицата не се разчита. Махнете я или я изпратете отново от чертежа.';
   if (!z.saglasie) errors.saglasie = 'Отбележете съгласието, за да можем да ви се обадим.';
   return errors;
 }

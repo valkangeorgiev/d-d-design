@@ -1,47 +1,77 @@
 ---
+import kuhnya from '@/assets/hero/kuhnya-royal.jpg';
+import Chertezh from '../Chertezh.astro';
 import Ikona from '../Ikona.astro';
 import Ime from '../Ime.astro';
-import Risunka from '../Risunka.astro';
+import Snimka from '../Snimka.astro';
+import KamSnimka from './KamSnimka.astro';
 import { stapki } from '@/data/stapki';
+import { istoriya, KADAR, kadri, KRAY, SNIMKA } from '@/lib/istoriya';
+/** Петте стъпки като една кухня, която напредва. Същият ход като на „Как работим“ (data-hod), но до снимка. */
+const alt = 'Готовата кухня: бели шкафове с рамка, дървен плот, прозорец над мивката и етажерка за вино вдясно';
+// Снимката е изрязана като чертежа: без излишния таван и под
+const top = `50% ${Math.round((KADAR.y / (kuhnya.height - KADAR.h)) * 100)}%`;
 ---
 
 <section class="sektsiya">
   <div class="obvivka">
     <h2>Какво става, след като се обадите</h2>
-    <ol>
-      {stapki.map((s) => (
-        <li>
-          <Risunka ime={s.risunka} class="r" />
-          <h3><Ime tekst={s.ime} /></h3>
-          <p>{s.kratko}</p>
-        </li>
-      ))}
-    </ol>
-    <p class="oshte"><a href="/kak-rabotim/">По-подробно за всяка стъпка <Ikona ime="strelka" /></a></p>
+    <div class="hod" data-hod={KRAY}>
+      <div class="hod-chertezh" style={`--mesto:${top}`}>
+        <KamSnimka id="protses" chertezh={istoriya} src={kuhnya} {alt} kade={SNIMKA} mesto={{ x: 0, y: 0, w: kuhnya.width, h: kuhnya.height }} sizes="(min-width: 900px) 52vw, 90vw" />
+      </div>
+      <ol>
+        {stapki.map((s, i) => (
+          <li>
+            <div class="kadar" style={`--mesto:${top};aspect-ratio:${KADAR.w} / ${KADAR.h}`}>
+              {kadri[i] ? <Chertezh ime={kadri[i]} /> : <Snimka src={kuhnya} {alt} sizes="(min-width: 900px) 30vw, 90vw" />}
+            </div>
+            <h3><Ime tekst={s.ime} /></h3>
+            <p>{s.dalgo}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+    <p class="oshte"><a href="/kak-rabotim/">Какво да подготвите за разговора <Ikona ime="strelka" /></a></p>
   </div>
 </section>
 
 <style>
-  h2 { max-width: 20ch; }
-  ol { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(1rem, 2.2vw, 2.75rem); margin-top: clamp(2.5rem, 5vw, 4.5rem); counter-reset: s; }
-  li { position: relative; counter-increment: s; }
-  li :global(.r) { width: min(100%, 11rem); height: auto; }
-  /* Подът под рисунките минава през всички стъпки */
-  h3 { position: relative; margin-top: 1.25rem; padding-top: 1.35rem; }
-  h3::before { content: ''; position: absolute; top: 0; left: 0; width: calc(100% + clamp(1rem, 2.2vw, 2.75rem)); border-top: 1.5px solid var(--dab); }
-  li:last-child h3::before { width: 100%; }
-  h3::after { content: ''; position: absolute; top: -0.55rem; left: 0; width: 1.5px; height: 1.15rem; background: var(--dab); rotate: 38deg; }
-  h3::marker { content: none; }
-  p { margin-top: 0.5rem; font-size: 1rem; line-height: 1.5; max-width: 19rem; }
-  .oshte { margin-top: clamp(1.75rem, 3vw, 3rem); max-width: none; }
+  .hod { isolation: isolate; margin-top: clamp(1.5rem, 3vw, 3rem); }
+  h3 { font-size: clamp(2.5rem, 1.6rem + 3.4vw, 5rem); line-height: 1.12; -webkit-text-stroke-width: 0.011em; }
+  li p { margin-top: 1rem; max-width: 34rem; font-size: var(--t-m); line-height: 1.55; }
+  .hod-chertezh { position: sticky; overflow: hidden; }
+  .hod-chertezh :global(.kam-snimka) { overflow: hidden; }
+  .kadar { display: none; overflow: hidden; }
+  .kadar :global(.chertezh) { width: 100%; height: 100%; }
+  .kadar :global(:is(.oz, .list, picture, img)) { display: block; width: 100%; height: 100%; }
+  .kadar :global(img) { object-fit: cover; object-position: var(--mesto); }
+  .oshte { margin-top: clamp(1.75rem, 3vw, 3rem); }
   .oshte a { display: inline-flex; align-items: center; gap: 0.6rem; padding-block: 0.6rem; font-weight: 600; }
-  @media (max-width: 1099.98px) {
-    ol { grid-template-columns: 1fr; gap: 0; max-width: 40rem; }
-    li { display: grid; grid-template-columns: clamp(5.5rem, 24vw, 9rem) 1fr; column-gap: 1.35rem; padding-block: 1.1rem; }
-    li :global(.r) { width: 100%; grid-row: 1 / 3; align-self: center; }
-    h3 { margin: 0; padding: 0; align-self: end; }
-    h3::before, h3::after { display: none; }
-    p { max-width: none; margin-top: 0.25rem; }
-    li + li::before { content: ''; position: absolute; top: 0; left: 0; right: 0; border-top: 1px solid var(--dab); }
+
+  @media (min-width: 900px) {
+    .hod { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(2.5rem, 5vw, 6.5rem); align-items: start; }
+    .hod-chertezh { top: calc(var(--hedar) + max(1.5rem, (100svh - var(--hedar) - 50vw) / 2)); }
+    .hod-chertezh :global(.kam-snimka) { max-width: calc((100svh - var(--hedar) - 4rem) * 1.17); margin-inline: auto; }
+    li { display: grid; align-content: center; min-height: min(68svh, 44rem); }
   }
+  @media (max-width: 899.98px) {
+    /* Чертежът върви под менюто върху плътен фон, а стъпките минават под него */
+    .hod-chertezh { z-index: 1; top: var(--hedar); margin-inline: calc(-1 * var(--pole)); padding: 0.6rem var(--pole) 0.8rem; background: var(--fon); }
+    .hod-chertezh::after { content: ''; position: absolute; inset: auto 0 0; height: 6px; background: var(--dab); mask: var(--liniya); }
+    .hod-chertezh :global(.kam-snimka) { width: min(100%, 38svh); margin-inline: auto; }
+    li { padding-block: clamp(2.5rem, 11svh, 5.5rem); }
+    li p { font-size: 1.0625rem; margin-top: 0.7rem; }
+  }
+  /* Нисък екран, без анимации или без скрипт: всяка стъпка е със свой кадър */
+  @media (max-height: 560px), (prefers-reduced-motion: reduce) {
+    .hod { display: block; }
+    .hod-chertezh { display: none; }
+    .kadar { display: block; width: min(100%, 30rem); margin-bottom: 1.25rem; }
+    li { display: block; min-height: 0; padding-block: clamp(1.75rem, 4vw, 3rem); }
+  }
+  :global(html:not(.js)) .hod { display: block; }
+  :global(html:not(.js)) .hod-chertezh { display: none; }
+  :global(html:not(.js)) .kadar { display: block; width: min(100%, 30rem); margin-bottom: 1.25rem; }
+  :global(html:not(.js)) li { display: block; min-height: 0; padding-block: clamp(1.75rem, 4vw, 3rem); }
 </style>

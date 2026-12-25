@@ -1,44 +1,55 @@
 ---
 import Chertezh from '../Chertezh.astro';
 import Ikona from '../Ikona.astro';
-const redove = [
-  { chertezh: 'pdch', ime: 'ПДЧ', tekst: 'Плоча от пресовани дървени частици с готово покритие: дърво, камък или чист цвят. Използва се за корпуси, рафтове и гладки вратички, а ръбовете се затварят с кант.' },
-  { chertezh: 'mdf', ime: 'МДФ', tekst: 'По-плътна и по-гладка плоча. От нея стават вратичките с фрезована рамка, с мембрана, със силен гланц или боядисани в цвят по RAL.' },
-  { chertezh: 'plot', ime: 'Плотове', tekst: 'С десен на дърво, камък или бетон. Същият десен може да продължи и по гърба, до горните шкафове.' },
-  { chertezh: 'obkov', ime: 'Механизми Blum', tekst: 'Пантите, водачите на чекмеджетата и механизмите за вратички, които се вдигат нагоре. Ползвате ги всеки ден, затова си струва да ги изберете заедно с цвета.' },
+import { chertezhi } from '@/lib/chertezhi';
+import type { Chertezh as Danni } from '@/lib/izometriya';
+
+/** Всички чертежи получават поле до 4:3, за да са еднакво едри един до друг. */
+function framed({ viewBox, chasti }: Danni): Danni {
+  const [x, y, w, h] = viewBox.split(' ').map(Number) as [number, number, number, number];
+  const W = Math.max(w, (h * 4) / 3) * 1.06;
+  const H = (W * 3) / 4;
+  return { viewBox: [x + w / 2 - W / 2, y + h / 2 - H / 2, W, H].map((v) => v.toFixed(1)).join(' '), chasti };
+}
+
+const materiali = [
+  { chertezh: 'pdch', ime: 'ПДЧ', tekst: 'Плоча с готово покритие: дърво, камък или чист цвят. За корпуси, рафтове и гладки вратички.' },
+  { chertezh: 'mdf', ime: 'МДФ', tekst: 'По-плътна и по-гладка плоча. За вратички с рамка, с мембрана, с гланц или боядисани по RAL.' },
+  { chertezh: 'plot', ime: 'Плотове', tekst: 'С десен на дърво, камък или бетон. Същият десен може да продължи и по гърба.' },
+  { chertezh: 'obkov', ime: 'Механизми', tekst: 'Панти, водачи за чекмеджета и механизми за вратички, които се вдигат нагоре.' },
 ] as const;
 ---
 
-<section class="sektsiya cherta">
+<section class="sektsiya cherta materiali">
   <div class="obvivka">
-    <h2>От какво правим мебелите</h2>
-    <p class="uvod">Цветът се вижда пръв. Под него са плочите, плотовете и механизмите, с които работим.</p>
+    <div class="glava">
+      <h2>От какво правим мебелите</h2>
+      <a href="/kuhni/#materiali">Вижте цветове и десени <Ikona ime="strelka" /></a>
+    </div>
     <ul>
-      {redove.map((r) => (
+      {materiali.map(({ chertezh, ime, tekst }) => (
         <li>
-          <h3>{r.ime}</h3>
-          <p>{r.tekst}</p>
-          <Chertezh ime={r.chertezh} />
+          <Chertezh ime={framed(chertezhi[chertezh])} />
+          <div><h3>{ime}</h3><p>{tekst}</p></div>
         </li>
       ))}
     </ul>
-    <p class="oshte"><a href="/kuhni/#materiali">Цветове и десени от нашите проекти <Ikona ime="strelka" /></a></p>
   </div>
 </section>
 
 <style>
-  ul { margin-top: clamp(2.5rem, 4.5vw, 4.5rem); }
-  li { position: relative; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 4fr); gap: 1rem clamp(1.5rem, 5vw, 6rem); align-items: center; padding-block: clamp(1.25rem, 2vw, 2.25rem); }
-  li::before, li:last-child::after { content: ''; position: absolute; left: 0; right: 0; top: -3px; height: 6px; background: var(--dab); mask: var(--liniya); }
-  li:last-child::after { top: auto; bottom: -3px; }
-  h3 { font-size: var(--t-xl); -webkit-text-stroke-width: 0.011em; }
-  li p { max-width: 34rem; }
-  li > :global(.chertezh) { width: 100%; height: clamp(7.5rem, 12vw, 16rem); }
-  .oshte { margin-top: clamp(1.75rem, 3vw, 3rem); }
-  .oshte a { display: inline-flex; align-items: center; gap: 0.6rem; padding-block: 0.6rem; font-weight: 600; }
+  /* Кратка справка между две големи секции, затова е по-ниска и заглавието е по-малко */
+  .materiali { padding-block: clamp(2.75rem, 5vw, 5rem); }
+  .glava { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 2rem; }
+  h2 { font-size: var(--t-xl); }
+  .glava a { display: inline-flex; align-items: center; gap: 0.6rem; padding-block: 0.6rem; font-weight: 600; }
+  ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem clamp(1.5rem, 3vw, 3.5rem); margin-top: clamp(1.25rem, 2vw, 2rem); }
+  li :global(.chertezh) { width: min(100%, 12rem); stroke-width: 1.4px; }
+  h3 { margin-top: 0.75rem; font-size: var(--t-zm); }
+  li p { margin-top: 0.3rem; font-size: 1rem; line-height: 1.5; }
   @media (max-width: 899.98px) {
-    li { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding-block: 1.5rem; }
-    li p { grid-row: 2; grid-column: 1 / -1; max-width: none; }
-    li > :global(.chertezh) { height: 6.5rem; }
+    ul { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+    li { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: 1.1rem; align-items: center; }
+    h3 { margin-top: 0; }
   }
 </style>

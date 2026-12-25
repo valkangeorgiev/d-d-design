@@ -7,9 +7,11 @@ import Doverie from '@/components/nachalo/Doverie.astro';
 import Proekti from '@/components/nachalo/Proekti.astro';
 import Otvatre from '@/components/nachalo/Otvatre.astro';
 import Otzivi from '@/components/nachalo/Otzivi.astro';
-import Protses from '@/components/nachalo/Protses.astro';
 import Materiali from '@/components/nachalo/Materiali.astro';
-import { vaprosiKuhni } from '@/data/vaprosi';
+import Nachertayte from '@/components/nachalo/Nachertayte.astro';
+import Protses from '@/components/nachalo/Protses.astro';
+import SkitsaVaFormulyara from '@/components/nachalo/SkitsaVaFormulyara.astro';
+import { vaprosiVsichki } from '@/data/vaprosi';
 ---
 
 <Layout
@@ -33,10 +35,11 @@ import { vaprosiKuhni } from '@/data/vaprosi';
   <Hero />
   <Doverie />
   <Proekti />
+  <Nachertayte />
   <Protses />
   <Materiali />
   <Otvatre />
   <Otzivi />
-  <Vaprosi vaprosi={vaprosiKuhni} />
-  <Zapitvane />
+  <Vaprosi vaprosi={vaprosiVsichki} />
+  <Zapitvane><SkitsaVaFormulyara slot="skitsa" /></Zapitvane>
 </Layout>

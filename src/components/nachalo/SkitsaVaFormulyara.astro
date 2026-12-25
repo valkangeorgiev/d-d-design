@@ -1,0 +1,24 @@
+---
+import Ikona from '../Ikona.astro';
+/** Мястото на скицата във формуляра. Стои скрито, докато човекът не я изпрати от „Начертайте мебелите си“ (scripts/nachertayte.ts). */
+---
+
+<div class="skitsa" data-skitsa-vav-forma tabindex="-1" hidden>
+  <svg aria-hidden="true" data-malka></svg>
+  <p><span>Вашата скица:</span> <strong data-skitsa-opis></strong></p>
+  <button type="button" aria-label="Махнете скицата" data-mahni-skitsa><Ikona ime="zatvori" razmer="1.1rem" /></button>
+  <input type="hidden" name="skitsa" value="" autocomplete="off" disabled />
+  <p class="greshka" data-greshka="skitsa"></p>
+</div>
+
+<style>
+  .skitsa { display: grid; grid-template-columns: clamp(6rem, 32%, 10rem) minmax(0, 1fr) 2.75rem; gap: 0.4rem 0.9rem; align-items: center; padding: 0.6rem 0.6rem 0.6rem 0.8rem; border: 1.5px solid var(--dab); border-radius: 3px; scroll-margin-top: calc(var(--hedar) + 2.5rem); }
+  .skitsa[hidden] { display: none; }
+  .skitsa:focus { outline: none; }
+  svg { width: 100%; aspect-ratio: 4 / 3; }
+  p > span { display: block; }
+  strong { white-space: pre-line; }
+  button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; background: none; cursor: pointer; }
+  .greshka { grid-column: 1 / -1; font-weight: 600; font-size: 0.9375rem; }
+  .greshka:empty { display: none; }
+</style>

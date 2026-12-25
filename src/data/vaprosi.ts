@@ -22,6 +22,14 @@ const V = {
     vapros: 'Ще видя ли кухнята, преди да е направена?',
     otgovor: 'Да. Преди изработката получавате 3D проект с вашите размери и избраните цветове. Каквото искате да е различно, се променя там.',
   },
+  proektMebeli: {
+    vapros: 'Ще видя ли мебелите, преди да са направени?',
+    otgovor: 'Да. Преди изработката получавате 3D проект с вашите размери и избраните цветове. Каквото искате да е различно, се променя там.',
+  },
+  samoEdna: {
+    vapros: 'Мога ли да поръчам само една мебел?',
+    otgovor: 'Да. Правим и отделни мебели: гардероб, ТВ секция, антре, бюро или детска стая.',
+  },
   materiali: {
     vapros: 'От какви материали мога да избирам?',
     otgovor: 'Десени на дърво, камък и бетон, матови и гланцови цветове, вратички с рамка и боядисване по RAL. Мострите в сайта са от мебели, които вече сме правили. На живо цветът винаги изглежда малко по-различно, затова го гледаме заедно, преди да изберете.',
@@ -32,8 +40,10 @@ const V = {
   },
 } satisfies Record<string, Vapros>;
 
-/** Начална страница, „Кухни“ и „Как работим“ */
+/** „Кухни“ и „Как работим“ */
 export const vaprosiKuhni: Vapros[] = [V.tsenaKuhnya, V.srok, V.ogled, V.proekt, V.materiali, V.rayon];
+/** Начална страница: говори за всички мебели */
+export const vaprosiVsichki: Vapros[] = [V.samoEdna, V.tsenaMebeli, V.srok, V.ogled, V.proektMebeli, V.materiali, V.rayon];
 /** Гардероби, спални, антрета, ТВ секции */
 export const vaprosiMebeli: Vapros[] = [V.tsenaMebeli, V.srok, V.rayon];
 export const vaprosiKontakti: Vapros[] = [V.tsenaKuhnya, V.ogled, V.rayon];

@@ -55,7 +55,10 @@ function setup(form: HTMLFormElement): void {
   };
   const focusFirst = (errors: Greshki) => {
     const first = [...form.querySelectorAll<HTMLElement>('[data-greshka]')].find((slot) => errors[slot.dataset.greshka as Pole]);
-    if (first) control(first.dataset.greshka as Pole).focus();
+    if (!first) return;
+    const field = control(first.dataset.greshka as Pole);
+    // Скицата е в скрито поле, което не приема фокус: отива се при нея самата
+    (field.type === 'hidden' ? field.closest<HTMLElement>('[tabindex]') : field)?.focus();
   };
   const setBusy = (value: boolean) => {
     busy = value;

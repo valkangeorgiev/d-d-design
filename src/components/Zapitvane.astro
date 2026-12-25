@@ -35,6 +35,7 @@ const Podzaglavie = Zaglavie === 'h1' ? 'h2' : 'h3';
     <div class="list-forma">
     <Merka posoka="visochina" class="do-formata" />
     <form method="post" action="/api/zapitvane/" enctype="multipart/form-data" data-zapitvane data-telefon={site.phone}>
+      <slot name="skitsa" />
       {proekt && (
         <p class="haresan" data-haresan>
           <span>Искате подобно на: <strong>{proekt}</strong></span>
