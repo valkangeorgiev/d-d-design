@@ -46,9 +46,8 @@ const izbor = (Object.keys(KATEGORII) as Kategoriya[]).map((id) => {
   a:focus-visible { outline: none; }
   a:focus-visible::after { outline: 3px solid var(--lice); outline-offset: 3px; border-radius: 4px; }
   li:hover a { text-decoration: underline; text-decoration-color: var(--dab); text-decoration-thickness: 2px; }
-  p { font-size: var(--t-drebno); line-height: 1.4; }
-  .uvod { font-size: var(--t-uvod); line-height: 1.6; }
-  .tsena { margin-top: 0.35rem; font-size: 1.0625rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  li p { line-height: 1.4; }
+  .tsena { margin-top: 0.35rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
   @media (max-width: 1099.98px) { ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   /* На телефон кухнята е на цял ред, а останалите са по две */
   @media (max-width: 699.98px) {

@@ -76,7 +76,7 @@ const small = await getImage({ src: photo, width: 960, format: 'webp', quality: 
 
   .tekst { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 3rem; padding: clamp(1.75rem, 5.5svh, 4rem) var(--rab) clamp(2.25rem, 8.5svh, 6rem); }
   h1 { font-size: var(--t-xl); line-height: 1.2; }
-  .pod { margin-top: 0.35rem; max-width: 44rem; font-size: var(--t-uvod); line-height: 1.5; }
+  .pod { margin-top: 0.35rem; max-width: 44rem; line-height: 1.5; }
   .deystviya { grid-area: 1 / 2 / 3 / 3; display: flex; align-items: center; gap: 0.85rem; }
   .deystviya .buton { padding-inline: 1.15rem; }
 
@@ -103,14 +103,14 @@ const small = await getImage({ src: photo, width: 960, format: 'webp', quality: 
     :global(.js) .podkana { display: flex; }
     :global(.js) .gotova-snimka, .hero[data-aktiven] ~ .gotova-snimka { display: none; }
   }
-  @media (min-width: 900px) and (max-width: 1299.98px) { .deystviya { gap: 0.6rem; } .deystviya .buton { min-height: 3rem; padding-inline: 0.85rem; font-size: 0.875rem; } .deystviya .buton::after { display: none; } .pod { font-size: 1rem; } }
+  @media (min-width: 900px) and (max-width: 1299.98px) { .deystviya { gap: 0.6rem; } .deystviya .buton { min-height: 3rem; padding-inline: 0.85rem; font-size: 0.875rem; } .deystviya .buton::after { display: none; } }
   /* Лаптоп: екранът е широк, но нисък. Текстът се събира на два реда, а спестената височина прави чертежа по-голям.
      Повече от 2.5 пъти височината реже надписа над гардероба */
   @media (min-width: 900px) and (max-height: 820px) {
     .pin { --lista: min(100% - 2 * var(--pole), 78rem, max(54rem, (100svh - var(--hedar) - 11.75rem) * 2.5)); }
     .tekst { column-gap: 2rem; padding-block: clamp(1.25rem, 4.2svh, 2.25rem) clamp(1.75rem, 6svh, 3rem); }
     h1 { font-size: clamp(2.5rem, 3.8vw, 3.875rem); }
-    .pod { max-width: none; font-size: 1rem; text-wrap: balance; }
+    .pod { max-width: none; text-wrap: balance; }
     .ime { font-size: clamp(1.2rem, 1.6vw, 1.6rem); }
   }
   @media (max-width: 899.98px) {
@@ -118,7 +118,6 @@ const small = await getImage({ src: photo, width: 960, format: 'webp', quality: 
     .skitsa { --m: 2; }
     .tekst { grid-template-columns: minmax(0, 1fr); padding-block: clamp(1.25rem, 3.6svh, 2rem) clamp(1.5rem, 5.5svh, 3.25rem); }
     h1 { font-size: clamp(2.25rem, 1.23rem + 5.2vw, 3.875rem); line-height: 1.14; }
-    .pod { font-size: 1rem; }
     .deystviya { grid-area: auto; display: grid; grid-template-columns: auto auto; gap: 0.6rem; max-width: 26rem; margin-top: 0.9rem; }
     .deystviya .buton { min-height: 2.875rem; padding: 0.35rem 0.4rem; font-size: 0.8125rem; text-align: center; }
     .deystviya .buton::after { display: none; }

@@ -39,8 +39,8 @@
   --t-l: clamp(1.5rem, 1.314rem + 0.77vw, 2rem);       /* 24–32: подзаглавие */
   --t-zm: 1.5rem;                                      /* 24: малко ръкописно заглавие */
   --t-m: 1.25rem;                                      /* 20: малко заглавие с обикновен шрифт */
-  --t-uvod: 1.125rem;                                  /* 18: текст под заглавие */
-  --t-drebno: 0.875rem;                                /* 14: бележки. Обикновеният текст е 1rem, 16 */
+  /* Обикновеният текст е 1rem навсякъде, 16. По-дребни са само етикетите и надписите върху копчетата в чертежа */
+  --t-drebno: 0.875rem;                                /* 14 */
 
   --pole: clamp(1.25rem, 4.6vw, 6rem);
   --shirina: 112rem;
@@ -130,7 +130,7 @@ main > .tamno { position: relative; }
   .js .merka.visochina[data-risuva]::before { clip-path: inset(0 0 100% 0); }
   .js .merka[data-risuva].narisuvana::before { clip-path: inset(0); }
 }
-.uvod { max-width: 38rem; margin-top: 1.1rem; font-size: var(--t-uvod); line-height: 1.6; }
+.uvod { max-width: 38rem; margin-top: 1.1rem; }
 .belezhka { font-family: var(--raka); font-size: var(--t-m); line-height: 1.35; -webkit-text-stroke: 0.25px currentColor; }
 .vizualno-skrito { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 

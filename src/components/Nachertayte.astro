@@ -253,7 +253,6 @@ const NAKLON = { y: '0.866 0.5 0 1', x: '-0.866 0.5 0 1', z: '0.866 0.5 -0.866 0
   .milimetri > svg { width: 100%; height: 100%; }
   .masa > figcaption { display: flex; justify-content: space-between; align-items: end; gap: 0.75rem 2rem; margin-top: 0.75rem; }
   .kakvo > span { display: block; }
-  .pobira { font-size: var(--t-drebno); }
   .tsena { flex: none; display: grid; justify-items: end; gap: 0.3rem; }
   .etiketche { font-size: var(--t-drebno); }
   output { font: 600 clamp(1.5rem, 1.1rem + 1.1vw, 2.25rem)/1.1 var(--tekst); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -272,7 +271,7 @@ const NAKLON = { y: '0.866 0.5 0 1', x: '-0.866 0.5 0 1', z: '0.866 0.5 -0.866 0
   .upravlenie { display: grid; gap: 0.5rem; }
   .upravlenie button { display: flex; align-items: center; justify-content: center; gap: 0.45rem; min-height: 2.5rem; padding: 0.3rem 0.9rem; border: 1px solid color-mix(in srgb, var(--grafit) 55%, transparent); border-radius: 3px; background: none; font-size: var(--t-drebno); font-weight: 600; }
   .upravlenie button:hover { border-color: var(--grafit); background: color-mix(in srgb, var(--dab) 14%, transparent); }
-  .upravlenie p { font-size: var(--t-drebno); line-height: 1.35; }
+  .upravlenie p { line-height: 1.35; }
   .tablo { display: grid; gap: 0.8rem; padding: 0.9rem 1rem 0.6rem; border: 1px solid var(--grafit); border-radius: 0 4px 4px 4px; }
 
   .formi { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.5rem; }
@@ -299,10 +298,10 @@ const NAKLON = { y: '0.866 0.5 0 1', x: '-0.866 0.5 0 1', z: '0.866 0.5 -0.866 0
   .dobavki small { font-size: 0.8125rem; font-weight: 400; font-variant-numeric: tabular-nums; }
   .nazhivo { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: end; gap: 0.9rem; margin-top: 0.35rem; }
   .nazhivo img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 3px; background: color-mix(in srgb, var(--dab) 18%, var(--krem)); }
-  .nazhivo figcaption { font-size: var(--t-drebno); line-height: 1.4; }
+  .nazhivo figcaption { line-height: 1.4; }
   .nazhivo figcaption > * { display: block; }
   .nazhivo a { font-weight: 600; }
-  .uslovie { margin-top: 0.9rem; font-size: var(--t-drebno); line-height: 1.45; }
+  .uslovie { margin-top: 0.9rem; line-height: 1.45; }
   .vidove { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
   .vidove > button { padding: 1rem 0.5rem; gap: 0.4rem; font-weight: 600; }
   .vidove svg { width: 4rem; }
@@ -334,17 +333,17 @@ const NAKLON = { y: '0.866 0.5 0 1', x: '-0.866 0.5 0 1', z: '0.866 0.5 -0.866 0
   .izbrano b::after { content: ':'; }
   .ne-znam { position: relative; flex: none; padding: 0.35rem 0.6rem; border-radius: 3px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dab) 70%, transparent); font-size: var(--t-drebno); }
   .ne-znam:has(:checked) { box-shadow: inset 0 0 0 2px var(--grafit); }
-  .vid { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: 0.25rem; font-size: var(--t-drebno); line-height: 1.3; }
+  .vid { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: 0.25rem; line-height: 1.3; }
   .vid [data-grupa-tsena] { flex: none; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .za-plota { font-size: var(--t-drebno); line-height: 1.4; }
+  .za-plota { line-height: 1.4; }
   .deseni { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 0.4rem; }
   .deseni .mostra { aspect-ratio: 1 / 0.72; object-fit: cover; }
   .deseni label { position: relative; cursor: pointer; }
   .mostra { display: grid; place-items: center; width: 100%; height: auto; aspect-ratio: 1; border-radius: 3px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--dab) 60%, transparent); font-family: var(--raka); font-size: 1.4rem; line-height: 1; }
   .deseni :checked + .mostra { box-shadow: 0 0 0 2px var(--krem), 0 0 0 4px var(--grafit); }
 
-  .vrazka { justify-self: start; min-height: 2rem; padding: 0; border: 0; background: none; font-size: var(--t-drebno); text-decoration: underline; text-decoration-color: var(--dab); text-underline-offset: 0.25em; }
-  .varnato { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.6rem; min-height: 0.9rem; font-size: var(--t-drebno); }
+  .vrazka { justify-self: start; min-height: 2rem; padding: 0; border: 0; background: none; font-size: 1rem; text-decoration: underline; text-decoration-color: var(--dab); text-underline-offset: 0.25em; }
+  .varnato { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.6rem; min-height: 0.9rem; }
   .varnato:has(button:not([hidden])) { padding-block: 0.3rem; }
   .izbori > .buton { width: 100%; }
 
