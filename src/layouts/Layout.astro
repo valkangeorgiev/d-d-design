@@ -17,7 +17,7 @@ interface Props {
 }
 const { title, description, ogImage = '/og.jpg', trohi, forma = true, noindex = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
-const formaHref = forma ? '#zapitvane' : '/kontakti/#zapitvane';
+const formaHref = forma ? '#zapitvane' : '/za-nas/#zapitvane';
 const jsonLd = [businessJsonLd(Astro.site!), ...(trohi ? [breadcrumbJsonLd(trohi, Astro.site!)] : [])];
 ---
 

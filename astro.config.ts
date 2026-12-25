@@ -10,6 +10,8 @@ export default defineConfig({
   site: siteUrl(),
   output: 'static',
   trailingSlash: 'always',
+  // Контактите са в края на „За нас“. Старият адрес още може да е записан някъде
+  redirects: { '/kontakti/': '/za-nas/#zapitvane' },
   adapter: vercel(),
   // 4321 (по подразбиране) се ползва от друг проект на същия компютър
   server: { port: 4410 },

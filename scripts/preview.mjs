@@ -23,6 +23,7 @@ try { process.loadEnvFile(join(root, '.env')); } catch { /* няма .env: фо�
 
 const { routes } = JSON.parse(readFileSync(join(output, 'config.json'), 'utf8'));
 const functionRoutes = routes.filter((r) => r.dest === '_render').map((r) => new RegExp(r.src));
+const redirects = routes.filter((r) => r.status === 301).map((r) => ({ test: new RegExp(r.src), to: r.headers.Location }));
 const headerRules = JSON.parse(readFileSync(join(root, 'vercel.json'), 'utf8')).headers.map((rule) => ({ test: new RegExp(`^${rule.source}$`), headers: rule.headers }));
 const func = join(output, 'functions', '_render.func');
 const { handler } = JSON.parse(readFileSync(join(func, '.vc-config.json'), 'utf8'));
@@ -98,6 +99,11 @@ createServer(async (req, res) => {
     for (const rule of headerRules) if (rule.test.test(path)) for (const h of rule.headers) res.setHeader(h.key, h.value);
     if (path.startsWith('/_astro/')) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
 
+    const moved = redirects.find((r) => r.test.test(path));
+    if (moved) {
+      res.writeHead(301, { Location: moved.to });
+      return res.end();
+    }
     if (functionRoutes.some((r) => r.test(path))) return await callFunction(req, res, url);
     const file = normalize(join(files, path.endsWith('/') ? `${path}index.html` : path));
     if (file.startsWith(files + sep) && existsSync(file)) {

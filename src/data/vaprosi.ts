@@ -46,4 +46,4 @@ export const vaprosiKuhni: Vapros[] = [V.tsenaKuhnya, V.srok, V.ogled, V.proekt,
 export const vaprosiVsichki: Vapros[] = [V.samoEdna, V.tsenaMebeli, V.srok, V.ogled, V.proektMebeli, V.materiali, V.rayon];
 /** Гардероби, спални, антрета, ТВ секции */
 export const vaprosiMebeli: Vapros[] = [V.tsenaMebeli, V.srok, V.rayon];
-export const vaprosiKontakti: Vapros[] = [V.tsenaKuhnya, V.ogled, V.rayon];
+export const vaprosiZaNas: Vapros[] = [V.tsenaKuhnya, V.ogled, V.rayon];

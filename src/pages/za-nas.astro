@@ -1,0 +1,89 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import Snimka from '@/components/Snimka.astro';
+import Trohi from '@/components/Trohi.astro';
+import Vaprosi from '@/components/Vaprosi.astro';
+import Zapitvane from '@/components/Zapitvane.astro';
+import { site } from '@/lib/site';
+import { KATEGORII, type Kategoriya } from '@/data/kategorii';
+import { vaprosiZaNas } from '@/data/vaprosi';
+import { photoOf } from '@/lib/proekti';
+const trohi = [{ ime: 'За нас', href: '/za-nas/' }];
+const here = 'src/pages/za-nas.astro';
+const glavna = photoOf('kuhnya-ostrov-siv-mramor', 2, here);
+/** Текстът тук е примерен, вижте docs/pred-puskane.md */
+const pravim: { vid: Kategoriya; tekst: string; proekt: string; snimka: number }[] = [
+  { vid: 'kuhni', tekst: 'Прави, ъглови, П-образни и с остров, съобразени с уредите и тръбите.', proekt: 'kuhnya-byala-membrana-dab-royal', snimka: 1 },
+  { vid: 'garderobi', tekst: 'До тавана, в ъгъла или от стена до стена, разделени според дрехите ви.', proekt: 'uglov-garderob-byal-mat', snimka: 1 },
+  { vid: 'spalni', tekst: 'Легла, нощни шкафчета, гардероби и бюра в един и същ цвят.', proekt: 'detska-staya-pudra-dab', snimka: 1 },
+  { vid: 'antreta', tekst: 'Пейка, закачалки и шкаф за обувките, дори когато коридорът е тесен.', proekt: 'antre-s-peyka', snimka: 1 },
+  { vid: 'tv-sektsii', tekst: 'Шкафове, рафтове и летви на стената, с място за кабелите.', proekt: 'tv-sektsiya-s-letvi', snimka: 1 },
+];
+---
+
+<Layout title="За нас и контакти | D&D Design" description={`Правим кухни и мебели по поръчка от над ${site.years} години. Собствен цех, 3D проект, доставка и монтаж в Хасковска област, Пловдив, София и цяла България.`} trohi={trohi}>
+  <div class="obvivka">
+    <Trohi trohi={trohi} />
+    <div class="nachalo">
+      <div class="razkaz">
+        <h1>За нас</h1>
+        <p class="uvod">Правим кухни и мебели по поръчка от над {site.years} години, за дома и за офиса.</p>
+        <p>Започваме от стаята. Мерим я, питаме ви как я ползвате и чертаем мебели точно за нея. После виждате проекта в 3D с вашите размери и цветове. Каквото искате да е различно, се сменя там, преди да сме срязали и една плоскост.</p>
+        <p>Мебелите се правят в собствения ни цех. Ние ги докарваме, сглобяваме и нагласяме по стените ви. <a href="/kak-rabotim/">Вижте как работим, стъпка по стъпка</a>.</p>
+        <ul class="chisla">
+          <li><strong>{site.years}+</strong> години опит</li>
+          <li><strong>{site.projects}+</strong> реализирани проекта</li>
+        </ul>
+      </div>
+      <Snimka src={glavna.src} alt={glavna.alt} sizes="(min-width: 900px) 48vw, 92vw" nezabavno merka="shirina" />
+    </div>
+  </div>
+
+  <section class="sektsiya cherta">
+    <div class="obvivka">
+      <h2>Какво правим</h2>
+      <ul class="pravim">
+        {pravim.map(({ vid, tekst, proekt, snimka }) => {
+          const foto = photoOf(proekt, snimka, here);
+          return (
+            <li>
+              <Snimka src={foto.src} alt="" sizes="(min-width: 900px) 18vw, 30vw" />
+              <div><h3><a href={`/${vid}/`}>{KATEGORII[vid]}</a></h3><p>{tekst}</p></div>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </section>
+
+  <Vaprosi vaprosi={vaprosiZaNas} zaglavie="Накратко, преди да се чуем" />
+  <Zapitvane chertezh="zamervane" zaglavie="Контакти" uvod="Обадете се или ни пишете какво ви трябва и къде се намирате. Доставяме и монтираме в Хасковска област, Пловдив, София и цяла България." />
+</Layout>
+
+<style>
+  .nachalo { display: grid; gap: 2.5rem clamp(2.5rem, 6vw, 7rem); padding-block: clamp(1.5rem, 3vw, 3rem) var(--sektsiya); }
+  h1 { font-size: var(--t-xl); }
+  .razkaz { display: grid; gap: 1.1rem; align-content: center; max-width: 38rem; }
+  .razkaz .uvod { margin-top: 0; }
+  .nachalo :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .chisla { display: grid; grid-template-columns: repeat(2, minmax(0, max-content)); gap: clamp(1rem, 4vw, 3.5rem); margin-top: 0.75rem; }
+  .chisla li { line-height: 1.35; }
+  .chisla strong { display: block; font-family: var(--raka); font-size: var(--t-h2); font-weight: 400; line-height: 1.6; -webkit-text-stroke: 0.018em currentColor; }
+  .pravim { display: grid; gap: 1.5rem; margin-top: clamp(2rem, 3vw, 3rem); }
+  /* Цялата карта води към страницата, а връзката е само името */
+  .pravim li { position: relative; display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 1.1rem; align-items: center; }
+  .pravim :global(img) { width: 100%; aspect-ratio: 1; object-fit: cover; transition: scale 0.6s var(--ease); }
+  .pravim li:hover :global(img) { scale: 1.03; }
+  .pravim h3 { font-size: var(--t-m); }
+  .pravim h3 a { text-decoration: none; }
+  .pravim h3 a::after { content: ''; position: absolute; inset: 0; }
+  .pravim li:hover h3 a { text-decoration: underline; text-decoration-color: var(--dab); text-underline-offset: 0.25em; }
+  .pravim p { margin-top: 0.35rem; }
+  @media (min-width: 640px) and (max-width: 899.98px) { .pravim { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 900px) {
+    .nachalo { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: center; }
+    .pravim { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(1.25rem, 2vw, 2.25rem); }
+    .pravim li { grid-template-columns: minmax(0, 1fr); align-items: start; align-content: start; }
+    .pravim :global(img) { aspect-ratio: 3 / 4; }
+  }
+</style>

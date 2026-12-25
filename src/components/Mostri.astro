@@ -8,7 +8,7 @@ const { materiali } = Astro.props;
 <ul class="mostri">
   {materiali.map((m) => (
     <li>
-      <Image src={m.src} alt="" width={300} quality={75} loading="lazy" />
+      <Image src={m.src} alt="" width={300} quality={75} loading="lazy" decoding="sync" style={`background:${m.ton}`} />
       <p><strong>{m.ime}</strong>{m.kod && <span class="kod">{m.kod}</span>}{m.kade && <span class="kade">{m.kade}</span>}</p>
     </li>
   ))}
@@ -17,7 +17,7 @@ const { materiali } = Astro.props;
 <style>
   .mostri { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 1.5rem 1rem; }
   li :global(img) { width: 100%; aspect-ratio: 1; object-fit: cover; }
-  p { margin-top: 0.6rem; font-size: 0.9375rem; line-height: 1.35; }
+  p { margin-top: 0.6rem; font-size: var(--t-drebno); line-height: 1.35; }
   strong { font-weight: 600; }
   .kod { margin-inline-start: 0.35rem; }
   .kade { display: block; }

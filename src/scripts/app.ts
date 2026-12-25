@@ -1,5 +1,6 @@
 import { EVENTS } from '@/lib/sabitiya';
 import { track } from './otchitane';
+import './snimki';
 import './risuvane';
 import './prehodi';
 import './sglobyavane';
@@ -22,6 +23,25 @@ menu?.addEventListener('click', (e) => {
   const beside = el === menu && e.clientX < menu.getBoundingClientRect().left;
   if (beside || el.closest('a, [data-zatvori-menyu]')) menu.close();
 });
+
+// Падащото „Мебели“ на компютър: отваря се и с мишка отгоре, затваря се с Esc, с клик встрани и при излизане
+const drop = document.querySelector<HTMLDetailsElement>('.padashto');
+if (drop) {
+  let closing = 0;
+  const show = (open: boolean) => { clearTimeout(closing); drop.open = open; };
+  drop.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(true); });
+  drop.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') closing = window.setTimeout(show, 250, false); });
+  // Мишката вече го е отворила: кликът да не го затвори под нея. С пръст и клавиатура браузърът сам го отваря и затваря
+  const summary = drop.querySelector('summary')!;
+  summary.addEventListener('click', (e) => { if ((e as PointerEvent).pointerType === 'mouse') { e.preventDefault(); show(true); } });
+  document.addEventListener('click', (e) => { if (!drop.contains(e.target as Node)) show(false); });
+  drop.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !drop.open) return;
+    show(false);
+    summary.focus();
+  });
+  drop.addEventListener('focusout', (e) => { if (e.relatedTarget && !drop.contains(e.relatedTarget as Node)) show(false); });
+}
 
 // Рисунките се дорисуват веднъж, когато се покажат
 const drawn = new IntersectionObserver((entries) => {

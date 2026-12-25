@@ -1,19 +1,26 @@
 ---
 import Ikona from './Ikona.astro';
 import Logo from './Logo.astro';
-import { glavnoMenu } from '@/data/navigatsiya';
+import { glavnoMenu, mebeliMenu } from '@/data/navigatsiya';
 import { site } from '@/lib/site';
 
 interface Props { formaHref: string }
 const { formaHref } = Astro.props;
 const path = Astro.url.pathname;
 const current = (page?: string) => (page && path.startsWith(page) ? 'true' : undefined);
+const vMebeli = mebeliMenu.some((v) => path === v.href);
 ---
 
 <header class="hedar">
   <div class="obvivka red">
     <a class="nachalo" href="/" aria-label="D&D Design, начало"><Logo /></a>
     <nav class="nav" aria-label="Основно меню">
+      <details class="padashto">
+        <summary class:list={{ tuk: vMebeli }}>Мебели <Ikona ime="nadolu" razmer="1rem" /></summary>
+        <ul>
+          {mebeliMenu.map((v) => <li><a href={v.href} aria-current={current(v.href)}>{v.tekst}</a></li>)}
+        </ul>
+      </details>
       {glavnoMenu.map((v) => <a href={v.href} aria-current={current(v.stranitsa)}>{v.tekst}</a>)}
     </nav>
     <a class="telefon slushalka" href={site.phoneHref} aria-label={`Обадете се на ${site.phone}`} title={site.phone} data-sabitie="phone"><Ikona ime="telefon" razmer="1.625rem" /></a>
@@ -29,6 +36,12 @@ const current = (page?: string) => (page && path.startsWith(page) ? 'true' : und
     <button class="burger" type="button" aria-label="Затвори менюто" data-zatvori-menyu><Ikona ime="zatvori" razmer="1.75rem" /></button>
   </div>
   <nav aria-label="Меню">
+    <details class="mebeli" open={vMebeli}>
+      <summary class="golyama">Мебели <Ikona ime="nadolu" razmer="1.4rem" /></summary>
+      <ul>
+        {mebeliMenu.map((v) => <li><a href={v.href} aria-current={current(v.href)}>{v.tekst}</a></li>)}
+      </ul>
+    </details>
     {glavnoMenu.map((v) => <a class="golyama" href={v.href} aria-current={current(v.stranitsa)}>{v.tekst}</a>)}
   </nav>
   <div class="menyu-dolu">
@@ -42,9 +55,19 @@ const current = (page?: string) => (page && path.startsWith(page) ? 'true' : und
   .red { height: 100%; display: flex; align-items: center; gap: clamp(0.75rem, 1.8vw, 2rem); }
   .nachalo { text-decoration: none; margin-inline-end: auto; }
   .nav { display: flex; align-items: center; gap: clamp(1rem, 1.7vw, 2rem); }
-  .nav a { position: relative; text-decoration: none; font-weight: 500; font-size: 1rem; padding-block: 0.6rem; }
-  .nav a::after { content: ''; position: absolute; left: -2px; right: -4px; bottom: 0.15rem; height: 6px; background: var(--dab); mask: var(--liniya); clip-path: inset(0 100% 0 0); transition: clip-path 0.35s var(--ease); }
-  .nav a:hover::after, .nav a[aria-current]::after { clip-path: inset(0); }
+  .nav :is(a, summary) { position: relative; text-decoration: none; font-weight: 500; font-size: 1rem; padding-block: 0.6rem; white-space: nowrap; }
+  .nav :is(a, summary)::after { content: ''; position: absolute; left: -2px; right: -4px; bottom: 0.15rem; height: 6px; background: var(--dab); mask: var(--liniya); clip-path: inset(0 100% 0 0); transition: clip-path 0.35s var(--ease); }
+  .nav :is(a, summary):hover::after, .nav a[aria-current]::after, .nav .tuk::after { clip-path: inset(0); }
+  summary { cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary :global(.ikona) { transition: rotate 0.25s var(--ease); }
+  details[open] > summary :global(.ikona) { rotate: 180deg; }
+  .padashto { position: relative; }
+  .padashto summary { display: flex; align-items: center; gap: 0.3rem; }
+  .padashto ul { position: absolute; top: calc(100% + 0.35rem); left: -1.25rem; min-width: 13rem; padding: 0.6rem 1.25rem; background: var(--krem); border: 1.5px solid var(--grafit); border-radius: 3px; }
+  /* Мостче между думата и списъка: мишката да не го затваря по пътя */
+  .padashto ul::before { content: ''; position: absolute; inset: -0.6rem 0 100%; }
+  .padashto li a { display: inline-block; }
   .buton { min-height: 2.75rem; padding: 0.45rem 1.25rem; }
   .telefon { text-decoration: none; }
   .telefon:hover { text-decoration: underline; }
@@ -52,13 +75,13 @@ const current = (page?: string) => (page && path.startsWith(page) ? 'true' : und
   .slushalka :global(svg) { transition: rotate 0.3s var(--ease); }
   .slushalka:hover :global(svg) { rotate: -12deg; }
   .burger { display: none; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; margin-inline-end: -0.6rem; padding: 0; border: 0; background: none; cursor: pointer; }
-  @media (max-width: 1179.98px) {
+  @media (max-width: 1039.98px) {
     .nav { display: none; }
     .burger { display: inline-flex; }
   }
   /* Без JavaScript менюто не се отваря: води към страниците в долния край */
   .bez-skript { display: none; padding-block: 0.6rem; font-weight: 600; }
-  @media (max-width: 1179.98px) and (scripting: none) {
+  @media (max-width: 1039.98px) and (scripting: none) {
     .burger { display: none; }
     .bez-skript { display: block; }
   }
@@ -79,7 +102,11 @@ const current = (page?: string) => (page && path.startsWith(page) ? 'true' : und
   .menyu::backdrop { background: rgb(59 51 44 / 0.45); }
   .menyu-gore { display: flex; justify-content: space-between; align-items: center; height: var(--hedar); }
   .menyu nav { padding-block: 1.25rem; }
-  .golyama { display: block; padding-block: 0.55rem; font-family: var(--zaglavie); font-size: 1.625rem; font-weight: 500; text-decoration: none; }
+  .golyama { display: block; padding-block: 0.55rem; font-family: var(--zaglavie); font-size: var(--t-zm); font-weight: 500; text-decoration: none; }
+  .mebeli summary { display: flex; align-items: center; justify-content: space-between; }
+  .mebeli ul { margin: 0.1rem 0 0.6rem; padding-left: 1rem; border-left: 1.5px solid var(--dab); }
+  .mebeli li a { display: block; padding-block: 0.6rem; font-size: 1.125rem; text-decoration: none; }
+  .mebeli li a[aria-current] { font-weight: 600; }
   .menyu-dolu { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; }
-  .menyu-tel { display: inline-flex; gap: 0.6rem; align-items: center; font-size: 1.25rem; padding-block: 0.6rem; }
+  .menyu-tel { display: inline-flex; gap: 0.6rem; align-items: center; font-size: var(--t-m); padding-block: 0.6rem; }
 </style>

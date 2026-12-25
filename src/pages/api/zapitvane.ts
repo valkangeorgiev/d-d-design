@@ -84,5 +84,5 @@ function page(body: Otgovor): string {
     : body.rezultat === 'demo' ? ['Демо версия', 'Запитването не е изпратено.']
     : body.rezultat === 'greshki' ? ['Нещо липсва', Object.values(body.greshki).join(' ')]
     : ['Запитването не е изпратено', body.saobshtenie];
-  return `<!doctype html><html lang="bg"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><title>${title}</title><body style="margin:0;padding:12vh 6vw;background:#f6f0e6;color:#3b332c;font:1.125rem/1.6 system-ui,sans-serif"><h1>${title}</h1><p>${text}</p><p><a href="/kontakti/#zapitvane" style="color:inherit">Обратно към формуляра</a></p></body></html>`;
+  return `<!doctype html><html lang="bg"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><title>${title}</title><body style="margin:0;padding:12vh 6vw;background:#f6f0e6;color:#3b332c;font:1.125rem/1.6 system-ui,sans-serif"><h1>${title}</h1><p>${text}</p><p><a href="/za-nas/#zapitvane" style="color:inherit">Обратно към формуляра</a></p></body></html>`;
 }

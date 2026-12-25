@@ -21,6 +21,9 @@ interface Firma {
   /** Едно изречение без точка накрая. Стои в долния край на сайта. */
   slogan: string;
   oblast: string;
+  /** Показват се с „над“ или „+“. Правят впечатление, затова трябва да са верни. */
+  godini: number;
+  proekti: number;
   telefon: Stoynost;
   imeyl: Stoynost;
   grad: Stoynost;
@@ -38,6 +41,8 @@ export const firma: Firma = {
   ime: 'D&D Design',
   slogan: 'Интериорни решения за дома и офиса',
   oblast: 'Хасково',
+  godini: 25,
+  proekti: 100,
 
   telefon: primer('+359 88 000 0000'),
   imeyl: 'design.d.d25@gmail.com',

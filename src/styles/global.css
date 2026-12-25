@@ -31,10 +31,15 @@
   --raka: 'Bad Script', 'Segoe Print', cursive;
   --tsifri: 'DD Tsifri', var(--raka);
 
-  --t-xl: clamp(2.25rem, 1.45rem + 3.1vw, 4.1rem);
-  --t-l: clamp(1.5rem, 1.2rem + 1.2vw, 2.125rem);
-  --t-m: clamp(1.1875rem, 1.1rem + 0.4vw, 1.375rem);
-  --t-zm: clamp(1.5rem, 1.38rem + 0.45vw, 1.75rem);
+  /* Размери на текста, от телефон до компютър. Друг размер се слага само за надписи върху чертеж */
+  --t-xl: clamp(2.5rem, 1.99rem + 2.1vw, 3.875rem);    /* 40–62: заглавие на страница */
+  --t-h2: clamp(2rem, 1.675rem + 1.34vw, 2.875rem);    /* 32–46: заглавие на секция */
+  --t-izrech: clamp(1.625rem, 1.3rem + 1.34vw, 2.5rem); /* 26–40: едно важно изречение */
+  --t-l: clamp(1.5rem, 1.314rem + 0.77vw, 2rem);       /* 24–32: подзаглавие */
+  --t-zm: 1.5rem;                                      /* 24: малко ръкописно заглавие */
+  --t-m: 1.25rem;                                      /* 20: малко заглавие с обикновен шрифт */
+  --t-uvod: 1.125rem;                                  /* 18: текст под заглавие */
+  --t-drebno: 0.875rem;                                /* 14: бележки. Обикновеният текст е 1rem, 16 */
 
   --pole: clamp(1.25rem, 4.6vw, 6rem);
   --shirina: 112rem;
@@ -46,14 +51,14 @@
 *, *::before, *::after { box-sizing: border-box; }
 /* На големите монитори всичко расте заедно с екрана, вместо да се разтяга */
 html { font-size: clamp(100%, 0.59rem + 0.366vw, 137.5%); -webkit-text-size-adjust: 100%; scroll-padding-block: calc(var(--hedar) + 1rem) 1rem; }
-body { margin: 0; background: var(--krem); color: var(--grafit); font: 400 1.0625rem/1.62 var(--tekst); overflow-x: clip; font-kerning: normal; accent-color: var(--grafit); caret-color: var(--grafit); }
+body { margin: 0; background: var(--krem); color: var(--grafit); font: 400 1rem/1.6 var(--tekst); overflow-x: clip; font-kerning: normal; accent-color: var(--grafit); caret-color: var(--grafit); }
 h1, h2, h3, p, ul, ol, dl, dd, figure, blockquote { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
 img, video, svg, canvas { display: block; max-width: 100%; }
 img, video { height: auto; }
 /* Заглавията са ръкописни, без въпросите (Vaprosi) и долната част (Futar). Шрифтът е тънък и дребен, затова малките са по-едри от околния текст (--t-zm) */
 h1, h2, h3, dt { font-family: var(--raka); font-weight: 400; line-height: 1.24; letter-spacing: 0; text-wrap: balance; -webkit-text-stroke: 0.011em currentColor; }
-h2 { font-size: var(--t-xl); }
+h2 { font-size: var(--t-h2); }
 h3, dt { font-size: var(--t-zm); -webkit-text-stroke-width: 0.018em; }
 p { text-wrap: pretty; }
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.22em; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
@@ -121,8 +126,8 @@ main > .tamno { position: relative; }
   .js .merka.visochina[data-risuva]::before { clip-path: inset(0 0 100% 0); }
   .js .merka[data-risuva].narisuvana::before { clip-path: inset(0); }
 }
-.uvod { max-width: 38rem; margin-top: 1.1rem; font-size: var(--t-m); line-height: 1.5; }
-.belezhka { font-family: var(--raka); font-size: 1.3125rem; line-height: 1.35; -webkit-text-stroke: 0.25px currentColor; }
+.uvod { max-width: 38rem; margin-top: 1.1rem; font-size: var(--t-uvod); line-height: 1.6; }
+.belezhka { font-family: var(--raka); font-size: var(--t-m); line-height: 1.35; -webkit-text-stroke: 0.25px currentColor; }
 .vizualno-skrito { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .buton { display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 3.25rem; padding: 0.7rem 1.6rem; position: relative; isolation: isolate; border: 0; background: none; color: var(--fon); font-weight: 600; text-decoration: none; line-height: 1.25; cursor: pointer; transition: color 0.3s; }

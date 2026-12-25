@@ -32,6 +32,8 @@ export const site = {
   name: firma.ime,
   slogan: firma.slogan,
   region: firma.oblast,
+  years: firma.godini,
+  projects: firma.proekti,
   /** Име, ЕИК и адрес от регистъра, или null, докато не са попълнени */
   legal,
   phone,

@@ -1,5 +1,5 @@
 /** „Начертайте мебелите си“: изборът отдясно променя чертежа, а бутонът го слага във формуляра. */
-import { DESENI, describeSize, describeSketch, FORMI, formsOf, initialSketch, MEBELI, NAY_MNOGO, parseSketch, serializeSketch, wallsOf, type Desen, type Forma, type Skitsa, type VidMebel } from '@/lib/skitsa';
+import { DESENI, describeSize, describeSketch, FORMI, formsOf, initialSketch, MEBELI, NAY_MNOGO, parseSketch, serializeSketch, wallsOf, zonesOf, type Desen, type Forma, type Skitsa, type VidMebel } from '@/lib/skitsa';
 import { drawSketch } from '@/lib/skitsaChertezh';
 
 const SVG = 'http://www.w3.org/2000/svg';
@@ -30,6 +30,8 @@ function setup(section: HTMLElement): void {
   }
   const items: Mebel[] = (restore() ?? [initialSketch('uglova')]).map(withId);
   let active = items[0]!;
+  /** Частта от мебелта, която палитрата оцветява */
+  let part = 0;
   const typeOf = (m: Skitsa): VidMebel => FORMI[m.forma].mebel;
   const nameOf = (m: Mebel) => MEBELI[typeOf(m)].ime;
 
@@ -101,10 +103,10 @@ function setup(section: HTMLElement): void {
     oldGroups.forEach(fadeOut);
   }
 
-  const swatch = (mebel: VidMebel, zone: number, desen: Desen | null) => section.querySelector<HTMLInputElement>(`[name="skitsa-tsvyat-${mebel}-${zone}"][value="${desen ?? ''}"]`)!;
+  const swatch = (desen: Desen | null) => find<HTMLInputElement>(`[name="skitsa-material"][value="${desen ?? ''}"]`);
   function paint(item: Mebel, group: SVGGElement) {
     item.deseni.forEach((desen, zone) => {
-      const { ton, sharkaZa } = swatch(typeOf(item), zone, desen).dataset;
+      const { ton, sharkaZa } = swatch(desen).dataset;
       // Шарката се тегли чак когато някой я избере
       if (sharkaZa) for (const image of sheet.querySelectorAll<SVGImageElement>(`[id^="desen-${sharkaZa}-"] image:not([href])`)) image.setAttribute('href', image.dataset.sharka!);
       for (const side of ['x', 'y', 'z']) {
@@ -118,7 +120,7 @@ function setup(section: HTMLElement): void {
   /** Полетата отдясно показват избраната мебел. */
   function showControls() {
     const mebel = typeOf(active);
-    for (const part of section.querySelectorAll<HTMLElement>('[data-za]')) part.hidden = part.dataset.za !== mebel;
+    for (const block of section.querySelectorAll<HTMLElement>('[data-za]')) block.hidden = block.dataset.za !== mebel;
     for (const group of section.querySelectorAll<HTMLElement>('[data-steni]')) group.hidden = group.dataset.steni !== active.forma;
     find<HTMLInputElement>(`[name="skitsa-forma-${mebel}"][value="${active.forma}"]`).checked = true;
     walls.get(active.forma)!.forEach(({ slider, number }, i) => {
@@ -127,11 +129,18 @@ function setup(section: HTMLElement): void {
       if (number !== document.activeElement) number.value = value;
       if (slider !== document.activeElement) slider.value = value;
     });
-    active.deseni.forEach((desen, zone) => {
-      const input = swatch(mebel, zone, desen);
-      input.checked = true;
-      input.closest('[data-zona]')!.querySelector('[data-izbran]')!.textContent = desen ? DESENI[desen] : 'още не знам';
+    section.querySelectorAll<HTMLInputElement>(`[name="skitsa-chast-${mebel}"]`).forEach((input, zone) => {
+      const desen = active.deseni[zone]!;
+      const mark = input.parentElement!.querySelector<HTMLElement>('[data-chast-mostra]')!;
+      input.checked = zone === part;
+      mark.textContent = desen ? '' : '?';
+      mark.style.backgroundColor = swatch(desen).dataset.ton ?? '';
+      mark.style.backgroundImage = desen ? `url("${swatch(desen).parentElement!.querySelector('img')!.src}")` : '';
     });
+    const chosen = active.deseni[part]!;
+    swatch(chosen).checked = true;
+    find<HTMLElement>('[data-chast-ime]').textContent = zonesOf(active.forma)[part]!;
+    find<HTMLElement>('[data-izbran]').textContent = chosen ? DESENI[chosen] : 'още не знам';
   }
   /** Отворен ли е изборът на мебел и за какво: нова до другите, вместо отворената или след изтриване на единствената */
   let choosing: 'nova' | 'vmesto' | 'prazno' | null = null;
@@ -213,6 +222,7 @@ function setup(section: HTMLElement): void {
     if (ready) try { sessionStorage.setItem(STORE, serializeSketch(items)); } catch { /* Без хранилище скицата просто не се помни */ }
   }
   function select(item: Mebel) {
+    if (typeOf(item) !== typeOf(active)) part = 0;
     active = item;
     choosing = null;
     showTabs();
@@ -254,9 +264,11 @@ function setup(section: HTMLElement): void {
   });
   section.addEventListener('change', ({ target }) => {
     if (!(target instanceof HTMLInputElement) || target.type !== 'radio') return;
-    const zone = target.closest<HTMLElement>('[data-zona]');
-    if (zone) {
-      active.deseni[Number(zone.dataset.zona)] = (target.value || null) as Desen | null;
+    if (target.hasAttribute('data-chast')) {
+      part = Number(target.value);
+      showControls();
+    } else if (target.closest('[data-palitra]')) {
+      active.deseni[part] = (target.value || null) as Desen | null;
       refresh();
     } else changeForm(target.value as Forma);
   });

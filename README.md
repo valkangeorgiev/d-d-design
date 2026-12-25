@@ -16,6 +16,7 @@
 | въпроси и отговори | `src/data/vaprosi.ts` |
 | петте стъпки „Как работим“ | `src/data/stapki.ts` |
 | текстовете на страниците Кухни, Гардероби… | `src/data/kategorii-tekst.ts` |
+| текстът на „За нас“ | `src/pages/za-nas.astro` |
 | мострите | `src/data/materiali.yaml` и `src/assets/mostri/` |
 
 ## Как се добавя нов проект

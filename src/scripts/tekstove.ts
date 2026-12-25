@@ -3,8 +3,9 @@
  * останалото с леко издигане. Скрива се само това, което още е под екрана, затова нищо не премигва,
  * а без скрипт всичко си е видимо.
  */
-const TEXT = 'main :is(h2, h3, p, dt, dd, figcaption, blockquote, .ime, .mostri li, .prigotvi li)';
-const SKIP = 'form, dialog, details, .izbori, .pravna, [role="status"], .vizualno-skrito, [data-hero], [data-nad]';
+// Мострите не чакат: празно квадратче изглежда като липсваща снимка
+const TEXT = 'main :is(h2, h3, p, dt, dd, figcaption, blockquote, .ime, .prigotvi li)';
+const SKIP = 'form, dialog, details, .mostri, .izbori, .pravna, [role="status"], .vizualno-skrito, [data-hero], [data-nad]';
 
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const all = [...document.querySelectorAll<HTMLElement>(TEXT)].filter((el) => !el.closest(SKIP) && !el.parentElement!.closest(TEXT));

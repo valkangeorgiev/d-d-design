@@ -4,30 +4,50 @@
  */
 export interface Stena { ime: string; min: number; max: number; nachalo: number }
 
-/** Мострите в скицата: редът от src/data/materiali.yaml и името му, както стои в изречение. */
+/**
+ * Всички материали от src/data/materiali.yaml: редът там и името с кода, както стоят в изречение.
+ * Списъкът е отделен, за да не тегли браузърът целия файл. При разлика между двата билдът спира и казва коя е.
+ */
 export const DESENI = {
+  'maslo-oreh': 'орех с масло',
+  'kantri-med-7752': 'кънтри мед 7752',
+  'k087-dark-rockford-hickory': 'Dark Rockford Hickory K087',
+  'k689-natural-canella': 'Natural Canella K689',
+  '6692-alpiyski-kesten': 'алпийски кестен 6692',
+  '6660-dab-delano': 'дъб Делано 6660',
+  '7785-dab-taros': 'дъб Тарос 7785',
   'dab-royal': 'дъб Роял',
-  'kantri-med-7752': 'кънтри мед',
-  '6660-dab-delano': 'дъб Делано',
-  'membrana-byal-mat': 'мембрана бял мат',
-  'agt-krem-mat': 'AGT крем мат',
-  'svetlo-sivo-supramat': 'светло сиво мат Supramat',
-  '7743d-tamno-siv-beton': 'тъмно сив бетон',
+  'rosi-6650': 'ROSI 6650',
+  '6681-mramor-kalkuta': 'мрамор Калкута 6681',
   'svetlo-siv-marbal-glants': 'светло сив марбъл гланц',
+  'k367-cream-navona': 'Cream Navona K367',
+  '7743d-tamno-siv-beton': 'тъмно сив бетон 7743D',
+  'k217-white-andromeda': 'White Andromeda K217',
+  'rosi-3029a': 'ROSI 3029A',
+  'k097-dusk-blue': 'Dusk Blue K097',
+  'agt-3015a': 'AGT 3015A',
+  'tsvyat-po-ral': 'цвят по RAL',
+  '9014-krem': 'крем 9014',
+  'agt-krem-mat': 'AGT крем мат',
+  'k7045-hg-satin': 'HG Satin K7045',
+  'byal-mat': 'бял мат',
+  'byal-glants': 'бял гланц',
+  'membrana-byal-mat': 'мембрана бял мат',
+  '7760-edelvais': 'еделвайс 7760',
+  '399-studio-sivo': 'студио сиво 399',
+  'svetlo-sivo-supramat': 'светло сиво мат Supramat',
+  'granitno-sivo-supramat': 'гранитно сиво мат Supramat',
+  'agt-6022': 'AGT 6022',
 } as const;
 export type Desen = keyof typeof DESENI;
 
-const FASADI = ['membrana-byal-mat', 'agt-krem-mat', 'svetlo-sivo-supramat', '7743d-tamno-siv-beton', 'dab-royal', 'kantri-med-7752'] as const;
-const PLOTOVE = ['dab-royal', 'kantri-med-7752', '6660-dab-delano', '7743d-tamno-siv-beton', 'svetlo-siv-marbal-glants', 'membrana-byal-mat'] as const;
-
-/** Всяка част от мебелта, която се избира с отделен цвят. Редът е редът в записа и в описанието. */
-export interface Zona { ime: string; deseni: readonly Desen[] }
-interface Mebel { ime: string; nuzhda: string; zoni: readonly Zona[] }
+/** zoni: частите от мебелта, които се избират с отделен материал. Редът е редът в записа и в описанието. */
+interface Mebel { ime: string; nuzhda: string; zoni: readonly string[] }
 export const MEBELI = {
-  kuhnya: { ime: 'Кухня', nuzhda: 'Кухня', zoni: [{ ime: 'Долен ред', deseni: FASADI }, { ime: 'Горен ред', deseni: FASADI }, { ime: 'Плот', deseni: PLOTOVE }] },
-  garderob: { ime: 'Гардероб', nuzhda: 'Гардероб', zoni: [{ ime: 'Вратички', deseni: FASADI }, { ime: 'Корпус', deseni: PLOTOVE }] },
-  tv: { ime: 'ТВ секция', nuzhda: 'ТВ секция', zoni: [{ ime: 'Вратички', deseni: FASADI }, { ime: 'Плот и детайли', deseni: PLOTOVE }] },
-  detska: { ime: 'Детска стая', nuzhda: 'Спалня или детска стая', zoni: [{ ime: 'Вратички', deseni: FASADI }, { ime: 'Плот и детайли', deseni: PLOTOVE }] },
+  kuhnya: { ime: 'Кухня', nuzhda: 'Кухня', zoni: ['Долен ред', 'Горен ред', 'Плот'] },
+  garderob: { ime: 'Гардероб', nuzhda: 'Гардероб', zoni: ['Вратички', 'Корпус'] },
+  tv: { ime: 'ТВ секция', nuzhda: 'ТВ секция', zoni: ['Вратички', 'Плот и детайли'] },
+  detska: { ime: 'Детска стая', nuzhda: 'Спалня или детска стая', zoni: ['Вратички', 'Плот и детайли'] },
 } as const satisfies Record<string, Mebel>;
 export type VidMebel = keyof typeof MEBELI;
 
@@ -75,7 +95,7 @@ export const NAY_MNOGO = 3;
 
 export const formsOf = (mebel: VidMebel) => (Object.keys(FORMI) as Forma[]).filter((f) => FORMI[f].mebel === mebel);
 export const wallsOf = (forma: Forma): readonly Stena[] => FORMI[forma].steni;
-export const zonesOf = (forma: Forma): readonly Zona[] => MEBELI[FORMI[forma].mebel].zoni;
+export const zonesOf = (forma: Forma): readonly string[] => MEBELI[FORMI[forma].mebel].zoni;
 export const initialSketch = (forma: Forma): Skitsa => ({ forma, razmeri: wallsOf(forma).map((s) => s.nachalo), deseni: zonesOf(forma).map(() => null) });
 
 const NE_ZNAM = 'ne-znam';
@@ -95,9 +115,8 @@ function parseOne(zapis: string): Skitsa | null {
   const steni = wallsOf(forma);
   const razmeri = sizes.split('x').map(Number);
   if (razmeri.length !== steni.length || razmeri.some((r, i) => r < steni[i]!.min || r > steni[i]!.max)) return null;
-  const zoni = zonesOf(forma);
   const izbrani = finishes.split(',');
-  if (izbrani.length !== zoni.length || izbrani.some((d, i) => d !== NE_ZNAM && !(zoni[i]!.deseni as readonly string[]).includes(d))) return null;
+  if (izbrani.length !== zonesOf(forma).length || izbrani.some((d) => d !== NE_ZNAM && !Object.hasOwn(DESENI, d))) return null;
   return { forma, razmeri, deseni: izbrani.map((d) => (d === NE_ZNAM ? null : (d as Desen))) };
 }
 
@@ -112,7 +131,7 @@ export function describeSize({ forma, razmeri }: Skitsa): string {
 }
 /** „долен ред: дъб Роял, плот: тъмно сив бетон“. Неизбраното не се споменава. */
 export function describeFinishes({ forma, deseni }: Skitsa): string {
-  const izbrani = zonesOf(forma).flatMap(({ ime }, i) => (deseni[i] ? [`${ime[0]!.toLowerCase()}${ime.slice(1)}: ${DESENI[deseni[i]]}`] : []));
+  const izbrani = zonesOf(forma).flatMap((ime, i) => (deseni[i] ? [`${ime[0]!.toLowerCase()}${ime.slice(1)}: ${DESENI[deseni[i]]}`] : []));
   return izbrani.join('; ') || 'цветовете още не са избрани';
 }
 export const describeSketch = (mebel: Skitsa) => `${describeSize(mebel)} (${describeFinishes(mebel)})`;

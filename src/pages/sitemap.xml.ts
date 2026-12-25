@@ -9,7 +9,7 @@ export const GET: APIRoute = ({ site }) => {
     '/proekti/',
     ...proekti.map((p) => p.href),
     '/kak-rabotim/',
-    '/kontakti/',
+    '/za-nas/',
     '/poveritelnost/',
     '/biskvitki/',
   ];

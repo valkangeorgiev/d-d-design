@@ -1,8 +1,7 @@
 ---
 import Ime from '../Ime.astro';
 import Risunka from '../Risunka.astro';
-/** Броят се потвърждава от фирмата, вижте docs/pred-puskane.md */
-const PROEKTI = 100;
+import { site } from '@/lib/site';
 const fakti = [
   { risunka: 'tseh', ime: 'Собствен цех', tekst: 'Мебелите се правят при нас, по размерите от вашия дом.' },
   { risunka: 'proekt', ime: '3D проект преди изработка', tekst: 'Виждате ги с вашите цветове, докато още може да се променят.' },
@@ -16,7 +15,7 @@ const fakti = [
     <li>
       <Risunka ime="gotovi" class="r" />
       <div>
-        <h3><span class="vizualno-skrito">{PROEKTI}+ </span><span class="broy" aria-hidden="true"><span data-broy={PROEKTI}>{PROEKTI}</span><span class="plyus">+</span></span> реализирани проекта</h3>
+        <h3><span class="vizualno-skrito">{site.projects}+ </span><span class="broy" aria-hidden="true"><span data-broy={site.projects}>{site.projects}</span><span class="plyus">+</span></span> реализирани проекта</h3>
         <p>Кухни, гардероби и мебели за целия дом.</p>
       </div>
     </li>
@@ -64,7 +63,7 @@ const fakti = [
   li::before, li:last-child::after { content: ''; position: absolute; top: -0.65rem; left: 0; width: 1.5px; height: 1.2rem; background: var(--dab); rotate: 38deg; }
   li:last-child::after { left: auto; right: 0; }
   li :global(.r) { flex: none; width: clamp(5rem, 7.5vw, 8rem); }
-  .broy { display: block; margin-bottom: 0.08em; font-family: var(--tsifri); font-size: 1.4em; line-height: 1.1; }
+  .broy { display: block; margin-bottom: 0.08em; font-family: var(--tsifri); font-size: clamp(2.125rem, 1.94rem + 0.77vw, 2.625rem); line-height: 1.1; }
   .plyus { margin-left: 0.04em; transition: opacity 0.4s ease-out; }
   p { margin-top: 0.3rem; font-size: 1rem; line-height: 1.5; max-width: 19rem; }
   @media (max-width: 1799.98px) { li { flex-direction: column; align-items: flex-start; } }

@@ -36,7 +36,7 @@ const { broy, posledna, zaglavie, href, buton, nivo: Zaglavie = 'h3' } = Astro.p
   .nad { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 1.5rem; padding: clamp(2rem, 5vw, 5.5rem) max(var(--pole), calc((100% - var(--shirina)) / 2)); background: none; }
   /* Потъмняването е върху самата снимка, за да расте с нея */
   .vatre::after { content: ''; position: absolute; inset: 0; opacity: var(--nad, 1); background: linear-gradient(to top, rgb(59 51 44 / 0.88), rgb(59 51 44 / 0.5) 38%, rgb(59 51 44 / 0) 72%); }
-  .nad :is(h2, h3) { max-width: 16ch; font-size: clamp(2.5rem, 5.4vw, 6.5rem); line-height: 1.15; }
+  .nad :is(h2, h3) { max-width: 16ch; font-size: var(--t-xl); line-height: 1.15; }
 
   @media (min-width: 900px) {
     /* Средната колона е по-ниско, последната снимка продължава нея */
@@ -49,11 +49,10 @@ const { broy, posledna, zaglavie, href, buton, nivo: Zaglavie = 'h3' } = Astro.p
     .mozayka { --mezhdu: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 1rem; }
     .mozayka > :global(li:not(.posledna) .ramka img) { aspect-ratio: 4 / 5; }
     .mozayka > :global(li:nth-child(even):not(.posledna)) { margin-top: 35%; margin-bottom: -35%; }
-    .mozayka > :global(li :is(h2, h3)) { font-size: 1.375rem; }
+    .mozayka > :global(li :is(h2, h3)) { font-size: var(--t-m); }
     .mozayka > :global(li .proekt > p) { display: none; }
     .posledna { margin-top: 4.5rem; }
     .nad { padding-bottom: 2rem; }
-    .nad :is(h2, h3) { font-size: clamp(2rem, 9vw, 3.25rem); }
   }
   @media (prefers-reduced-motion: no-preference) {
     /* Мястото за порастването е запазено от самото начало, за да не подскача страницата */
