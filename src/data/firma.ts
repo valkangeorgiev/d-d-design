@@ -28,6 +28,10 @@ interface Firma {
   imeyl: Stoynost;
   grad: Stoynost;
   rabotnoVreme: Stoynost;
+  /** До колко време се обаждате на оставил запитване. Довършва „Ще ви се обадим …“ */
+  obazhdane: Stoynost;
+  /** Марките плоскости, с които работите */
+  ploskosti: Stoynost[];
   facebook: Stoynost;
   instagram: Stoynost;
   domeyn: Stoynost;
@@ -42,12 +46,15 @@ export const firma: Firma = {
   slogan: 'Интериорни решения за дома и офиса',
   oblast: 'Хасково',
   godini: 25,
-  proekti: 100,
+  proekti: 350,
 
   telefon: primer('+359 88 000 0000'),
   imeyl: 'design.d.d25@gmail.com',
   grad: primer('Хасково'),
   rabotnoVreme: primer('Пон–Пет 9:00–18:00'),
+  obazhdane: 'до един работен ден',
+  // AGT е от вашите карти с цветове. Kronospan е предположение по кодовете (K087, K689…)
+  ploskosti: ['AGT', primer('Kronospan')],
   facebook: primer('#'),
   instagram: primer('#'),
 

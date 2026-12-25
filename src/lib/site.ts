@@ -40,6 +40,9 @@ export const site = {
   phoneHref: `tel:${dial}`,
   email: visible(firma.imeyl),
   hours,
+  /** Празно, докато срокът за обаждане не е потвърден */
+  callback: visible(firma.obazhdane),
+  brands: firma.ploskosti.map((v) => ({ name: visible(v), sample: isSample(v) })).filter((b) => b.name !== null),
   /** Град и работно време на един ред */
   kadeIKoga: [city, hours].filter(Boolean).join(', '),
   facebook: visible(firma.facebook),

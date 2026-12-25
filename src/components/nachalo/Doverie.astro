@@ -2,6 +2,10 @@
 import Ime from '../Ime.astro';
 import Risunka from '../Risunka.astro';
 import { site } from '@/lib/site';
+const chisla = [
+  { risunka: 'izrabotka', broy: site.years, ime: 'години опит', tekst: 'Правим мебели по поръчка за дома и за офиса.' },
+  { risunka: 'gotovi', broy: site.projects, ime: 'реализирани проекта', tekst: 'Кухни, гардероби и мебели за целия дом.' },
+] as const;
 const fakti = [
   { risunka: 'tseh', ime: 'Собствен цех', tekst: 'Мебелите се правят при нас, по размерите от вашия дом.' },
   { risunka: 'proekt', ime: '3D проект преди изработка', tekst: 'Виждате ги с вашите цветове, докато още може да се променят.' },
@@ -12,13 +16,15 @@ const fakti = [
 <section class="doverie obvivka" aria-labelledby="doverie">
   <h2 id="doverie" class="vizualno-skrito">Какво получавате при нас</h2>
   <ul>
-    <li>
-      <Risunka ime="gotovi" class="r" />
-      <div>
-        <h3><span class="vizualno-skrito">{site.projects}+ </span><span class="broy" aria-hidden="true"><span data-broy={site.projects}>{site.projects}</span><span class="plyus">+</span></span> реализирани проекта</h3>
-        <p>Кухни, гардероби и мебели за целия дом.</p>
-      </div>
-    </li>
+    {chisla.map((c) => (
+      <li>
+        <Risunka ime={c.risunka} class="r" />
+        <div>
+          <h3><span class="vizualno-skrito">{c.broy}+ </span><span class="broy" aria-hidden="true"><span data-broy={c.broy}>{c.broy}</span><span class="plyus">+</span></span> {c.ime}</h3>
+          <p>{c.tekst}</p>
+        </div>
+      </li>
+    ))}
     {fakti.map((f) => (
       <li>
         <Risunka ime={f.risunka} class="r" />
@@ -29,11 +35,10 @@ const fakti = [
 </section>
 
 <script>
-  // Числото тръгва от 0, щом се покаже, заедно с рисунката до него. Без скрипт стои крайното
-  const el = document.querySelector<HTMLElement>('[data-broy]');
-  if (el && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  // Числата тръгват от 0, щом се покажат, заедно с рисунката до тях. Без скрипт стоят крайните
+  const LASTS = 1800;
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) for (const el of document.querySelectorAll<HTMLElement>('[data-broy]')) {
     const end = Number(el.dataset.broy);
-    const LASTS = 1800;
     const plus = el.nextElementSibling as HTMLElement;
     el.textContent = '0';
     plus.style.opacity = '0';
@@ -56,8 +61,8 @@ const fakti = [
 
 <style>
   .doverie { padding-block: clamp(1.5rem, 3vw, 3rem) 0; }
-  ul { display: grid; grid-template-columns: repeat(4, 1fr); }
-  li { position: relative; display: flex; align-items: center; gap: 1.25rem; padding: 1.75rem clamp(1rem, 2vw, 2.25rem) 0; border-top: 1.5px solid var(--dab); }
+  ul { display: grid; grid-template-columns: repeat(5, 1fr); }
+  li { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 1.25rem; padding: 1.75rem clamp(1rem, 2vw, 2.25rem) 0; border-top: 1.5px solid var(--dab); }
   li:first-child { padding-left: 0; }
   /* Размерна линия: засечка в началото на всеки факт и в края */
   li::before, li:last-child::after { content: ''; position: absolute; top: -0.65rem; left: 0; width: 1.5px; height: 1.2rem; background: var(--dab); rotate: 38deg; }
@@ -66,16 +71,16 @@ const fakti = [
   .broy { display: block; margin-bottom: 0.08em; font-family: var(--tsifri); font-size: clamp(2.125rem, 1.94rem + 0.77vw, 2.625rem); line-height: 1.1; }
   .plyus { margin-left: 0.04em; transition: opacity 0.4s ease-out; }
   p { margin-top: 0.3rem; font-size: 1rem; line-height: 1.5; max-width: 19rem; }
-  @media (max-width: 1799.98px) { li { flex-direction: column; align-items: flex-start; } }
-  @media (max-width: 1099.98px) {
-    ul { grid-template-columns: repeat(2, 1fr); row-gap: 2.25rem; }
-    li { flex-direction: row; align-items: center; }
-    li:nth-child(odd) { padding-left: 0; }
+  /* Двете числа са на първия ред, трите факта под тях */
+  @media (max-width: 1399.98px) {
+    ul { grid-template-columns: repeat(6, 1fr); row-gap: 2.25rem; }
+    li { grid-column: span 2; }
+    li:nth-child(-n + 2) { grid-column: span 3; flex-direction: row; align-items: center; }
+    li:nth-child(3) { padding-left: 0; }
   }
   @media (max-width: 700px) {
-    ul { grid-template-columns: 1fr; border-left: 1.5px solid var(--dab); }
-    ul { row-gap: 0; }
-    li, li:nth-child(odd) { border: 0; padding: 0.9rem 0 0.9rem 1.25rem; }
+    ul { grid-template-columns: 1fr; row-gap: 0; border-left: 1.5px solid var(--dab); }
+    li:nth-child(n) { grid-column: auto; flex-direction: row; align-items: center; border: 0; padding: 0.9rem 0 0.9rem 1.25rem; }
     li::before { left: -0.1rem; top: 0.1rem; rotate: 52deg; }
     li:last-child::after { right: auto; left: -0.1rem; top: auto; bottom: 0; rotate: 52deg; }
     li :global(.r) { width: 4.75rem; }

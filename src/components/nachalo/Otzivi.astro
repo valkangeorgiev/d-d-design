@@ -1,4 +1,5 @@
 ---
+import Etiket from '../Etiket.astro';
 import Lenta from '../Lenta.astro';
 import { otzivi } from '@/data/otzivi';
 import { site } from '@/lib/site';
@@ -10,7 +11,7 @@ const hasSamples = shown.some((o) => o.primeren);
 
 {shown.length > 0 && (
   <Lenta id="otzivi" zaglavie="Какво казват клиентите" kakvo="отзиви" fokus class="otzivi">
-    {hasSamples && <p class="etiket" slot="do-zaglavieto">Примерни отзиви</p>}
+    {hasSamples && <p slot="do-zaglavieto"><Etiket>Примерни отзиви</Etiket></p>}
     {shown.map((o) => (
       <li class="otziv">
         <figure data-ramka>
@@ -23,7 +24,6 @@ const hasSamples = shown.some((o) => o.primeren);
 )}
 
 <style>
-  .etiket { padding: 0.15rem 0.7rem; border: 1.5px solid var(--dab); border-radius: 3px; font-size: var(--t-drebno); font-weight: 600; }
   :global(section.otzivi ul.lenta) { align-items: stretch; }
   /* Под отзивите веднага идва чертата с молива, втора линия е излишна */
   :global(section.otzivi div.hod.hod) { display: none; }

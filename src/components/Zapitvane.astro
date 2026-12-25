@@ -2,7 +2,9 @@
 import Chertezh from './Chertezh.astro';
 import Ikona from './Ikona.astro';
 import Merka from './Merka.astro';
+import Otmetka from './Otmetka.astro';
 import { site } from '@/lib/site';
+import { konsultatsiya } from '@/data/obeshtaniya';
 import { LIMITS, NUZHDI } from '@/lib/zapitvane';
 interface Props { zaglavie?: string; uvod?: string; nuzhda?: (typeof NUZHDI)[number]; proekt?: string; nivo?: 'h1' | 'h2'; chertezh?: 'zamervane' }
 const {
@@ -13,6 +15,7 @@ const {
   nivo: Zaglavie = 'h2',
   chertezh,
 } = Astro.props;
+const vklyucheno = konsultatsiya.filter((k) => site.demo || !k.primeren);
 const Podzaglavie = Zaglavie === 'h1' ? 'h2' : 'h3';
 ---
 
@@ -21,6 +24,12 @@ const Podzaglavie = Zaglavie === 'h1' ? 'h2' : 'h3';
     <div class="vod">
       <Zaglavie>{zaglavie}</Zaglavie>
       <p class="uvod">{uvod}</p>
+      {vklyucheno.length > 0 && (
+        <div class="konsultatsiya">
+          <Podzaglavie>В безплатната консултация влизат</Podzaglavie>
+          <ul>{vklyucheno.map((k) => <li><Otmetka />{k.tekst}</li>)}</ul>
+        </div>
+      )}
       <div class="kontakt">
         <p class="belezhka">Ако ви е по-лесно с разговор:</p>
         <a class="telefon golyam" href={site.phoneHref} data-sabitie="phone">{site.phone}
@@ -93,7 +102,7 @@ const Podzaglavie = Zaglavie === 'h1' ? 'h2' : 'h3';
         <input type="hidden" name="vreme" value="" />
       </div>
       <button class="buton izprati" type="submit" data-izprati><span>Изпратете запитването</span></button>
-      <p class="kakvo">Ще ви се обадим на този телефон в работно време{site.hours && ` (${site.hours})`}.</p>
+      <p class="kakvo">Ще ви се обадим на този телефон {site.callback ?? 'в работно време'}{site.hours && ` (${site.hours})`}.</p>
       <div class="sastoyanie" data-sastoyanie role="alert"></div>
     </form>
 
@@ -114,6 +123,10 @@ const Podzaglavie = Zaglavie === 'h1' ? 'h2' : 'h3';
 <style>
   .red { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 2.5rem clamp(2rem, 7vw, 8rem); align-items: start; }
   h1 { font-size: var(--t-xl); }
+  .konsultatsiya { margin-top: clamp(1.75rem, 3vw, 2.75rem); }
+  .konsultatsiya :is(h2, h3) { font-size: var(--t-zm); }
+  .konsultatsiya ul { display: grid; gap: 0.55rem; margin-top: 0.9rem; }
+  .konsultatsiya li { display: flex; align-items: center; gap: 0.8rem; }
   .kontakt { margin-top: clamp(1.75rem, 4vw, 3.5rem); }
   .kontakt a { display: block; width: fit-content; padding-block: 0.3rem; }
   .golyam { font-family: var(--zaglavie); font-size: var(--t-l); text-decoration: none; }

@@ -1,8 +1,10 @@
 ---
 import Chertezh from '../Chertezh.astro';
+import Etiket from '../Etiket.astro';
 import Ikona from '../Ikona.astro';
 import { chertezhi } from '@/lib/chertezhi';
 import type { Chertezh as Danni } from '@/lib/izometriya';
+import { site } from '@/lib/site';
 
 /** Всички чертежи получават поле до 4:3, за да са еднакво едри един до друг. */
 function framed({ viewBox, chasti }: Danni): Danni {
@@ -34,6 +36,9 @@ const materiali = [
         </li>
       ))}
     </ul>
+    {site.brands.length > 0 && (
+      <p class="marki">Плоскостите ни са от {site.brands.map((b, i) => <>{i > 0 && ' и '}<strong>{b.name}</strong>{b.sample && <> <Etiket /></>}</>)}.</p>
+    )}
   </div>
 </section>
 
@@ -46,6 +51,7 @@ const materiali = [
   li :global(.chertezh) { width: min(100%, 12rem); stroke-width: 1.4px; }
   h3 { margin-top: 0.75rem; font-size: var(--t-zm); }
   li p { margin-top: 0.3rem; font-size: 1rem; line-height: 1.5; }
+  .marki { margin-top: clamp(1.75rem, 2.5vw, 2.5rem); font-size: var(--t-uvod); }
   @media (max-width: 899.98px) {
     ul { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
     li { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: 1.1rem; align-items: center; }
