@@ -20,7 +20,7 @@ const fakti = [
       <li>
         <Risunka ime={c.risunka} class="r" />
         <div>
-          <h3><span class="vizualno-skrito">{c.broy}+ </span><span class="broy" aria-hidden="true"><span data-broy={c.broy}>{c.broy}</span><span class="plyus">+</span></span> {c.ime}</h3>
+          <h3><span class="vizualno-skrito">{c.broy}+ </span><span class="broy" aria-hidden="true"><span data-otbroy={c.broy}>{c.broy}</span><span class="plyus">+</span></span> {c.ime}</h3>
           <p>{c.tekst}</p>
         </div>
       </li>
@@ -37,8 +37,8 @@ const fakti = [
 <script>
   // Числата тръгват от 0, щом се покажат, заедно с рисунката до тях. Без скрипт стоят крайните
   const LASTS = 1800;
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) for (const el of document.querySelectorAll<HTMLElement>('[data-broy]')) {
-    const end = Number(el.dataset.broy);
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) for (const el of document.querySelectorAll<HTMLElement>('[data-otbroy]')) {
+    const end = Number(el.dataset.otbroy);
     const plus = el.nextElementSibling as HTMLElement;
     el.textContent = '0';
     plus.style.opacity = '0';

@@ -22,12 +22,12 @@ const size = (a: P, b: P) => seg(a, b) + tick(a, b);
 export const KADAR = { x: 0, y: 336, w: 1078, h: 922 } as const;
 /** Докъде стига чертежът (data-hod) и къде започва снимката */
 export const KRAY = 2.6;
-export const SNIMKA: [number, number] = [2.08, 2.44];
+export const SNIMKA: [number, number] = [1.96, 2.58];
 
 type Etap = 'staya' | 'merki' | 'korpusi' | 'vratichki';
 interface Part { etap: Etap; steni?: string[]; linii?: string; ot?: P }
 /** Кога тръгва и кога завършва всеки етап, докато стъпките минават */
-const SPAN: Record<Etap, [number, number]> = { staya: [0, 0.12], merki: [0.5, 0.85], korpusi: [1.02, 1.42], vratichki: [1.62, 2] };
+const SPAN: Record<Etap, [number, number]> = { staya: [0, 0.12], merki: [0.5, 0.85], korpusi: [1.02, 1.42], vratichki: [1.58, 1.94] };
 
 const tall: Quad = [[186, 404], [270, 479], [257, 1062], [166, 1196]];
 const upLeft: Quad = [[270, 524], [329, 562], [327, 693], [267, 693]];

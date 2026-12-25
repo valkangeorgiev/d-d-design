@@ -1,68 +1,14 @@
-/**
- * Началният екран: чертеж, който се дорисува, и молив, който го оцветява, докато стане истинската стая.
- *
- * Кога моливът минава през всяка точка идва от /hero/moliv-ot-kuhnyata.webp (прави я `npm run hero`):
- * 0–254 = моментът, 255 = никога, там остава хартията.
- */
+import { clamp01, colourIn, context, loadImage, Mask, rasterise as toImage } from '@/lib/ozhivyavane';
+
+/** Началният екран: чертеж, който се дорисува, и молив, който го оцветява, докато стане истинската стая. */
 const TIMING = {
   /** част от скрола, в която се дорисуват детайлите на чертежа */
   drawEnd: 0.26,
   paintStart: 0.14,
   paintEnd: 0.88,
 };
-/** Колко бързо се наситва един щрих (част от оцветяването). */
-const SOFT = 0.045;
 /** Каква част от оставащото разстояние минава за 1/60 секунда. */
 const FOLLOW = 0.18;
-
-const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
-const smooth = (v: number) => v * v * (3 - 2 * v);
-
-async function loadImage(src: string): Promise<HTMLImageElement> {
-  const img = new Image();
-  img.decoding = 'async';
-  img.src = src;
-  await img.decode();
-  return img;
-}
-
-interface PencilMap { times: Uint8Array; width: number; height: number }
-
-function readMap(img: HTMLImageElement): PencilMap {
-  const { naturalWidth: width, naturalHeight: height } = img;
-  const ctx = context(width, height, true);
-  ctx.drawImage(img, 0, 0);
-  const { data } = ctx.getImageData(0, 0, width, height);
-  const times = new Uint8Array(width * height);
-  for (let i = 0; i < times.length; i++) times[i] = data[i * 4];
-  return { times, width, height };
-}
-
-function context(width: number, height: number, readback = false): CanvasRenderingContext2D {
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
-  return canvas.getContext('2d', { willReadFrequently: readback })!;
-}
-
-/** Маска: къде моливът вече е минал при време t. */
-class Mask {
-  readonly ctx: CanvasRenderingContext2D;
-  private readonly pixels: ImageData;
-  constructor(private readonly map: PencilMap) {
-    this.ctx = context(map.width, map.height);
-    this.pixels = this.ctx.createImageData(map.width, map.height);
-  }
-  update(t: number): HTMLCanvasElement {
-    const { data } = this.pixels;
-    const { times } = this.map;
-    const lookup = new Uint8ClampedArray(256);
-    for (let v = 0; v < 255; v++) lookup[v] = 255 * smooth(clamp01((t * (1 + SOFT) - v / 255) / SOFT));
-    for (let i = 0; i < times.length; i++) data[i * 4 + 3] = lookup[times[i]];
-    this.ctx.putImageData(this.pixels, 0, 0);
-    return this.ctx.canvas;
-  }
-}
 
 /** Пуска браузъра да обработи скрол и докосване между тежките стъпки. */
 const breathe = () => new Promise((done) => setTimeout(done));
@@ -111,23 +57,9 @@ export function startHero(root: HTMLElement, report?: (part: number) => void): v
 
   const readScroll = () => { target = clamp01((scrollY - top) / travel); };
 
-  /** Снимката се вижда само там, където моливът е минал; линиите на чертежа остават отгоре и накрая избледняват. */
   const drawPaint = (t: number) => {
-    const { width: w, height: h } = canvas;
-    out.clearRect(0, 0, w, h);
-    if (t <= 0 || !photo || !mask) return;
-    layer.globalCompositeOperation = 'source-over';
-    layer.clearRect(0, 0, w, h);
-    layer.drawImage(photo, 0, 0, w, h);
-    const ink = 1 - smooth(clamp01((t - 0.86) / 0.14));
-    if (lines && ink > 0) {
-      layer.globalAlpha = 0.7 * ink;
-      layer.drawImage(lines, 0, 0, w, h);
-      layer.globalAlpha = 1;
-    }
-    layer.globalCompositeOperation = 'destination-in';
-    layer.drawImage(mask.update(t), 0, 0, w, h);
-    out.drawImage(layer.canvas, 0, 0);
+    if (t <= 0 || !photo || !mask) out.clearRect(0, 0, canvas.width, canvas.height);
+    else colourIn(out, layer, t, { photo, mask, lines });
   };
 
   const drawDetails = (p: number) => {
@@ -181,7 +113,6 @@ export function startHero(root: HTMLElement, report?: (part: number) => void): v
     if (key === sketchKey) return;
     sketchKey = key;
     const copy = svg.cloneNode(true) as SVGSVGElement;
-    copy.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
     copy.setAttribute('width', String(canvas.width));
     copy.setAttribute('height', String(canvas.height));
     copy.setAttribute('style', `fill:none;stroke:${getComputedStyle(svg).stroke};stroke-linecap:round`);
@@ -190,13 +121,12 @@ export function startHero(root: HTMLElement, report?: (part: number) => void): v
       path.removeAttribute('style');
       path.setAttribute('stroke-width', String(w));
     });
-    const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)], { type: 'image/svg+xml' }));
     try {
-      const image = await loadImage(url);
+      const image = await toImage(copy);
       if (key === sketchKey) { lines = image; dirty = true; schedule(); }
     } catch {
       if (key === sketchKey) sketchKey = ''; // при следваща промяна на размера опитваме пак
-    } finally { URL.revokeObjectURL(url); }
+    }
   };
 
   /** След завъртане или разширяване: скицата в новата големина, по-едра снимка, ако вече трябва. */
@@ -230,7 +160,7 @@ export function startHero(root: HTMLElement, report?: (part: number) => void): v
       loadImage(root.dataset.karta!).finally(arrive),
     ]);
     await breathe();
-    mask = new Mask(readMap(mapImage));
+    mask = new Mask(mapImage);
     photo = picture;
     dirty = true;
     schedule();

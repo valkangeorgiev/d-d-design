@@ -17,7 +17,7 @@ const debelina = (Number(viewBox.split(' ')[2]) / 340).toFixed(2);
       {c.steni.map((d) => <path d={d} pathLength="1" />)}
       {c.linii && <path class="linii" d={c.linii} pathLength="1" />}
     </g>
-  ))}<slot />
+  ))}
 </svg>
 
 <style>

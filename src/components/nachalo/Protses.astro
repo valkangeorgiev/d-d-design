@@ -18,7 +18,7 @@ const top = `50% ${Math.round((KADAR.y / (kuhnya.height - KADAR.h)) * 100)}%`;
     <h2>Какво става, след като се обадите</h2>
     <div class="hod" data-hod={KRAY}>
       <div class="hod-chertezh" style={`--mesto:${top}`}>
-        <KamSnimka id="protses" chertezh={istoriya} src={kuhnya} {alt} kade={SNIMKA} mesto={{ x: 0, y: 0, w: kuhnya.width, h: kuhnya.height }} sizes="(min-width: 900px) 52vw, 90vw" />
+        <KamSnimka karta="/hero/moliv-protses.webp" chertezh={istoriya} src={kuhnya} {alt} kade={SNIMKA} sizes="(min-width: 900px) 52vw, 90vw" />
       </div>
       <ol>
         {stapki.map((s, i) => (

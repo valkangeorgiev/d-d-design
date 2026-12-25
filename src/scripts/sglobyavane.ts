@@ -1,16 +1,18 @@
 /** Чертежите се изчертават и сглобяват, докато страницата минава през тях, и се разглобяват обратно при скрол нагоре. */
 import { doorPath, type Vrata } from '@/lib/vrata';
+import { pencilFor, type Pencil } from './otsvetyavane';
 
 type Point = [number, number];
 interface Part { el: SVGGElement; paths: SVGPathElement[]; drawn: number; from: Point; span: Point; after: Point; door?: Vrata }
-interface Drawing { svg: SVGSVGElement; hod: HTMLElement | null; holder: HTMLElement | null; end: number; parts: Part[]; now: number; visible: boolean }
+interface Drawing { svg: SVGSVGElement; hod: HTMLElement | null; holder: HTMLElement | null; end: number; parts: Part[]; now: number; visible: boolean; pencil?: Pencil }
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const ease = (t: number) => 1 - (1 - t) ** 3;
 /** След сглобяването (1) чекмеджетата и вратата се отварят до END. */
 const END = 1.5;
 
-function place({ parts }: Drawing, p: number) {
+function place({ parts, pencil }: Drawing, p: number) {
+  pencil?.draw(p);
   for (const part of parts) {
     const { el, from, span, after, door } = part;
     const t = clamp((p - span[0]) / (span[1] - span[0]));
@@ -32,7 +34,7 @@ function place({ parts }: Drawing, p: number) {
 
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const drawings: Drawing[] = [...document.querySelectorAll<SVGSVGElement>('[data-chertezh]')].map((svg) => ({
-    svg, hod: svg.closest<HTMLElement>('[data-hod]'), holder: svg.closest<HTMLElement>('[data-hod] > *'), end: END, now: 0, visible: false,
+    svg, hod: svg.closest<HTMLElement>('[data-hod]'), holder: svg.closest<HTMLElement>('[data-hod] > *'), end: END, now: 0, visible: false, pencil: pencilFor(svg),
     parts: [...svg.querySelectorAll<SVGGElement>('[data-chast]')].map((el) => {
       const [from, span, after, door] = JSON.parse(el.dataset.chast!) as [Point, Point, Point, Vrata?];
       return { el, paths: [...el.querySelectorAll('path')], drawn: -1, from, span, after, door };
@@ -79,12 +81,10 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   }
   const seen = new IntersectionObserver((entries) => {
     for (const { target, isIntersecting } of entries) {
-      drawings.find((d) => d.svg === target)!.visible = isIntersecting;
+      const drawing = drawings.find((d) => d.svg === target)!;
+      drawing.visible = isIntersecting;
       // Снимката, в която чертежът преминава, се тегли чак когато той наближи екрана
-      if (isIntersecting) for (const photo of target.querySelectorAll<SVGImageElement>('image[data-href]')) {
-        photo.setAttribute('href', photo.dataset.href!);
-        photo.removeAttribute('data-href');
-      }
+      if (isIntersecting) drawing.pencil?.load();
     }
     queue();
   }, { rootMargin: '15% 0px' });

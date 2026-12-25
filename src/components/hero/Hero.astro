@@ -103,7 +103,7 @@ const small = await getImage({ src: photo, width: 960, format: 'webp', quality: 
     :global(.js) .podkana { display: flex; }
     :global(.js) .gotova-snimka, .hero[data-aktiven] ~ .gotova-snimka { display: none; }
   }
-  @media (min-width: 900px) and (max-width: 1299.98px) { .deystviya { gap: 0.6rem; } .deystviya .buton { min-height: 3rem; padding-inline: 0.85rem; font-size: 0.875rem; } .pod { font-size: 1rem; } }
+  @media (min-width: 900px) and (max-width: 1299.98px) { .deystviya { gap: 0.6rem; } .deystviya .buton { min-height: 3rem; padding-inline: 0.85rem; font-size: 0.875rem; } .deystviya .buton::after { display: none; } .pod { font-size: 1rem; } }
   /* Лаптоп: екранът е широк, но нисък. Текстът се събира на два реда, а спестената височина прави чертежа по-голям.
      Повече от 2.5 пъти височината реже надписа над гардероба */
   @media (min-width: 900px) and (max-height: 820px) {
@@ -121,6 +121,7 @@ const small = await getImage({ src: photo, width: 960, format: 'webp', quality: 
     .pod { font-size: 1rem; }
     .deystviya { grid-area: auto; display: grid; grid-template-columns: auto auto; gap: 0.6rem; max-width: 26rem; margin-top: 0.9rem; }
     .deystviya .buton { min-height: 2.875rem; padding: 0.35rem 0.4rem; font-size: 0.8125rem; text-align: center; }
+    .deystviya .buton::after { display: none; }
   }
   @media (max-width: 899.98px) and (prefers-reduced-motion: no-preference) {
     :global(.js) .hero, .hero[data-aktiven] { height: 300svh; }

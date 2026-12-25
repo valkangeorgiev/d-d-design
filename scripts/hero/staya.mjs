@@ -2,9 +2,8 @@
 // Геометрията е по src/assets/hero/staya.jpg (2000×1183).
 // Пускане: npm run hero
 import { writeFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import sharp from 'sharp';
 import { handLine, n1, reseed, rnd } from '../lib/hand.mjs';
+import { pencilMap } from '../lib/shtrihi.mjs';
 
 const W = 2000;
 const H = 1183;
@@ -141,8 +140,8 @@ const sketch = { width: W, height: H, base: base.join(''), detail: detail.join('
 writeFileSync(new URL('../../src/components/hero/staya.json', import.meta.url), JSON.stringify(sketch));
 
 // ==================================================================== оцветяване
-// Всяка точка от картата пази кога моливът минава през нея (0–250). Частите са записани отляво надясно. Моливът върви така: кухня, ТВ секция, гардероб.
-// Браузърите помнят картинките от /hero/ цяла година: при промяна на картата сменете и името ѝ, тук и в Hero.astro.
+// Частите са записани отляво надясно. Моливът върви така: кухня, ТВ секция, гардероб.
+// При промяна сменете името на картата, тук и в Hero.astro.
 /** [точки, ъгъл на щриха в градуси, начало, край, разстояние между щрихите] */
 const parts = [
   [rect(0, 0, 2400, 330), 12, 0.12, 0.9, 30], // таван
@@ -167,49 +166,5 @@ const parts = [
   [rect(1912, 233, 2086, 1002), 82, 0.66, 0.84, 14],
   [rect(2086, 233, 2306, 1002), 72, 0.72, 0.92, 17],
 ];
-const K = 3.2; // точки от снимката на точка от картата
-const mw = Math.round(W / K);
-const mh = Math.round(H / K);
-const inside = (poly, x, y) => {
-  let hit = false;
-  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-    const [xi, yi] = poly[i];
-    const [xj, yj] = poly[j];
-    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) hit = !hit;
-  }
-  return hit;
-};
-const chance = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
-const shaded = parts.map(([points, angle, from, to, gap]) => {
-  const poly = points.map(P);
-  const a = (angle * Math.PI) / 180;
-  const [cos, sin] = [Math.cos(a), Math.sin(a)];
-  const us = poly.map(([x, y]) => x * cos + y * sin);
-  const vs = poly.map(([x, y]) => y * cos - x * sin);
-  return { poly, cos, sin, from, to, gap, u0: Math.min(...us), u1: Math.max(...us), v0: Math.min(...vs), v1: Math.max(...vs) };
-});
-/** Таванът и подът минават през цялата стая, затова следват мебелите по ширина, а не щрих по щрих от единия ръб. */
-const wide = 2;
-const map = Buffer.alloc(mw * mh);
-for (let j = 0; j < mh; j++) for (let i = 0; i < mw; i++) {
-  const x = (i + 0.5) * K;
-  const y = (j + 0.5) * K;
-  let n = shaded.length - 1;
-  while (n > 0 && !inside(shaded[n].poly, x, y)) n--;
-  const p = shaded[n];
-  const u = x * p.cos + y * p.sin;
-  const v = y * p.cos - x * p.sin + Math.sin(u / 60 + n) * 3 + Math.sin(u / 19 + n * 3);
-  const at = (v - p.v0) / p.gap;
-  const stroke = Math.floor(at);
-  const count = (p.v1 - p.v0) / p.gap + 1;
-  let along = (u - p.u0) / (p.u1 - p.u0);
-  const first = at - stroke < 0.5 + chance(stroke + n * 50) * 0.2;
-  let s;
-  if (n < wide) s = along + (chance(stroke + n * 31) - 0.5) * 0.16;
-  else { if (stroke % 2) along = 1 - along; s = (stroke + along) / count; }
-  s = Math.min(1, Math.max(0, s));
-  const t = p.from + (p.to - p.from) * (n < wide ? 0.88 * s + (first ? 0 : 0.12) : (first ? 0 : 0.34) + 0.66 * s) + chance(i * 1.37 + j * 71.3) * 0.02;
-  map[j * mw + i] = Math.round(Math.min(0.98, Math.max(0, t)) * 255);
-}
-const { size } = await sharp(map, { raw: { width: mw, height: mh, channels: 1 } }).webp({ quality: 72, effort: 6 }).toFile(fileURLToPath(new URL('../../public/hero/moliv-ot-kuhnyata.webp', import.meta.url)));
-console.log(`Чертеж: ${base.length} основни и ${detail.length} допълнителни щриха, ${Math.round(JSON.stringify(sketch).length / 1024)} KB. Карта ${mw}×${mh}, ${Math.round(size / 1024)} KB`);
+const karta = await pencilMap({ width: W, height: H, k: 3.2, parts: parts.map(([points, ...rest]) => [points.map(P), ...rest]), wide: 2, file: 'moliv-ot-kuhnyata.webp' });
+console.log(`Чертеж: ${base.length} основни и ${detail.length} допълнителни щриха, ${Math.round(JSON.stringify(sketch).length / 1024)} KB. ${karta}`);

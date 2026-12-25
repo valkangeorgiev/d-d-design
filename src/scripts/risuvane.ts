@@ -1,4 +1,4 @@
-/** Молив контури около бутони и снимки. */
+/** Молив контури около снимки и бутони. */
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SVG = 'http://www.w3.org/2000/svg';
 
@@ -16,6 +16,17 @@ function outline(w: number, h: number, seed: number): string {
   return line(-OVER, 0, w + OVER, 0, 0) + line(w, -OVER, w, h + OVER, 6) + line(w + OVER, h, -OVER, h, 12) + line(0, h + OVER, 0, -OVER, 18);
 }
 
+/** Бутон: една линия със заоблени ъгли, която накрая минава малко покрай началото си. */
+function buttonOutline(w: number, h: number, seed: number): string {
+  const j = (n: number) => wobble(seed, n) * 0.8;
+  const p = (x: number, y: number) => `${x.toFixed(1)} ${y.toFixed(1)}`;
+  const r = 10, start = w * 0.12;
+  return `M${p(start, 0.6 + j(0))}Q${p(w / 2, j(1) - 0.6)} ${p(w - r, j(2))}Q${p(w + j(3), 0)} ${p(w + j(4), r)}`
+    + `Q${p(w + j(5) + 0.5, h / 2)} ${p(w + j(6), h - r)}Q${p(w, h + j(7))} ${p(w - r, h + j(8))}`
+    + `Q${p(w / 2, h + j(9) + 0.6)} ${p(r, h + j(10))}Q${p(j(11), h)} ${p(j(12), h - r)}`
+    + `Q${p(j(13) - 0.5, h / 2)} ${p(j(14), r)}Q${p(j(15), 1)} ${p(r + 1, -0.8)}Q${p(start, -2)} ${p(start + 16, -2.6)}`;
+}
+
 const sizes = new ResizeObserver((entries) => {
   for (const { target, borderBoxSize: [box] } of entries) {
     if (!box.inlineSize) continue;
@@ -26,29 +37,31 @@ const sizes = new ResizeObserver((entries) => {
       svg.classList.add('kontur');
       svg.setAttribute('aria-hidden', 'true');
       const path = document.createElementNS(SVG, 'path');
+      path.setAttribute('pathLength', '1');
       svg.append(path);
       el.append(svg);
     }
-    svg.firstElementChild!.setAttribute('d', outline(box.inlineSize, box.blockSize, seeds.get(el)!));
+    const draw = el.hasAttribute('data-ramka') ? outline : buttonOutline;
+    svg.firstElementChild!.setAttribute('d', draw(box.inlineSize, box.blockSize, seeds.get(el)!));
   }
 });
 const seeds = new Map<Element, number>();
-const framed = document.querySelectorAll<HTMLElement>('.buton, [data-ramka]');
+const framed = document.querySelectorAll<HTMLElement>('.buton, .fayl-buton, [data-ramka]');
 framed.forEach((el, i) => { seeds.set(el, i + 1); sizes.observe(el, { box: 'border-box' }); });
 
-// --- Бутон, който още не се вижда, се появява като контур и после се запълва ---
+// --- Бутон, който още не се вижда, чака неначертан ---
 if (!still) {
-  const fill = new IntersectionObserver((entries) => {
+  const drawing = new IntersectionObserver((entries) => {
     for (const { target, isIntersecting } of entries) {
       if (!isIntersecting) continue;
       target.removeAttribute('data-skitsiran');
-      fill.unobserve(target);
+      drawing.unobserve(target);
     }
-  }, { rootMargin: '0px 0px -12% 0px' });
+  }, { rootMargin: '0px 0px -8% 0px' });
   document.querySelectorAll<HTMLElement>('main .buton').forEach((el) => {
     if (el.getBoundingClientRect().top < innerHeight) return;
     el.dataset.skitsiran = '';
-    fill.observe(el);
+    drawing.observe(el);
   });
 }
 
