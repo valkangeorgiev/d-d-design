@@ -58,6 +58,14 @@ export function readForm(data: FormData): Zapitvane {
   };
 }
 
+/** Български мобилен с липсваща или излишна цифра: на такъв номер няма как да се обадим. Чуждите номера не се пипат. */
+function brokenMobile(phone: string): boolean {
+  const digits = phone.replace(/\D/g, '');
+  const local = digits.replace(/^(?:00)?3590?(?=8[789]|9[89])/, '0');
+  if (local === digits && /^(\+|00)/.test(phone)) return false;
+  return /^0?(8[789]|9[89])/.test(local) && !/^0?(8[789]|9[89])\d{7}$/.test(local);
+}
+
 export function validate(z: Zapitvane): Greshki {
   const errors: Greshki = {};
   if (!z.ime) errors.ime = 'Напишете как да се обръщаме към вас.';
@@ -67,6 +75,7 @@ export function validate(z: Zapitvane): Greshki {
   if (!z.telefon) errors.telefon = 'Напишете телефон, на който да ви се обадим.';
   else if (!/^[+\d(][\d\s()./-]*$/.test(z.telefon) || digits.length < 8 || digits.length > 15 || z.telefon.length > LIMITS.telefon)
     errors.telefon = 'Проверете номера. Трябва да е един и да изглежда така: 088 123 4567.';
+  else if (brokenMobile(z.telefon)) errors.telefon = 'Проверете номера, броят на цифрите не излиза. Пример: 088 123 4567.';
 
   if (!(NUZHDI as readonly string[]).includes(z.nuzhda)) errors.nuzhda = 'Изберете какво ви трябва.';
   if (z.saobshtenie.length > LIMITS.saobshtenie) errors.saobshtenie = `Съобщението е по-дълго от ${LIMITS.saobshtenie} знака. Съкратете го малко.`;

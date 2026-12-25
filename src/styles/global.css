@@ -110,9 +110,6 @@ main > .tamno { position: relative; }
 /* Картите се отварят с натискане навсякъде, и докато текстът им се появява */
 :is(h2, h3) .chaka.poyava { display: block; }
 :is(.proekt, .pravim) p.chaka { pointer-events: none; }
-/* Менюто идва след зареждането на началния екран (hero/zarezhdane.ts) */
-.js.zarezhda .hedar { opacity: 0; pointer-events: none; }
-.js.zaredeno .hedar { animation: poyavyavane 0.9s ease-out 0.9s backwards; }
 @keyframes poyavyavane { from { opacity: 0; } }
 @keyframes izdigane { from { opacity: 0; translate: 0 1.1rem; } to { opacity: 1; translate: none; } }
 @keyframes izpisvane { from { opacity: 1; clip-path: inset(-0.3em 100% -0.3em -0.3em); } to { opacity: 1; clip-path: inset(-0.3em); } }
@@ -165,9 +162,6 @@ html:not(.js) .buton--leko { border-radius: 0.6rem; box-shadow: inset 0 0 0 1.5p
 .kontur { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; overflow: visible; pointer-events: none; fill: none; stroke: var(--lice); stroke-width: 1.4; stroke-linecap: round; }
 [data-ramka] > .kontur { stroke-width: 1.1; opacity: 0.7; }
 .tamno [data-ramka] > .kontur { stroke: var(--dab); opacity: 1; }
-/* „Безплатна консултация“ звъни на телефон, а на компютър води към формуляра: там обаждането често не тръгва */
-@media (max-width: 899.98px) { .samo-kompyutar.buton { display: none; } }
-@media (min-width: 900px) { .samo-telefon.buton { display: none; } }
 .telefon { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 /* Рисунките: линиите се дорисуват веднъж, когато влязат в екрана (виж scripts/app.ts) */

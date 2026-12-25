@@ -129,9 +129,10 @@ const Podzaglavie = Zaglavie === 'h1' ? 'h2' : 'h3';
   .konsultatsiya li { display: flex; align-items: center; gap: 0.8rem; }
   .kontakt { margin-top: clamp(1.75rem, 4vw, 3.5rem); }
   .kontakt a { display: block; width: fit-content; padding-block: 0.3rem; }
-  .golyam { font-family: var(--zaglavie); font-size: var(--t-l); text-decoration: none; }
+  .golyam { font-family: var(--zaglavie); font-size: min(var(--t-l), 7.2vw); text-decoration: none; }
   .kontakt .golyam { position: relative; margin: 1rem 0 1rem 1.5rem; }
-  .krag { position: absolute; inset: -0.6rem -2.1rem -0.6rem -1.7rem; width: calc(100% + 3.8rem); height: calc(100% + 1.2rem); max-width: none; stroke-width: 2; pointer-events: none; }
+  /* 7.2vw и отстъпите във vw: при уголемен шрифт кръгът остава в екрана */
+  .krag { position: absolute; --l: min(1.7rem, 7.5vw); --d: min(2.1rem, 9.3vw); inset: -0.6rem calc(-1 * var(--d)) -0.6rem calc(-1 * var(--l)); width: calc(100% + var(--l) + var(--d)); height: calc(100% + 1.2rem); max-width: none; stroke-width: 2; pointer-events: none; }
   .golyam:hover { text-decoration: underline; }
   .kade { padding-top: 0.3rem; }
   /* На телефон формулярът идва веднага след контактите */

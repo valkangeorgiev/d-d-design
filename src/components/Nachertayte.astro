@@ -287,7 +287,11 @@ const NAKLON = { y: '0.866 0.5 0 1', x: '-0.866 0.5 0 1', z: '0.866 0.5 -0.866 0
   .materiali { display: grid; gap: 0.7rem; padding-top: 0.8rem; border-top: 1px solid color-mix(in srgb, var(--dab) 60%, transparent); }
   fieldset { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); align-items: center; gap: 0.35rem 0.9rem; min-width: 0; margin: 0; padding: 0; border: 0; }
   legend { float: left; padding: 0; font-weight: 600; }
-  .izbor-red { display: grid; grid-template-columns: 1.1fr 1.25fr 0.9fr; gap: 0.4rem; }
+  /* При уголемен шрифт думите не се събират на един ред и минават на следващия */
+  .izbor-red { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .izbor-red label { flex: 1.1 1 0; min-width: min-content; }
+  .izbor-red label:nth-child(2) { flex-grow: 1.25; }
+  .izbor-red label:nth-child(3) { flex-grow: 0.9; }
   :is(.izbor-red, .dobavki) label { position: relative; display: flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0.3rem 0.4rem; border-radius: 3px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dab) 70%, transparent); font-size: var(--t-drebno); line-height: 1.15; text-align: center; }
   :is(.izbor-red, .dobavki) label:has(:checked) { box-shadow: inset 0 0 0 2px var(--grafit); font-weight: 600; }
   .dobavki { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
