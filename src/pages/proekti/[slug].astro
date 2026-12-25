@@ -5,6 +5,7 @@ import Chertezh from '@/components/Chertezh.astro';
 import Klipove from '@/components/Klipove.astro';
 import Mostri from '@/components/Mostri.astro';
 import Lenta from '@/components/Lenta.astro';
+import PokanaChertezh from '@/components/PokanaChertezh.astro';
 import ProektKarta from '@/components/ProektKarta.astro';
 import Snimka from '@/components/Snimka.astro';
 import Trohi from '@/components/Trohi.astro';
@@ -67,6 +68,7 @@ const og = await getImage({ src: parva.src, width: ogWidth, height: Math.round((
         )}
       </div>
     )}
+    <PokanaChertezh mebeli={proekt.chertezhi} />
     {proekt.klipove.length > 0 && (
       <section class="klip-red" aria-labelledby="otvatre">
         <div class="klip-glava"><h2 id="otvatre">Отвътре</h2><Chertezh ime="vratichki" /></div>

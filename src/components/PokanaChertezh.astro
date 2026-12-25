@@ -1,0 +1,94 @@
+---
+/**
+ * Поканата под снимките на проект: мебел от същия вид се изчертава и води към чертежа с цената на нейната страница (Nachertayte.astro).
+ * Когато в проекта има повече видове мебели, всеки е със своя карта и свой линк.
+ */
+import { kategoriiTekst } from '@/data/kategorii-tekst';
+import type { Proekt } from '@/lib/proekti';
+import { site } from '@/lib/site';
+import { describeSize, initialSketch, PARVA_FORMA, STAYA } from '@/lib/skitsa';
+import { drawSketch, sketchMarkup } from '@/lib/skitsaChertezh';
+import { formatPrice, priceOf } from '@/lib/tsena';
+import Etiket from './Etiket.astro';
+import '@/styles/skitsa.css';
+
+interface Props { mebeli: Proekt['chertezhi'] }
+const { pokazani, primerni } = site.tseni;
+
+const mebeli = Astro.props.mebeli.map(({ kategoriya, forma }) => {
+  const { zaglavie, ime } = kategoriiTekst[kategoriya].chertezh;
+  const skitsa = initialSketch(forma);
+  return {
+    zaglavie, ime: STAYA[forma] ?? ime, opis: describeSize(skitsa), tsena: formatPrice(priceOf([skitsa])), list: drawSketch([skitsa]),
+    // Чертежът на другата страница започва със същата мебел, която се вижда тук
+    href: `/${kategoriya}/${forma === PARVA_FORMA[kategoriya] ? '' : `?forma=${forma}`}#nachertayte`,
+  };
+});
+const edna = mebeli.length === 1 ? mebeli[0] : undefined;
+const vednaga = 'Цената се смята веднага, без да оставяте телефон или имейл.';
+---
+
+<section class:list={['pokana', edna ? 'karta edna' : 'nyakolko']} aria-labelledby="pokana-chertezh">
+  {!edna && (
+    <div>
+      <h2 id="pokana-chertezh">Начертайте мебелите си{pokazani && <>{' '}<span>и вижте цена</span></>}</h2>
+      <p>{pokazani ? `Изберете мебел и сложете вашите размери и материали. ${vednaga}` : 'Изберете мебел, задайте форма, размери и цветове и ни изпратете скицата.'} {pokazani && primerni && <Etiket>Примерни цени</Etiket>}</p>
+    </div>
+  )}
+  {/* Скицата е втори път към същото място, затова клавиатурата и четците минават само през бутона */}
+  {edna ? (
+    <>
+      <a class="skitsa" href={edna.href} tabindex="-1" aria-hidden="true">
+        <svg viewBox={edna.list.viewBox} style={`--ed:${(edna.list.shirina / 100).toFixed(3)}px`} data-risuva><g data-parcheta set:html={sketchMarkup(edna.list, 55)} /></svg>
+      </a>
+      <div>
+        <h2 id="pokana-chertezh">{edna.zaglavie}{pokazani && <>{' '}<span>и вижте цена</span></>}</h2>
+        <p>{pokazani ? `Сложете вашите размери и материали. ${vednaga}` : 'Изберете форма, размери и цветове и ни изпратете скицата.'}</p>
+        <p class="opis">
+          На чертежа: {edna.opis.replace(/^[А-Я](?=[а-я])/, (b) => b.toLowerCase())}
+          {pokazani && <span class="tsena"><b>{edna.tsena}</b> {primerni && <Etiket>Примерна цена</Etiket>}</span>}
+        </p>
+        <a class="buton" href={edna.href}>{pokazani ? 'Сметнете примерна цена' : 'Към чертежа'}</a>
+      </div>
+    </>
+  ) : (
+    <ul style={`--broy:${mebeli.length}`}>
+      {mebeli.map((m) => (
+        <li class="karta">
+          <a class="skitsa" href={m.href} tabindex="-1" aria-hidden="true">
+            <svg viewBox={m.list.viewBox} style={`--ed:${(m.list.shirina / 100).toFixed(3)}px`} data-risuva><g data-parcheta set:html={sketchMarkup(m.list, 55)} /></svg>
+          </a>
+          <h3>{m.ime}</h3>
+          <p class="opis">{m.opis}{pokazani && <span class="tsena"><b>{m.tsena}</b></span>}</p>
+          <a class="buton" href={m.href} aria-label={`${pokazani ? 'Сметнете цена' : 'Към чертежа'}: ${m.ime}`}>{pokazani ? 'Сметнете цена' : 'Към чертежа'}</a>
+        </li>
+      ))}
+    </ul>
+  )}
+</section>
+
+<style>
+  .pokana { margin-top: clamp(2.5rem, 5vw, 5.5rem); }
+  .karta { border: 1px solid color-mix(in srgb, var(--dab) 70%, transparent); border-radius: 4px; transition: border-color 0.25s; }
+  .karta:has(a:hover) { border-color: var(--grafit); }
+  .skitsa { display: block; container-type: inline-size; }
+  svg { display: block; width: 100%; aspect-ratio: 4 / 3; }
+  .tsena { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.9rem; margin-top: 0.5rem; }
+  b { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  .edna { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 1.5rem clamp(2rem, 5vw, 6rem); padding: clamp(1.25rem, 3vw, 3rem) clamp(1rem, 4vw, 4.5rem); }
+  .edna p { margin-top: 1.1rem; max-width: 34rem; }
+  .edna .buton { margin-top: 1.75rem; }
+  @media (min-width: 900px) { .edna h2 span { display: block; } }
+  @media (max-width: 899.98px) { .edna { grid-template-columns: minmax(0, 1fr); } .edna .skitsa { width: min(100%, 26rem); margin-inline: auto; } }
+
+  .nyakolko > div p { margin-top: 1.1rem; }
+  ul { display: grid; grid-template-columns: repeat(var(--broy), minmax(0, 1fr)); gap: clamp(1rem, 2vw, 2rem); margin-top: clamp(1.5rem, 2.5vw, 2.5rem); }
+  /* Описанията са с различна дължина, а бутоните остават на един ред */
+  li { display: grid; grid-template-rows: auto auto 1fr auto; justify-items: start; padding: 1.1rem clamp(1rem, 1.8vw, 1.75rem) 1.6rem; }
+  li .skitsa { width: min(100%, 25rem); margin-inline: auto; }
+  li h3 { margin-top: 0.75rem; font-size: var(--t-l); }
+  li .opis { margin-top: 0.4rem; }
+  li .buton { margin-top: 1.4rem; }
+  @media (max-width: 899.98px) { ul { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); } }
+</style>

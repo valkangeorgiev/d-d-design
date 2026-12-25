@@ -50,7 +50,7 @@ export const MEBELI = {
   kuhnya: { ime: 'Кухня', nuzhda: 'Кухня', zoni: ['Долен ред', 'Горен ред', 'Плот'] },
   garderob: { ime: 'Гардероб', nuzhda: 'Гардероб', zoni: ['Вратички', 'Корпус'] },
   tv: { ime: 'ТВ секция', nuzhda: 'ТВ секция', zoni: ['Вратички', 'Плот и детайли'] },
-  detska: { ime: 'Детска стая', nuzhda: 'Спалня или детска стая', zoni: ['Вратички', 'Плот и детайли'] },
+  detska: { ime: 'Спалня или детска', nuzhda: 'Спалня или детска стая', zoni: ['Вратички', 'Плот и детайли'] },
 } as const satisfies Record<string, Mebel>;
 export type VidMebel = keyof typeof MEBELI;
 
@@ -80,16 +80,18 @@ export const FORMI = {
   'tv-raftove': { mebel: 'tv', ime: 'С рафтове', opisanie: 'ТВ секция с рафтове', steni: [{ ime: 'Ширина', min: 180, max: 450, nachalo: 280 }] },
   'tv-letvi': { mebel: 'tv', ime: 'С летви', opisanie: 'ТВ секция с летви и рафтове', steni: [{ ime: 'Ширина', min: 180, max: 450, nachalo: 300 }] },
   'detska-byuro': {
-    mebel: 'detska', ime: 'С бюро', opisanie: 'Гардероб и бюро за детска стая',
+    mebel: 'detska', ime: 'С бюро', opisanie: 'Гардероб и бюро',
     steni: [{ ime: 'Стена с гардероба', min: 150, max: 400, nachalo: 240 }, { ime: 'Стена с бюрото', min: 170, max: 350, nachalo: 240 }],
   },
   'detska-leglo': {
-    mebel: 'detska', ime: 'С легло', opisanie: 'Гардероб и легло за детска стая',
+    mebel: 'detska', ime: 'С легло', opisanie: 'Гардероб и легло',
     steni: [{ ime: 'Стена с гардероба', min: 200, max: 400, nachalo: 280 }, { ime: 'Дължина на леглото', min: 160, max: 210, nachalo: 200 }],
   },
   'detska-raftove': { mebel: 'detska', ime: 'Бюро с рафтове', opisanie: 'Бюро с рафтове', steni: [{ ime: 'Дължина', min: 120, max: 350, nachalo: 200 }] },
 } as const satisfies Record<string, { mebel: VidMebel; ime: string; opisanie: string; steni: readonly Stena[] }>;
 export type Forma = keyof typeof FORMI;
+/** Спалните и детските са един вид мебели на една страница. Когато мебелта вече е избрана, се казва точно коя стая е */
+export const STAYA: Partial<Record<Forma, string>> = { 'detska-leglo': 'Спалня', 'detska-byuro': 'Детска стая', 'detska-raftove': 'Детска стая' };
 /** С коя форма започва чертежът на страницата на всеки вид мебели */
 export const PARVA_FORMA: Record<Kategoriya, Forma> = { kuhni: 'uglova', garderobi: 'garderob-prav', spalni: 'detska-leglo', antreta: 'garderob-nisha', 'tv-sektsii': 'tv-raftove' };
 

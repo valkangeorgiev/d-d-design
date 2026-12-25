@@ -7,6 +7,7 @@ import { KATEGORII, type Kategoriya } from './data/kategorii';
 import { klipove } from './data/klipove';
 import { SKITSI, type Skitsa } from './lib/chertezhi';
 import { checkFolders } from './lib/papki';
+import { FORMI, type Forma } from './lib/skitsa';
 
 checkFolders();
 
@@ -14,6 +15,7 @@ const mostri = Object.keys(parse(readFileSync('src/data/materiali.yaml', 'utf8')
 const kategorii = Object.keys(KATEGORII) as [Kategoriya, ...Kategoriya[]];
 
 const skitsi = Object.keys(SKITSI) as [Skitsa, ...Skitsa[]];
+const formi = Object.keys(FORMI) as [Forma, ...Forma[]];
 
 const kategoriya = z.enum(kategorii, { error: `Непознат вид мебели. Може да е: ${kategorii.join(', ')}` });
 const tekst = (pole: string) => z.string({ error: `Липсва ${pole}, или текстът не е в кавички` }).trim().min(1, { error: `${pole} е празно` });
@@ -36,6 +38,7 @@ const proekti = defineCollection({
     izbran: z.number({ error: 'izbran е число, например izbran: 1' }).int().positive({ error: 'izbran започва от 1' }).optional(),
     korici: z.partialRecord(kategoriya, z.number({ error: 'korici иска номер на снимка, например { spalni: 3 }' }).int().positive(), { error: 'korici се пише така: { spalni: 3 }' }).nullish().transform((v) => v ?? {}),
     skitsa: z.enum(skitsi, { error: `Непозната скица. Може да е: ${skitsi.join(', ')}` }).optional(),
+    forma: z.enum(formi, { error: `Непозната forma. Може да е: ${formi.join(', ')}` }).optional(),
     materiali: spisak(z.strictObject({
       mostra: tekst('mostra').refine((id) => mostri.includes(id), { error: 'Няма такъв материал в src/data/materiali.yaml' }),
       kade: tekst('kade').optional(),

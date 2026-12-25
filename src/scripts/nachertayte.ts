@@ -1,6 +1,6 @@
 /** „Начертайте мебелите си“: изборът отдясно променя чертежа и цената, а бутонът го слага във формуляра. */
 import { DOBAVKI, MATERIAL_OT, PLOSKOSTI, type Dobavka } from '@/data/tseni';
-import { DESENI, describeSize, describeSketch, extrasOf, FORMI, formsOf, initialSketch, MEBELI, NAY_MNOGO, PARVA_FORMA, parseSketch, serializeSketch, wallsOf, zonesOf, type Desen, type Forma, type Skitsa, type VidMebel } from '@/lib/skitsa';
+import { DESENI, describeSize, describeSketch, extrasOf, FORMI, formsOf, initialSketch, MEBELI, NAY_MNOGO, PARVA_FORMA, parseSketch, serializeSketch, STAYA, wallsOf, zonesOf, type Desen, type Forma, type Skitsa, type VidMebel } from '@/lib/skitsa';
 import { countPieces, drawSketch } from '@/lib/skitsaChertezh';
 import { extraPrice, formatPrice, materialPrice, priceOf } from '@/lib/tsena';
 import type { Kategoriya } from '@/data/kategorii';
@@ -36,12 +36,17 @@ function setup(section: HTMLElement): void {
   function restore(): Skitsa[] | null {
     try { return parseSketch(sessionStorage.getItem(store) ?? ''); } catch { return null; }
   }
-  const items: Mebel[] = (restore() ?? [initialSketch(PARVA_FORMA[page])]).map(withId);
+  /** От страница на проект се идва с неговата мебел (?forma=ostrov). Вече започната скица не се заменя с нея */
+  function firstForm(): Forma {
+    const wanted = new URLSearchParams(location.search).get('forma') as Forma;
+    return formsOf(own).includes(wanted) ? wanted : PARVA_FORMA[page];
+  }
+  const items: Mebel[] = (restore() ?? [initialSketch(firstForm())]).map(withId);
   let active = items[0]!;
   /** Частта от мебелта, която палитрата оцветява */
   let part = 0;
   const typeOf = (m: Skitsa): VidMebel => FORMI[m.forma].mebel;
-  const nameOf = (m: Mebel) => (typeOf(m) === own ? section.dataset.ime! : MEBELI[typeOf(m)].ime);
+  const nameOf = (m: Mebel) => STAYA[m.forma] ?? (typeOf(m) === own ? section.dataset.ime! : MEBELI[typeOf(m)].ime);
 
   /** Стената е една стойност, показана на две места: плъзгач и число. */
   const walls = new Map<Forma, { slider: HTMLInputElement; number: HTMLInputElement }[]>();

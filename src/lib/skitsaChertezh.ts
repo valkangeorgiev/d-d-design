@@ -79,8 +79,15 @@ export function drawSketch(mebeli: Pick<Skitsa, 'forma' | 'razmeri'>[]): Risunak
   return { grupi, shirina, viewBox: [(right - shirina) / 2, top + (H - shirina / LIST) / 2, shirina, shirina / LIST].map(n).join(' ') };
 }
 
-/** Готовият чертеж като SVG, за страниците от сървъра. В браузъра парчетата се сменят едно по едно (scripts/nachertayte.ts). */
-export const sketchMarkup = ({ grupi }: Risunak) => grupi.map((g) => `<g data-aktivna transform="translate(${n(g.x)} ${n(g.y)})">${g.parcheta.map((p) => p.svg).join('')}</g>`).join('');
+/**
+ * Готовият чертеж като SVG, за страниците от сървъра. В браузъра парчетата се сменят едно по едно (scripts/nachertayte.ts).
+ * stapka: през колко милисекунди се изчертава следващото парче. Без нея чертежът е готов веднага.
+ */
+export function sketchMarkup({ grupi }: Risunak, stapka = 0): string {
+  let red = 0;
+  const piece = ({ svg }: Parche) => (stapka ? `<g class="nov" style="--red:${red++ * stapka}ms">${svg}</g>` : svg);
+  return grupi.map((g) => `<g data-aktivna transform="translate(${n(g.x)} ${n(g.y)})">${g.parcheta.map(piece).join('')}</g>`).join('');
+}
 
 /** Какво се побира в тези размери, преброено от самия чертеж. Празно за мебелите, при които броят не казва нищо. */
 export function countPieces(mebel: Pick<Skitsa, 'forma' | 'razmeri'>): string {

@@ -4,6 +4,7 @@ import type { Kategoriya } from '@/data/kategorii';
 import { skitsaZa, type Skitsa } from './chertezhi';
 import { materialById, type Material } from './materiali';
 import { fail, FOLDER, photoNames } from './papki';
+import { FORMI, PARVA_FORMA, type Forma } from './skitsa';
 
 export interface Snimka { src: ImageMetadata; alt: string }
 
@@ -22,7 +23,12 @@ export interface Proekt {
   klipove: string[];
   /** Чертежът в началото на страницата */
   skitsa: Skitsa;
+  /** Мебелите в поканата под снимките, по една за всеки вид в проекта. С тях започва и чертежът с цената */
+  chertezhi: { kategoriya: Kategoriya; forma: Forma }[];
 }
+
+/** Мебелта от чертежа с цената, която отговаря на скицата в началото */
+const FORMA_ZA: Record<Skitsa, Forma> = { prava: 'prava', uglova: 'uglova', ostrov: 'ostrov', garderob: 'garderob-prav', leglo: 'detska-leglo', byuro: 'detska-byuro', antre: 'garderob-nisha', tv: 'tv-raftove' };
 
 const photoFiles = import.meta.glob<{ default: ImageMetadata }>('/src/content/proekti/*/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP,Jpg,Png}', { eager: true });
 const byNumber = new Intl.Collator('en', { numeric: true });
@@ -45,13 +51,20 @@ export const proekti: Proekt[] = entries.map(({ id, data }) => {
   for (const [kategoriya, broy] of Object.entries(data.korici)) {
     if (broy > snimki.length) fail(`${FOLDER}/${id}/proekt.yaml: korici сочи снимка ${broy} за ${kategoriya}, а снимките са ${snimki.length}.`);
   }
+  const glavna = data.kategorii[0]!;
+  const skitsa = data.skitsa ?? skitsaZa[glavna];
+  const parva = PARVA_FORMA[glavna];
+  const own = (f: Forma) => FORMI[f].mebel === FORMI[parva].mebel;
+  if (data.forma && !own(data.forma)) fail(`${FOLDER}/${id}/proekt.yaml: forma „${data.forma}“ не е за вида ${glavna}, който е първи в kategorii.`);
   return {
     ...data,
     slug: id,
     href: `/proekti/${id}/`,
     materiali: data.materiali.map(({ mostra, kade }) => ({ ...materialById(mostra), kade })),
     snimki,
-    skitsa: data.skitsa ?? skitsaZa[data.kategorii[0]!],
+    skitsa,
+    // Скицата и forma са за първия вид. Останалите започват, както на своята страница
+    chertezhi: data.kategorii.map((kategoriya, i) => ({ kategoriya, forma: i ? PARVA_FORMA[kategoriya] : (data.forma ?? (own(FORMA_ZA[skitsa]) ? FORMA_ZA[skitsa] : parva)) })),
   };
 }).sort((a, b) => (a.izbran ?? 99) - (b.izbran ?? 99) || a.ime.localeCompare(b.ime, 'bg'));
 
