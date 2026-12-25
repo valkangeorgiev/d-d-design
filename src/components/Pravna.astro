@@ -1,0 +1,34 @@
+---
+import Trohi from './Trohi.astro';
+import Layout from '@/layouts/Layout.astro';
+/** Обща рамка за „Поверителност“ и „Бисквитки“ */
+interface Props { title: string; description: string; ime: string; href: string; zaglavie: string }
+const { title, description, ime, href, zaglavie } = Astro.props;
+const trohi = [{ ime, href }];
+/** Сменя се, когато се смени текстът на някоя от двете страници */
+const OBNOVENA = { data: '2026-12-25', tekst: '25 декември 2026 г.' };
+---
+
+<Layout title={title} description={description} trohi={trohi} forma={false}>
+  <article class="obvivka pravna">
+    <Trohi trohi={trohi} />
+    <h1>{zaglavie}</h1>
+    <p class="data">В сила от <time datetime={OBNOVENA.data}>{OBNOVENA.tekst}</time></p>
+    <slot />
+  </article>
+</Layout>
+
+<style is:global>
+  .pravna { padding-bottom: var(--sektsiya); }
+  .pravna h1 { margin-block: clamp(1.5rem, 4vw, 3.5rem) 0.75rem; font-size: var(--t-xl); }
+  .pravna h2 { margin-top: 2.5rem; font-size: var(--t-zm); }
+  .pravna :is(p, ul, dl) { max-width: 44rem; margin-top: 0.6rem; }
+  .pravna ul { padding-left: 1.25rem; list-style: disc; }
+  .pravna li { margin-top: 0.4rem; }
+  .pravna li::marker { color: var(--dab); }
+  .pravna .demo { margin-top: 1.5rem; padding: 1rem 1.25rem; border: 1.5px solid var(--dab); border-radius: 3px; }
+  .pravna dl { display: grid; grid-template-columns: minmax(8rem, 1fr) 3fr; gap: 0.6rem 1.5rem; margin-top: 1.25rem; padding-block: 1rem; border-block: 1px solid var(--dab); }
+  .pravna dt { font: inherit; font-weight: 600; -webkit-text-stroke: 0; }
+  .pravna dd { margin: 0; }
+  @media (max-width: 599.98px) { .pravna dl { grid-template-columns: 1fr; gap: 0.1rem; } .pravna dd + dt { margin-top: 0.75rem; } }
+</style>

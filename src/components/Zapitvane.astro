@@ -75,16 +75,17 @@ const Podzaglavie = Zaglavie === 'h1' ? 'h2' : 'h3';
       <div class="pole">
         <label for="snimka">Снимка или скица <span>(по желание)</span></label>
         <div class="fayl">
-          <input id="snimka" name="snimka" type="file" accept="image/*" aria-describedby="snimka-ime snimka-g" />
+          <input id="snimka" name="snimka" type="file" accept="image/*" aria-describedby="snimka-ime snimka-p snimka-g" />
           <span class="fayl-buton" aria-hidden="true">Изберете снимка</span>
           <span class="fayl-ime" id="snimka-ime" data-fayl-ime></span>
         </div>
         <button type="button" class="mahni-snimka" data-mahni-snimka hidden>Махнете снимката</button>
+        <p class="podskazka" id="snimka-p">Изберете снимка без хора и документи на нея.</p>
         <noscript><p class="podskazka">Снимката трябва да е до 3 MB.</p></noscript>
         <p class="greshka" id="snimka-g" data-greshka="snimka"></p>
       </div>
       <div class="pole">
-        <label class="saglasie"><input type="checkbox" name="saglasie" value="da" required aria-describedby="saglasie-g" /><span>Съгласен/на съм D&amp;D Design да използва данните ми, за да ми се обади. <a href="/poveritelnost/" target="_blank">Как пазим данните</a></span></label>
+        <label class="saglasie"><input type="checkbox" name="saglasie" value="da" required aria-describedby="saglasie-g" /><span>Съгласен/на съм D&amp;D Design да използва данните ми, за да ми се обади и да подготви оферта. Мога да се откажа по всяко време. <a href="/poveritelnost/" target="_blank">Как пазим данните</a></span></label>
         <p class="greshka" id="saglasie-g" data-greshka="saglasie"></p>
       </div>
       <div class="kapan" aria-hidden="true">

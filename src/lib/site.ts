@@ -14,11 +14,15 @@ const dial = phone.replace(/\(0\)/g, '').replace(/[^+\d]/g, '').replace(/^00/, '
 // Хваща и случая, в който думата primer е махната, но номерът още е примерният или е този от обяснението
 const samplePhone = isSample(firma.telefon) || /88(0000000|1234567)$/.test(dial);
 
-const stop = (why: string): never => {
-  throw new Error(`\n\n✗ Сайтът не може да се публикува: ${why}\n  Отворете src/data/firma.ts и сложете истинския телефон:  telefon: '+359 88 123 4567',\n`);
+const stop = (why: string, fix = "сложете истинския телефон:  telefon: '+359 88 123 4567',"): never => {
+  throw new Error(`\n\n✗ Сайтът не може да се публикува: ${why}\n  Отворете src/data/firma.ts и ${fix}\n`);
 };
 if (!firma.demo && samplePhone) stop('demo е false, а телефонът още е примерният.');
 if (!/^[+\d(][\d\s()./-]*$/.test(phone) || !/^\+?\d{8,13}$/.test(dial)) stop(`телефонът „${phone}“ не е един цял номер.`);
+
+const { ime, eik, adres } = firma.registratsiya;
+const legal = ime && eik && adres ? { ime, eik, adres } : null;
+if (!firma.demo && !legal) stop('липсват данните на фирмата от Търговския регистър.', 'попълнете ime, eik и adres в registratsiya.');
 
 const city = visible(firma.grad);
 const hours = visible(firma.rabotnoVreme);
@@ -28,6 +32,8 @@ export const site = {
   name: firma.ime,
   slogan: firma.slogan,
   region: firma.oblast,
+  /** Име, ЕИК и адрес от регистъра, или null, докато не са попълнени */
+  legal,
   phone,
   phoneHref: `tel:${dial}`,
   email: visible(firma.imeyl),

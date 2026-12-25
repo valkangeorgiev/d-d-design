@@ -21,4 +21,6 @@ export const stranitsiMenu: Vrazka[] = [
   { href: '/proekti/', tekst: 'Проекти' },
   { href: '/kak-rabotim/', tekst: 'Как работим' },
   { href: '/kontakti/', tekst: 'Контакти' },
+  { href: '/poveritelnost/', tekst: 'Поверителност' },
+  { href: '/biskvitki/', tekst: 'Бисквитки' },
 ];

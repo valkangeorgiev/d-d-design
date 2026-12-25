@@ -21,7 +21,6 @@ const socials = [
     <nav aria-label="Страници">
       <h2>Сайтът</h2>
       {stranitsiMenu.map((v) => <a href={v.href}>{v.tekst}</a>)}
-      <a href="/poveritelnost/">Поверителност</a>
     </nav>
     <div class="vrazka">
       <h2>Връзка</h2>
@@ -31,7 +30,7 @@ const socials = [
       {socials.length > 0 && <p class="sotsialni">{socials.map((s) => <a href={s.href}>{s.tekst}</a>)}</p>}
     </div>
   </div>
-  <p class="obvivka dolu">© {new Date().getFullYear()} {site.name}{site.demo && <span>Демо версия. Телефонът, адресът, работното време и отзивите са примерни.</span>}</p>
+  <p class="obvivka dolu">© {new Date().getFullYear()} {site.name}{site.legal && `. ${site.legal.ime}, ЕИК ${site.legal.eik}, ${site.legal.adres}`}{site.demo && <span>Демо версия. Телефонът, адресът, работното време и отзивите са примерни.</span>}</p>
 </footer>
 
 <style>

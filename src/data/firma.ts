@@ -6,7 +6,7 @@
  *
  * demo: true   сайтът е за показване: има примерни данни и отзиви и не се вижда в Google
  * demo: false  истински сайт: примерните данни и отзиви изчезват, Google може да го намира.
- *              Ако телефонът още е примерен, сайтът няма да се публикува.
+ *              Ако телефонът още е примерен или registratsiya е празна, сайтът няма да се публикува.
  */
 export interface Primerno {
   readonly primer: string;
@@ -28,6 +28,8 @@ interface Firma {
   facebook: Stoynost;
   instagram: Stoynost;
   domeyn: Stoynost;
+  /** Фирмата, както е в Търговския регистър. Законът иска трите да се виждат в сайта. */
+  registratsiya: { ime: string; eik: string; adres: string };
 }
 
 export const firma: Firma = {
@@ -46,4 +48,7 @@ export const firma: Firma = {
 
   // Адресът на сайта, когато има домейн, например 'https://ddesign.bg'
   domeyn: primer('https://d-d-design.vercel.app'),
+
+  // Например ime: '„Име“ ЕООД', eik: '123456789', adres: 'гр. Хасково, ул. … № …'
+  registratsiya: { ime: '', eik: '', adres: '' },
 };

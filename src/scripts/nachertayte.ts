@@ -201,6 +201,7 @@ function setup(section: HTMLElement): void {
     field.disabled = true;
   }
 
+  let ready = false;
   const started = () => sheet.dataset.gotov !== undefined;
   function refresh() {
     showControls();
@@ -208,7 +209,8 @@ function setup(section: HTMLElement): void {
     sheet.setAttribute('aria-label', describeAll());
     if (started()) draw();
     if (attached()) attach();
-    try { sessionStorage.setItem(STORE, serializeSketch(items)); } catch { /* Без хранилище скицата просто не се помни */ }
+    // Законът позволява запис без питане само за поискано от човека: докато не е пипнал скицата, нищо не се пази
+    if (ready) try { sessionStorage.setItem(STORE, serializeSketch(items)); } catch { /* Без хранилище скицата просто не се помни */ }
   }
   function select(item: Mebel) {
     active = item;
@@ -339,6 +341,7 @@ function setup(section: HTMLElement): void {
   }
   showTabs();
   refresh();
+  ready = true;
   seen.observe(sheet);
 }
 
