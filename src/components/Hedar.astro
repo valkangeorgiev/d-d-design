@@ -1,27 +1,20 @@
 ---
 import Ikona from './Ikona.astro';
 import Logo from './Logo.astro';
-import { glavnoMenu, kategoriiMenu, kuhniMenu } from '@/data/navigatsiya';
+import { glavnoMenu } from '@/data/navigatsiya';
 import { site } from '@/lib/site';
 
 interface Props { formaHref: string }
 const { formaHref } = Astro.props;
 const path = Astro.url.pathname;
-const current = (href: string) => (path === href ? 'page' : path.startsWith(href) ? 'true' : undefined);
+const current = (page?: string) => (page && path.startsWith(page) ? 'true' : undefined);
 ---
 
 <header class="hedar">
   <div class="obvivka red">
     <a class="nachalo" href="/" aria-label="D&D Design, начало"><Logo /></a>
     <nav class="nav" aria-label="Основно меню">
-      <a href={kuhniMenu.href} aria-current={current(kuhniMenu.href)}>{kuhniMenu.tekst}</a>
-      <details class="padashto" name="menyu">
-        <summary>За целия дом <Ikona ime="nadolu" razmer="1rem" /></summary>
-        <ul>
-          {kategoriiMenu.map((v) => <li><a href={v.href} aria-current={current(v.href)}>{v.tekst}</a></li>)}
-        </ul>
-      </details>
-      {glavnoMenu.map((v) => <a href={v.href} aria-current={current(v.href)}>{v.tekst}</a>)}
+      {glavnoMenu.map((v) => <a href={v.href} aria-current={current(v.stranitsa)}>{v.tekst}</a>)}
     </nav>
     <a class="telefon slushalka" href={site.phoneHref} aria-label={`Обадете се на ${site.phone}`} title={site.phone} data-sabitie="phone"><Ikona ime="telefon" razmer="1.625rem" /></a>
     <a class="buton zap" href={formaHref}>Безплатна консултация</a>
@@ -36,8 +29,7 @@ const current = (href: string) => (path === href ? 'page' : path.startsWith(href
     <button class="burger" type="button" aria-label="Затвори менюто" data-zatvori-menyu><Ikona ime="zatvori" razmer="1.75rem" /></button>
   </div>
   <nav aria-label="Меню">
-    {[kuhniMenu, ...kategoriiMenu].map((v) => <a class="golyama" href={v.href}>{v.tekst}</a>)}
-    <div class="malki">{glavnoMenu.map((v) => <a href={v.href}>{v.tekst}</a>)}</div>
+    {glavnoMenu.map((v) => <a class="golyama" href={v.href} aria-current={current(v.stranitsa)}>{v.tekst}</a>)}
   </nav>
   <div class="menyu-dolu">
     <a class="buton" href={formaHref}>Запитване</a>
@@ -50,15 +42,9 @@ const current = (href: string) => (path === href ? 'page' : path.startsWith(href
   .red { height: 100%; display: flex; align-items: center; gap: clamp(0.75rem, 1.8vw, 2rem); }
   .nachalo { text-decoration: none; margin-inline-end: auto; }
   .nav { display: flex; align-items: center; gap: clamp(1rem, 1.7vw, 2rem); }
-  .nav a, summary { text-decoration: none; font-weight: 500; font-size: 1rem; padding-block: 0.6rem; }
-  .nav > a, .padashto ul a { position: relative; }
-  .nav > a::after, .padashto ul a::after { content: ''; position: absolute; left: -2px; right: -4px; bottom: 0.15rem; height: 6px; background: var(--dab); mask: var(--liniya); clip-path: inset(0 100% 0 0); transition: clip-path 0.35s var(--ease); }
+  .nav a { position: relative; text-decoration: none; font-weight: 500; font-size: 1rem; padding-block: 0.6rem; }
+  .nav a::after { content: ''; position: absolute; left: -2px; right: -4px; bottom: 0.15rem; height: 6px; background: var(--dab); mask: var(--liniya); clip-path: inset(0 100% 0 0); transition: clip-path 0.35s var(--ease); }
   .nav a:hover::after, .nav a[aria-current]::after { clip-path: inset(0); }
-  summary { display: flex; align-items: center; gap: 0.3rem; cursor: pointer; list-style: none; }
-  summary::-webkit-details-marker { display: none; }
-  .padashto { position: relative; }
-  .padashto ul { position: absolute; top: calc(100% + 0.35rem); left: -1.25rem; min-width: 14rem; padding: 0.75rem 1.25rem; background: var(--krem); border: 1.5px solid var(--grafit); border-radius: 3px; }
-  .padashto li a { display: inline-block; }
   .buton { min-height: 2.75rem; padding: 0.45rem 1.25rem; }
   .telefon { text-decoration: none; }
   .telefon:hover { text-decoration: underline; }
@@ -94,8 +80,6 @@ const current = (href: string) => (path === href ? 'page' : path.startsWith(href
   .menyu-gore { display: flex; justify-content: space-between; align-items: center; height: var(--hedar); }
   .menyu nav { padding-block: 1.25rem; }
   .golyama { display: block; padding-block: 0.55rem; font-family: var(--zaglavie); font-size: 1.625rem; font-weight: 500; text-decoration: none; }
-  .malki { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; margin-top: 1.25rem; }
-  .malki a { padding-block: 0.6rem; }
   .menyu-dolu { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; }
   .menyu-tel { display: inline-flex; gap: 0.6rem; align-items: center; font-size: 1.25rem; padding-block: 0.6rem; }
 </style>

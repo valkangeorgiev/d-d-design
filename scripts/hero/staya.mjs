@@ -141,8 +141,8 @@ const sketch = { width: W, height: H, base: base.join(''), detail: detail.join('
 writeFileSync(new URL('../../src/components/hero/staya.json', import.meta.url), JSON.stringify(sketch));
 
 // ==================================================================== оцветяване
-// Всяка точка от картата пази кога моливът минава през нея (0–250). Частите са записани отляво надясно, а моливът върви обратно:
-// гардероб, ТВ секция, кухня. Така първото, което оживява, не е пак кухня.
+// Всяка точка от картата пази кога моливът минава през нея (0–250). Частите са записани отляво надясно. Моливът върви така: кухня, ТВ секция, гардероб.
+// Браузърите помнят картинките от /hero/ цяла година: при промяна на картата сменете и името ѝ, тук и в Hero.astro.
 /** [точки, ъгъл на щриха в градуси, начало, край, разстояние между щрихите] */
 const parts = [
   [rect(0, 0, 2400, 330), 12, 0.12, 0.9, 30], // таван
@@ -186,7 +186,7 @@ const shaded = parts.map(([points, angle, from, to, gap]) => {
   const [cos, sin] = [Math.cos(a), Math.sin(a)];
   const us = poly.map(([x, y]) => x * cos + y * sin);
   const vs = poly.map(([x, y]) => y * cos - x * sin);
-  return { poly, cos, sin, from: 0.95 - to, to: 0.95 - from, gap, u0: Math.min(...us), u1: Math.max(...us), v0: Math.min(...vs), v1: Math.max(...vs) };
+  return { poly, cos, sin, from, to, gap, u0: Math.min(...us), u1: Math.max(...us), v0: Math.min(...vs), v1: Math.max(...vs) };
 });
 /** Таванът и подът минават през цялата стая, затова следват мебелите по ширина, а не щрих по щрих от единия ръб. */
 const wide = 2;
@@ -205,11 +205,11 @@ for (let j = 0; j < mh; j++) for (let i = 0; i < mw; i++) {
   let along = (u - p.u0) / (p.u1 - p.u0);
   const first = at - stroke < 0.5 + chance(stroke + n * 50) * 0.2;
   let s;
-  if (n < wide) s = 1 - along + (chance(stroke + n * 31) - 0.5) * 0.16;
+  if (n < wide) s = along + (chance(stroke + n * 31) - 0.5) * 0.16;
   else { if (stroke % 2) along = 1 - along; s = (stroke + along) / count; }
   s = Math.min(1, Math.max(0, s));
   const t = p.from + (p.to - p.from) * (n < wide ? 0.88 * s + (first ? 0 : 0.12) : (first ? 0 : 0.34) + 0.66 * s) + chance(i * 1.37 + j * 71.3) * 0.02;
   map[j * mw + i] = Math.round(Math.min(0.98, Math.max(0, t)) * 255);
 }
-const { size } = await sharp(map, { raw: { width: mw, height: mh, channels: 1 } }).webp({ quality: 72, effort: 6 }).toFile(fileURLToPath(new URL('../../public/hero/moliv-staya.webp', import.meta.url)));
+const { size } = await sharp(map, { raw: { width: mw, height: mh, channels: 1 } }).webp({ quality: 72, effort: 6 }).toFile(fileURLToPath(new URL('../../public/hero/moliv-ot-kuhnyata.webp', import.meta.url)));
 console.log(`Чертеж: ${base.length} основни и ${detail.length} допълнителни щриха, ${Math.round(JSON.stringify(sketch).length / 1024)} KB. Карта ${mw}×${mh}, ${Math.round(size / 1024)} KB`);

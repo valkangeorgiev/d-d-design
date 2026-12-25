@@ -1,7 +1,7 @@
 /**
  * Началният екран: чертеж, който се дорисува, и молив, който го оцветява, докато стане истинската стая.
  *
- * Кога моливът минава през всяка точка идва от /hero/moliv-staya.webp (прави я `npm run hero`):
+ * Кога моливът минава през всяка точка идва от /hero/moliv-ot-kuhnyata.webp (прави я `npm run hero`):
  * 0–254 = моментът, 255 = никога, там остава хартията.
  */
 const TIMING = {
@@ -139,6 +139,8 @@ export function startHero(root: HTMLElement, report?: (part: number) => void): v
     drawDetails(p);
     const t = clamp01((p - TIMING.paintStart) / (TIMING.paintEnd - TIMING.paintStart));
     drawPaint(t);
+    // Подканата за скролване изчезва, щом човек тръгне
+    root.style.setProperty('--podkana', String(1 - clamp01((p - 0.02) / 0.05)));
     root.style.setProperty('--razmer', String(1 - clamp01((p - 0.78) / 0.05)));
   };
 

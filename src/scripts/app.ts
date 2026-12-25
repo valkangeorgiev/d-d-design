@@ -23,18 +23,6 @@ menu?.addEventListener('click', (e) => {
   if (beside || el.closest('a, [data-zatvori-menyu]')) menu.close();
 });
 
-// Падащо меню на компютър: затваря се с Esc и с клик встрани
-const drop = document.querySelector<HTMLDetailsElement>('.padashto');
-if (drop) {
-  document.addEventListener('click', (e) => { if (!drop.contains(e.target as Node)) drop.open = false; });
-  drop.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || !drop.open) return;
-    drop.open = false;
-    drop.querySelector('summary')?.focus();
-  });
-  drop.addEventListener('focusout', (e) => { if (e.relatedTarget && !drop.contains(e.relatedTarget as Node)) drop.open = false; });
-}
-
 // Рисунките се дорисуват веднъж, когато се покажат
 const drawn = new IntersectionObserver((entries) => {
   for (const entry of entries) {

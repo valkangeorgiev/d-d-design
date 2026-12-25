@@ -1,6 +1,6 @@
 ---
 import Logo from './Logo.astro';
-import { glavnoMenu, kategoriiMenu, kuhniMenu } from '@/data/navigatsiya';
+import { mebeliMenu, stranitsiMenu } from '@/data/navigatsiya';
 import { site } from '@/lib/site';
 const socials = [
   { href: site.facebook, tekst: 'Facebook' },
@@ -16,11 +16,11 @@ const socials = [
     </div>
     <nav aria-label="Мебели" id="vsichki-stranitsi">
       <h2>Мебели</h2>
-      {[kuhniMenu, ...kategoriiMenu].map((v) => <a href={v.href}>{v.tekst}</a>)}
+      {mebeliMenu.map((v) => <a href={v.href}>{v.tekst}</a>)}
     </nav>
     <nav aria-label="Страници">
       <h2>Сайтът</h2>
-      {glavnoMenu.map((v) => <a href={v.href}>{v.tekst}</a>)}
+      {stranitsiMenu.map((v) => <a href={v.href}>{v.tekst}</a>)}
       <a href="/poveritelnost/">Поверителност</a>
     </nav>
     <div class="vrazka">

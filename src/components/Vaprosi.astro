@@ -6,7 +6,7 @@ interface Props { vaprosi: Vapros[]; zaglavie?: string }
 const { vaprosi, zaglavie = 'Въпроси, преди да поръчате' } = Astro.props;
 ---
 
-<section class="sektsiya cherta">
+<section class="sektsiya cherta" id="vaprosi">
   <div class="obvivka red">
     <h2>{zaglavie}</h2>
     <Chertezh ime="list" class="tefter" />
