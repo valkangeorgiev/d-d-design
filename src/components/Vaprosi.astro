@@ -2,16 +2,15 @@
 import Chertezh from './Chertezh.astro';
 import Ikona from './Ikona.astro';
 import type { Vapros } from '@/data/vaprosi';
-/** rakopisni: въпросите са с шрифта на заглавията, както в „За нас“. Другаде са с обикновения. */
-interface Props { vaprosi: Vapros[]; zaglavie?: string; rakopisni?: boolean }
-const { vaprosi, zaglavie = 'Въпроси, преди да поръчате', rakopisni = false } = Astro.props;
+interface Props { vaprosi: Vapros[]; zaglavie?: string }
+const { vaprosi, zaglavie = 'Въпроси, преди да поръчате' } = Astro.props;
 ---
 
 <section class="sektsiya cherta" id="vaprosi">
   <div class="obvivka red">
     <h2>{zaglavie}</h2>
     <Chertezh ime="list" class="tefter" />
-    <div class:list={['vaprosi', { rakopisni }]}>
+    <div class="vaprosi">
       {vaprosi.map(({ vapros, otgovor }) => (
         <details>
           <summary><h3>{vapros}</h3><Ikona ime="nadolu" /></summary>
@@ -32,8 +31,6 @@ const { vaprosi, zaglavie = 'Въпроси, преди да поръчате', 
   details:first-child::before { bottom: auto; top: -3px; }
   summary { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; padding-block: 1.15rem; cursor: pointer; list-style: none; }
   summary::-webkit-details-marker { display: none; }
-  h3 { font-family: var(--zaglavie); font-weight: 500; letter-spacing: -0.012em; -webkit-text-stroke: 0; line-height: 1.25; font-size: var(--t-m); }
-  .rakopisni h3 { font-family: var(--raka); font-weight: 400; font-size: var(--t-zm); letter-spacing: 0; -webkit-text-stroke: 0.018em currentColor; }
   summary :global(.ikona) { transition: transform 0.25s var(--ease); }
   details[open] summary :global(.ikona) { transform: rotate(180deg); }
   p { max-width: 42rem; padding-bottom: 1.5rem; }
