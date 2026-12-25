@@ -281,8 +281,10 @@ function setup(section: HTMLElement): void {
     if (choosing !== 'nova') {
       const old = active;
       const name = nameOf(old);
-      items[items.indexOf(old)] = item;
-      offerUndo(`${choosing === 'prazno' ? 'Изтрихте' : 'Сменихте'}: ${name}.`, () => { items[items.indexOf(active)] = old; select(old); });
+      // Мястото се помни: преди „Върнете“ човек може да е избрал друга мебел
+      const place = items.indexOf(old);
+      items[place] = item;
+      offerUndo(`${choosing === 'prazno' ? 'Изтрихте' : 'Сменихте'}: ${name}.`, () => { items[place] = old; select(old); });
     } else {
       items.push(item);
       offerUndo('', null);
@@ -300,6 +302,8 @@ function setup(section: HTMLElement): void {
       const name = nameOf(active);
       if (attached()) detach();
       openChooser('prazno');
+      // Изтритата да не се върне сама при презареждане
+      try { sessionStorage.removeItem(STORE); } catch { /* Без хранилище няма и какво да се трие */ }
       offerUndo(`Изтрихте: ${name}.`, () => select(active));
       return;
     }

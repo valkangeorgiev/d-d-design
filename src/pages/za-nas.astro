@@ -48,7 +48,7 @@ const pravim: { vid: Kategoriya; tekst: string; proekt: string; snimka: number }
           return (
             <li>
               <Snimka src={foto.src} alt="" sizes="(min-width: 900px) 18vw, 30vw" />
-              <div><h3><a href={`/${vid}/`}>{KATEGORII[vid]}</a></h3><p>{tekst}</p></div>
+              <div><h3><a href={`/${vid}/`}><span>{KATEGORII[vid]}</span></a></h3><p>{tekst}</p></div>
             </li>
           );
         })}

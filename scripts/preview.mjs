@@ -1,6 +1,6 @@
 // Показва готовия билд така, както ще работи във Vercel: статичните файлове, 404 и функцията на формуляра.
 // Пускане: npm run build, после npm run preview (по желание: npm run preview -- 4400)
-import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
+import { createReadStream, existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { cp, rm } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, join, normalize, sep } from 'node:path';
@@ -30,20 +30,30 @@ const { handler } = JSON.parse(readFileSync(join(func, '.vc-config.json'), 'utf8
 const { default: app } = await import(pathToFileURL(join(func, handler)).href);
 
 // Показва се копие на билда. При нов билд папката output се изпразва за десетина секунди и без копие
-// всяка отворена тогава страница дава грешка. config.json се записва последен: щом се смени, билдът е готов.
+// всяка отворена тогава страница дава грешка. config.json може да се запише преди последните файлове, затова
+// новото копие се показва чак когато билдът е спрял да се мени и в копието е всичко.
 const config = join(output, 'config.json');
 const builtAt = () => { try { return statSync(config).mtimeMs; } catch { return 0; } };
 const copies = ['a', 'b'].map((name) => join(root, '.vercel', `pregled-${port}`, name));
+/** Всички файлове с големината им. Сравнява се преди и след копирането */
+const listOf = (folder) => {
+  try {
+    return readdirSync(folder, { recursive: true, withFileTypes: true }).filter((f) => f.isFile())
+      .map((f) => join(f.parentPath, f.name)).map((path) => `${path.slice(folder.length)}:${statSync(path).size}`).sort().join('\n');
+  } catch { return ''; }
+};
 let files = '';
 let shownBuild = 0;
 async function refresh() {
   const build = builtAt();
   if (!build || build === shownBuild) return;
+  const list = listOf(join(output, 'static'));
+  if (!list.includes('index.html')) return;
   const next = copies.find((c) => c !== files);
   await rm(next, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   await cp(join(output, 'static'), next, { recursive: true });
   // Ако междувременно е тръгнал друг билд, копието може да е непълно: остава старото
-  if (builtAt() !== build) return;
+  if (builtAt() !== build || listOf(join(output, 'static')) !== list || listOf(next) !== list) return;
   files = next;
   shownBuild = build;
 }

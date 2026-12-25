@@ -106,7 +106,10 @@ main > .tamno { position: relative; }
 .chaka { opacity: 0; }
 /* Изрязването е само по време на движението: напълно изрязан текст не се засича при скрол */
 .chaka.poyava { animation: izdigane 0.9s var(--ease) var(--sled, 0s) both; }
-:is(h2, h3).chaka.poyava { animation: izpisvane 1.1s cubic-bezier(0.5, 0, 0.2, 1) var(--sled, 0s) both; }
+:is(h2, h3).chaka.poyava, :is(h2, h3) .chaka.poyava { animation: izpisvane 1.1s cubic-bezier(0.5, 0, 0.2, 1) var(--sled, 0s) both; }
+/* Картите се отварят с натискане навсякъде, и докато текстът им се появява */
+:is(h2, h3) .chaka.poyava { display: block; }
+:is(.proekt, .pravim) p.chaka { pointer-events: none; }
 /* Менюто идва след зареждането на началния екран (hero/zarezhdane.ts) */
 .js.zarezhda .hedar { opacity: 0; pointer-events: none; }
 .js.zaredeno .hedar { animation: poyavyavane 0.9s ease-out 0.9s backwards; }

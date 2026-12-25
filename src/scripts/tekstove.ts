@@ -8,7 +8,9 @@ const TEXT = 'main :is(h2, h3, p, dt, dd, figcaption, blockquote, .ime, .prigotv
 const SKIP = 'form, dialog, details, .mostri, .izbori, .pravna, [role="status"], .vizualno-skrito, [data-hero], [data-nad]';
 
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  const all = [...document.querySelectorAll<HTMLElement>(TEXT)].filter((el) => !el.closest(SKIP) && !el.parentElement!.closest(TEXT));
+  const all = [...document.querySelectorAll<HTMLElement>(TEXT)].filter((el) => !el.closest(SKIP) && !el.parentElement!.closest(TEXT))
+    // В карта цялата площ е връзка, която излиза извън заглавието. Изписва се само думата, иначе изрязването спира и натискането
+    .map((el) => el.querySelector<HTMLElement>(':scope > a > span') ?? el);
   const h = innerHeight;
   const below = all.map((el) => el.getBoundingClientRect().top > h);
   const waiting = new Set(all.filter((_, i) => below[i]));
@@ -37,7 +39,7 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     }, 150);
   }, { passive: true });
   // С клавиатура и при печат текстът трябва да е там веднага
-  document.addEventListener('focusin', (e) => { for (const el of waiting) if (el.contains(e.target as Node)) show(el); });
+  document.addEventListener('focusin', (e) => { for (const el of waiting) if (el.contains(e.target as Node) || el.closest('a') === e.target) show(el); });
   addEventListener('beforeprint', () => { for (const el of waiting) { waiting.delete(el); el.classList.remove('chaka'); } });
 }
 
