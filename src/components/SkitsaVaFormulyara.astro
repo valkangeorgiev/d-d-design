@@ -1,11 +1,12 @@
 ---
-import Ikona from '../Ikona.astro';
+import '@/styles/skitsa.css';
+import Ikona from './Ikona.astro';
 /** Мястото на скицата във формуляра. Стои скрито, докато човекът не я изпрати от „Начертайте мебелите си“ (scripts/nachertayte.ts). */
 ---
 
 <div class="skitsa" data-skitsa-vav-forma tabindex="-1" hidden>
   <svg aria-hidden="true" data-malka></svg>
-  <p><span>Вашата скица:</span> <strong data-skitsa-opis></strong></p>
+  <p><span>Вашата скица:</span> <strong data-skitsa-opis></strong> <span data-skitsa-tsena></span></p>
   <button type="button" aria-label="Махнете скицата" data-mahni-skitsa><Ikona ime="zatvori" razmer="1.1rem" /></button>
   <input type="hidden" name="skitsa" value="" autocomplete="off" disabled />
   <p class="greshka" data-greshka="skitsa"></p>

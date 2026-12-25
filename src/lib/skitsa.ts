@@ -1,6 +1,9 @@
+import type { Kategoriya } from '@/data/kategorii';
+import { DOBAVKI, MATERIAL_OT, PLOSKOSTI, type Dobavka } from '@/data/tseni';
+
 /**
  * Скицата от „Начертайте мебелите си“: какво може да се избере, как се записва и как се описва с думи.
- * Ползва се от чертежа, от формуляра и от сървъра. Самото рисуване е в skitsaChertezh.ts.
+ * Ползва се от чертежа, от формуляра и от сървъра. Рисуването е в skitsaChertezh.ts, а сметката в tsena.ts.
  */
 export interface Stena { ime: string; min: number; max: number; nachalo: number }
 
@@ -87,21 +90,25 @@ export const FORMI = {
   'detska-raftove': { mebel: 'detska', ime: 'Бюро с рафтове', opisanie: 'Бюро с рафтове', steni: [{ ime: 'Дължина', min: 120, max: 350, nachalo: 200 }] },
 } as const satisfies Record<string, { mebel: VidMebel; ime: string; opisanie: string; steni: readonly Stena[] }>;
 export type Forma = keyof typeof FORMI;
+/** С коя форма започва чертежът на страницата на всеки вид мебели */
+export const PARVA_FORMA: Record<Kategoriya, Forma> = { kuhni: 'uglova', garderobi: 'garderob-prav', spalni: 'detska-leglo', antreta: 'garderob-nisha', 'tv-sektsii': 'tv-raftove' };
 
-/** Една мебел от скицата. В deseni има място за всяка част; null значи „още не знам“. */
-export interface Skitsa { forma: Forma; razmeri: number[]; deseni: (Desen | null)[] }
+/** Една мебел от скицата. В deseni има място за всяка част; null значи „още не знам“. Материалите и dobavki решават цената. */
+export interface Skitsa { forma: Forma; razmeri: number[]; deseni: (Desen | null)[]; dobavki: Dobavka[] }
 /** Повече мебели на един лист стават твърде дребни, за да се разчетат. */
 export const NAY_MNOGO = 3;
 
 export const formsOf = (mebel: VidMebel) => (Object.keys(FORMI) as Forma[]).filter((f) => FORMI[f].mebel === mebel);
 export const wallsOf = (forma: Forma): readonly Stena[] => FORMI[forma].steni;
 export const zonesOf = (forma: Forma): readonly string[] => MEBELI[FORMI[forma].mebel].zoni;
-export const initialSketch = (forma: Forma): Skitsa => ({ forma, razmeri: wallsOf(forma).map((s) => s.nachalo), deseni: zonesOf(forma).map(() => null) });
+/** Плот се избира само за кухнята */
+export const extrasOf = (mebel: VidMebel) => (Object.keys(DOBAVKI) as Dobavka[]).filter((d) => mebel === 'kuhnya' || !DOBAVKI[d].plot);
+export const initialSketch = (forma: Forma): Skitsa => ({ forma, razmeri: wallsOf(forma).map((s) => s.nachalo), deseni: zonesOf(forma).map(() => null), dobavki: [] });
 
 const NE_ZNAM = 'ne-znam';
-/** Запис за формуляра, например uglova:320x210:dab-royal,ne-znam,ne-znam. Мебелите са разделени с точка и запетая. */
+/** Запис за формуляра, например uglova:320x210:dab-royal,ne-znam,ne-znam:kamak,led. Мебелите са разделени с точка и запетая. */
 export const serializeSketch = (mebeli: Skitsa[]) =>
-  mebeli.map(({ forma, razmeri, deseni }) => `${forma}:${razmeri.join('x')}:${deseni.map((d) => d ?? NE_ZNAM).join(',')}`).join(';');
+  mebeli.map(({ forma, razmeri, deseni, dobavki }) => [forma, razmeri.join('x'), deseni.map((d) => d ?? NE_ZNAM).join(','), ...(dobavki.length ? [dobavki.join(',')] : [])].join(':')).join(';');
 
 /** Обратното на serializeSketch. Приема само това, което може да се избере на страницата. */
 export function parseSketch(zapis: string): Skitsa[] | null {
@@ -109,7 +116,7 @@ export function parseSketch(zapis: string): Skitsa[] | null {
   return mebeli.length <= NAY_MNOGO && mebeli.every((m) => m !== null) ? mebeli : null;
 }
 function parseOne(zapis: string): Skitsa | null {
-  const [, key, sizes, finishes] = /^([a-z-]+):(\d{2,3}(?:x\d{2,3})*):([a-z0-9,-]+)$/.exec(zapis) ?? [];
+  const [, key, sizes, finishes, extras] = /^([a-z-]+):(\d{2,3}(?:x\d{2,3})*):([a-z0-9,-]+)(?::([a-z,]+))?$/.exec(zapis) ?? [];
   if (!key || !sizes || !finishes || !Object.hasOwn(FORMI, key)) return null;
   const forma = key as Forma;
   const steni = wallsOf(forma);
@@ -117,7 +124,10 @@ function parseOne(zapis: string): Skitsa | null {
   if (razmeri.length !== steni.length || razmeri.some((r, i) => r < steni[i]!.min || r > steni[i]!.max)) return null;
   const izbrani = finishes.split(',');
   if (izbrani.length !== zonesOf(forma).length || izbrani.some((d) => d !== NE_ZNAM && !Object.hasOwn(DESENI, d))) return null;
-  return { forma, razmeri, deseni: izbrani.map((d) => (d === NE_ZNAM ? null : (d as Desen))) };
+  const dobavki = extras ? (extras.split(',') as Dobavka[]) : [];
+  const allowed = extrasOf(FORMI[forma].mebel);
+  if (dobavki.some((d, i) => !allowed.includes(d) || dobavki.indexOf(d) !== i) || dobavki.filter((d) => DOBAVKI[d].plot).length > 1) return null;
+  return { forma, razmeri, deseni: izbrani.map((d) => (d === NE_ZNAM ? null : (d as Desen))), dobavki };
 }
 
 /** „Ъглова кухня, 320 × 210 см“ */
@@ -129,9 +139,9 @@ export function describeSize({ forma, razmeri }: Skitsa): string {
   if (FORMI[forma].mebel === 'garderob') return `${FORMI[forma].opisanie}, ${c ? `${a} × ${b}` : a} см, висок ${c ?? b} см`;
   return `${FORMI[forma].opisanie}, ${razmeri.join(' × ')} см`;
 }
-/** „долен ред: дъб Роял, плот: тъмно сив бетон“. Неизбраното не се споменава. */
+/** „долен ред: дъб Роял, ПДЧ; горен ред: AGT крем мат, МДФ“. Неизбраното не се споменава. */
 export function describeFinishes({ forma, deseni }: Skitsa): string {
-  const izbrani = zonesOf(forma).flatMap((ime, i) => (deseni[i] ? [`${ime[0]!.toLowerCase()}${ime.slice(1)}: ${DESENI[deseni[i]]}`] : []));
+  const izbrani = zonesOf(forma).flatMap((ime, i) => (deseni[i] ? [`${ime[0]!.toLowerCase()}${ime.slice(1)}: ${DESENI[deseni[i]]}${ime === 'Плот' ? '' : `, ${PLOSKOSTI[MATERIAL_OT[deseni[i]]]}`}`] : []));
   return izbrani.join('; ') || 'цветовете още не са избрани';
 }
-export const describeSketch = (mebel: Skitsa) => `${describeSize(mebel)} (${describeFinishes(mebel)})`;
+export const describeSketch = (mebel: Skitsa) => [describeSize(mebel), ...mebel.dobavki.map((d) => DOBAVKI[d].opisanie)].join(', ') + ` (${describeFinishes(mebel)})`;

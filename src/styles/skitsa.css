@@ -1,0 +1,39 @@
+/* Чертежът на мебелите: в „Начертайте мебелите си“, във формуляра и на началната страница */
+[data-parcheta] { fill: var(--krem); stroke: var(--grafit); stroke-width: calc(var(--ed) * 0.3); stroke-linejoin: round; stroke-linecap: round; }
+[data-parcheta] .linii { fill: none; }
+[data-parcheta] .merka-l { stroke: var(--dab); }
+/* Всяка част има свой цвят, а шарката ѝ е наклонена според посоката на лицето */
+[data-parcheta] .zona-0.litse-x { fill: var(--z0x, var(--krem)); }
+[data-parcheta] .zona-0.litse-y { fill: var(--z0y, var(--krem)); }
+[data-parcheta] .zona-0.litse-z { fill: var(--z0z, var(--krem)); }
+[data-parcheta] .zona-1.litse-x { fill: var(--z1x, var(--krem)); }
+[data-parcheta] .zona-1.litse-y { fill: var(--z1y, var(--krem)); }
+[data-parcheta] .zona-1.litse-z { fill: var(--z1z, var(--krem)); }
+[data-parcheta] .zona-2.litse-x { fill: var(--z2x, var(--krem)); }
+[data-parcheta] .zona-2.litse-y { fill: var(--z2y, var(--krem)); }
+[data-parcheta] .zona-2.litse-z { fill: var(--z2z, var(--krem)); }
+[data-parcheta] .pod { fill: color-mix(in srgb, var(--dab) 13%, var(--krem)); }
+[data-parcheta] :is(.pod, .daski, .stena-staya) { stroke: color-mix(in srgb, var(--dab) 70%, var(--krem)); }
+[data-parcheta] .otvor { fill: var(--grafit); fill-opacity: 0.16; }
+/* Мерките са само на мебелта, която се променя в момента */
+[data-parcheta] > g:not([data-aktivna]) > [data-k^='merka'] { display: none; }
+[data-parcheta] .syanka { fill: var(--grafit); fill-opacity: 0.1; stroke: none; }
+[data-parcheta] .ured { fill: color-mix(in srgb, var(--grafit) 14%, var(--krem)); }
+[data-parcheta] .staklo { fill: color-mix(in srgb, var(--grafit) 42%, var(--krem)); }
+[data-parcheta] text { fill: var(--grafit); stroke: none; font-family: var(--tsifri); font-size: calc(var(--ed) * 5); }
+/* Малкото копие във формуляра и на началната: линиите са по-плътни, а размерите са изписани до него */
+[data-malka] [data-parcheta] { stroke-width: calc(var(--ed) * 0.55); }
+[data-malka] :is(text, .merka-l) { display: none; }
+@container (min-width: 560px) {
+  [data-parcheta] { stroke-width: calc(var(--ed) * 0.17); }
+  [data-parcheta] text { font-size: calc(var(--ed) * 3.6); }
+}
+[data-parcheta] > [data-mebel] { cursor: pointer; }
+/* Новият шкаф се изчертава, излишният избледнява */
+@media (prefers-reduced-motion: no-preference) {
+  [data-parcheta] .nov path { stroke-dasharray: 1 1.1; animation: cherta 0.75s cubic-bezier(0.5, 0, 0.2, 1) var(--red, 0ms) both; }
+  [data-parcheta] .nov text { animation: poyavyavane 0.5s calc(var(--red, 0ms) + 0.4s) both; }
+  [data-parcheta] .maha { opacity: 0; transition: opacity 0.22s; }
+  .js [data-list]:not([data-gotov]) [data-parcheta] { visibility: hidden; }
+}
+@keyframes cherta { 0% { stroke-dashoffset: 1.05; fill-opacity: 0; } 60% { fill-opacity: 0; } 100% { stroke-dashoffset: 0; } }

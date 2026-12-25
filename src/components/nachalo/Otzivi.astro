@@ -1,22 +1,30 @@
 ---
 import Etiket from '../Etiket.astro';
 import Lenta from '../Lenta.astro';
+import Snimka from '../Snimka.astro';
 import { otzivi } from '@/data/otzivi';
+import { photoOf, projectBySlug } from '@/lib/proekti';
 import { site } from '@/lib/site';
-const NAY_MNOGO = 5;
+const here = 'src/data/otzivi.ts';
+const NAY_MNOGO = 6;
 /** Примерните отзиви съществуват само в демото. */
-const shown = otzivi.filter((o) => site.demo || !o.primeren).slice(0, NAY_MNOGO);
+const shown = otzivi.filter((o) => site.demo || !o.primeren).slice(0, NAY_MNOGO)
+  .map((o) => ({ ...o, foto: photoOf(o.proekt, o.snimka, here), href: projectBySlug(o.proekt, here).href }));
 const hasSamples = shown.some((o) => o.primeren);
 ---
 
 {shown.length > 0 && (
-  <Lenta id="otzivi" zaglavie="Какво казват клиентите" kakvo="отзиви" fokus class="otzivi">
+  <Lenta id="otzivi" zaglavie="Какво казват клиентите" kakvo="отзиви" class="otzivi">
     {hasSamples && <p slot="do-zaglavieto"><Etiket>Примерни отзиви</Etiket></p>}
     {shown.map((o) => (
       <li class="otziv">
-        <figure data-ramka>
-          <blockquote><p>{o.tekst}</p></blockquote>
-          <figcaption><strong>{o.ime}</strong><span>{o.grad} · {o.mebel}</span></figcaption>
+        <figure>
+          <Snimka src={o.foto.src} alt={o.foto.alt} sizes="(min-width: 900px) 30vw, (min-width: 600px) 40vw, 74vw" />
+          <blockquote><p>„{o.tekst}“</p></blockquote>
+          <figcaption>
+            <strong>{o.ime}</strong>
+            <span>{o.grad} · <a href={o.href}>{o.mebel}</a></span>
+          </figcaption>
         </figure>
       </li>
     ))}
@@ -27,11 +35,13 @@ const hasSamples = shown.some((o) => o.primeren);
   :global(section.otzivi ul.lenta) { align-items: stretch; }
   /* Под отзивите веднага идва чертата с молива, втора линия е излишна */
   :global(section.otzivi div.hod.hod) { display: none; }
-  :global(section.otzivi div.okolo) { --sredata: 50%; }
   /* На компютър са точно три цели: отрязан текст до стрелката изглежда като грешка */
   @media (min-width: 900px) { :global(section.otzivi div.okolo) { --karta: calc((min(100vw - 2 * var(--pole), var(--shirina)) - 2 * var(--mezhdu)) / 3); } }
-  figure { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 1.75rem; height: 100%; padding: clamp(1.25rem, 2.2vw, 2.5rem); }
-  blockquote { font-family: var(--zaglavie); font-size: 1rem; line-height: 1.6; }
-  figcaption { font-size: 1rem; }
+  figure { display: flex; flex-direction: column; height: 100%; }
+  figure :global(picture img) { width: 100%; aspect-ratio: 1; object-fit: cover; }
+  blockquote { margin-top: 1.4rem; font-family: var(--zaglavie); font-size: var(--t-m); line-height: 1.55; }
+  /* Имената стоят на една линия, колкото и дълъг да е отзивът */
+  figcaption { margin-top: auto; padding-top: 1.1rem; font-size: 1rem; }
   strong { display: block; font-family: var(--raka); font-size: var(--t-zm); font-weight: 400; line-height: 1.3; -webkit-text-stroke: 0.014em currentColor; }
+  a { display: inline-block; padding-block: 0.25rem; }
 </style>

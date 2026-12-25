@@ -1,15 +1,21 @@
-/** „Начертайте мебелите си“: изборът отдясно променя чертежа, а бутонът го слага във формуляра. */
-import { DESENI, describeSize, describeSketch, FORMI, formsOf, initialSketch, MEBELI, NAY_MNOGO, parseSketch, serializeSketch, wallsOf, zonesOf, type Desen, type Forma, type Skitsa, type VidMebel } from '@/lib/skitsa';
-import { drawSketch } from '@/lib/skitsaChertezh';
+/** „Начертайте мебелите си“: изборът отдясно променя чертежа и цената, а бутонът го слага във формуляра. */
+import { DOBAVKI, MATERIAL_OT, PLOSKOSTI, type Dobavka } from '@/data/tseni';
+import { DESENI, describeSize, describeSketch, extrasOf, FORMI, formsOf, initialSketch, MEBELI, NAY_MNOGO, PARVA_FORMA, parseSketch, serializeSketch, wallsOf, zonesOf, type Desen, type Forma, type Skitsa, type VidMebel } from '@/lib/skitsa';
+import { countPieces, drawSketch } from '@/lib/skitsaChertezh';
+import { extraPrice, formatPrice, materialPrice, priceOf } from '@/lib/tsena';
+import type { Kategoriya } from '@/data/kategorii';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const FADE_MS = 240;
-const STORE = 'skitsa';
 
 /** pomni: размерите от другите форми на същата мебел, за да се върнат заедно с формата */
 interface Mebel extends Skitsa { id: string; pomni: Map<Forma, number[]> }
 
 function setup(section: HTMLElement): void {
+  // Всяка страница помни своя чертеж: кухнята не се появява при гардеробите
+  const page = section.dataset.nachertayte as Kategoriya;
+  const store = `skitsa-${page}`;
+  const own = section.dataset.vidMebel as VidMebel;
   const find = <T extends Element>(selector: string) => section.querySelector<T>(selector)!;
   const sheet = find<SVGSVGElement>('[data-list]');
   const layer = find<SVGGElement>('[data-parcheta]');
@@ -17,6 +23,8 @@ function setup(section: HTMLElement): void {
   const chooser = find<HTMLElement>('[data-nova]');
   const panel = find<HTMLElement>('[data-tablo]');
   const removeButton = find<HTMLButtonElement>('[data-mahni]');
+  /** Няма я, когато цените не се показват */
+  const price = section.querySelector<HTMLOutputElement>('[data-tsena]');
   const cancelButton = find<HTMLButtonElement>('[data-otkaz]');
   const sendLink = find<HTMLAnchorElement>('[data-izprati-skitsa]');
   const undoButton = find<HTMLButtonElement>('[data-varni]');
@@ -26,14 +34,14 @@ function setup(section: HTMLElement): void {
   const withId = (skitsa: Skitsa): Mebel => ({ ...skitsa, id: `mebel-${nextId++}`, pomni: new Map() });
   /** Скицата се пази до затварянето на раздела, за да не се губи при презареждане. */
   function restore(): Skitsa[] | null {
-    try { return parseSketch(sessionStorage.getItem(STORE) ?? ''); } catch { return null; }
+    try { return parseSketch(sessionStorage.getItem(store) ?? ''); } catch { return null; }
   }
-  const items: Mebel[] = (restore() ?? [initialSketch('uglova')]).map(withId);
+  const items: Mebel[] = (restore() ?? [initialSketch(PARVA_FORMA[page])]).map(withId);
   let active = items[0]!;
   /** Частта от мебелта, която палитрата оцветява */
   let part = 0;
   const typeOf = (m: Skitsa): VidMebel => FORMI[m.forma].mebel;
-  const nameOf = (m: Mebel) => MEBELI[typeOf(m)].ime;
+  const nameOf = (m: Mebel) => (typeOf(m) === own ? section.dataset.ime! : MEBELI[typeOf(m)].ime);
 
   /** Стената е една стойност, показана на две места: плъзгач и число. */
   const walls = new Map<Forma, { slider: HTMLInputElement; number: HTMLInputElement }[]>();
@@ -140,42 +148,70 @@ function setup(section: HTMLElement): void {
     const chosen = active.deseni[part]!;
     swatch(chosen).checked = true;
     find<HTMLElement>('[data-chast-ime]').textContent = zonesOf(active.forma)[part]!;
-    find<HTMLElement>('[data-izbran]').textContent = chosen ? DESENI[chosen] : 'още не знам';
+    const worktop = mebel === 'kuhnya' && part === 2;
+    find<HTMLElement>('[data-izbran]').textContent = !chosen ? 'още не знам' : worktop ? DESENI[chosen] : `${DESENI[chosen]}, ${PLOSKOSTI[MATERIAL_OT[chosen]]}`;
+    // Горният ред на кухнята също е от вратички
+    const kind = worktop ? '2' : mebel === 'kuhnya' || part === 0 ? '0' : '1';
+    for (const group of section.querySelectorAll<HTMLElement>('[data-grupa]')) {
+      group.hidden = !group.dataset.zaChast!.split(' ').includes(kind);
+      const extra = materialPrice(active, part, group.dataset.grupa as Desen);
+      const tag = group.querySelector('[data-grupa-tsena]');
+      if (tag) tag.textContent = worktop ? '' : extra[1] ? `+${formatPrice(extra)}` : 'влиза в цената';
+    }
+    find<HTMLElement>('[data-za-plota]').hidden = !worktop || !price;
+    showPhoto(swatch(chosen));
+
+    find<HTMLInputElement>(`[name="skitsa-plot"][value="${active.dobavki.find((d) => DOBAVKI[d].plot) ?? ''}"]`).checked = true;
+    for (const label of section.querySelectorAll<HTMLElement>('[data-dobavka]')) {
+      const dobavka = label.dataset.dobavka as Dobavka;
+      const extra = extraPrice(active, dobavka);
+      label.hidden = !extrasOf(mebel).includes(dobavka) || extra[1] === 0;
+      label.querySelector('input')!.checked = active.dobavki.includes(dobavka);
+      const tag = label.querySelector('[data-dobavka-tsena]');
+      if (tag) tag.textContent = formatPrice(extra);
+    }
   }
-  /** Отворен ли е изборът на мебел и за какво: нова до другите, вместо отворената или след изтриване на единствената */
-  let choosing: 'nova' | 'vmesto' | 'prazno' | null = null;
+  /** Рисунката не показва материала, какъвто е на живо. Затова до него стои готов проект със същия. */
+  const photo = find<HTMLElement>('[data-nazhivo]');
+  function showPhoto({ dataset }: HTMLInputElement) {
+    photo.hidden = !dataset.foto;
+    if (!dataset.foto) return;
+    const image = photo.querySelector('img')!;
+    if (image.getAttribute('src') !== dataset.foto) {
+      image.src = dataset.foto;
+      image.alt = dataset.alt!;
+    }
+    const link = photo.querySelector<HTMLAnchorElement>('[data-nazhivo-ime]')!;
+    link.textContent = dataset.proekt!;
+    link.href = dataset.href!;
+    photo.querySelector('[data-nazhivo-kade]')!.textContent = dataset.kade ? `От този материал там: ${dataset.kade}.` : '';
+  }
+  /** Отворен ли е изборът на още една мебел */
+  let choosing = false;
   function showTabs() {
     const rows = find<HTMLUListElement>('[data-mebeli]');
     const template = find<HTMLTemplateElement>('[data-red]');
-    const empty = choosing === 'prazno';
-    section.toggleAttribute('data-prazno', empty);
     // Номерът е мястото: след изтриване следващите се преместват напред
-    rows.replaceChildren(...(empty ? [] : items).map((item, i) => {
+    rows.replaceChildren(...items.map((item, i) => {
       const row = template.content.cloneNode(true) as DocumentFragment;
       const pick = row.querySelector<HTMLButtonElement>('[data-izberi]')!;
       pick.textContent = `${i + 1}. ${nameOf(item)}`;
-      pick.setAttribute('aria-pressed', String(item === active && choosing !== 'nova'));
+      pick.setAttribute('aria-pressed', String(item === active && !choosing));
       pick.addEventListener('click', () => { select(item); focusTab(); });
       return row;
     }));
     const full = items.length >= NAY_MNOGO;
     addButton.hidden = full;
     find<HTMLElement>('[data-palno]').hidden = !full;
-    addButton.setAttribute('aria-expanded', String(choosing === 'nova' || empty));
-    cancelButton.hidden = empty;
-    sendLink.hidden = empty;
+    find<HTMLElement>('[data-upravlenie]').hidden = items.length === 1;
+    addButton.setAttribute('aria-expanded', String(choosing));
     chooser.hidden = !choosing;
-    panel.hidden = !!choosing;
-    find<HTMLElement>('[data-nova-ime]').textContent = choosing === 'vmesto' ? `Какво да сложим вместо „${nameOf(active)}“?` : empty ? 'Коя мебел да начертаем?' : 'Какво да добавим?';
+    panel.hidden = choosing;
   }
   /** Разделите се правят наново при всяка промяна, затова фокусът се връща на избрания */
   const focusTab = () => section.querySelector<HTMLElement>('[data-izberi][aria-pressed="true"]')?.focus({ preventScroll: true });
-  function choose(purpose: typeof choosing) {
-    choosing = purpose;
-    showTabs();
-  }
 
-  /** Изтритото или смененото може да се върне до следващата такава промяна */
+  /** Изтритото може да се върне до следващата такава промяна */
   let undo: (() => void) | null = null;
   function offerUndo(text: string, action: (() => void) | null) {
     undo = action;
@@ -194,6 +230,7 @@ function setup(section: HTMLElement): void {
     field.value = serializeSketch(items);
     field.disabled = false;
     slot.querySelector('[data-skitsa-opis]')!.textContent = items.map(describeSize).join('\n');
+    slot.querySelector('[data-skitsa-tsena]')!.textContent = price ? `Ориентировъчна цена: ${price.textContent}` : '';
     const small = slot.querySelector<SVGSVGElement>('[data-malka]')!;
     small.setAttribute('viewBox', sheet.getAttribute('viewBox')!);
     small.style.cssText = sheet.style.cssText;
@@ -215,22 +252,24 @@ function setup(section: HTMLElement): void {
   function refresh() {
     showControls();
     caption.textContent = describeSize(active);
+    find<HTMLElement>('[data-pobira]').textContent = countPieces(active);
+    if (price) price.textContent = formatPrice(priceOf(items));
     sheet.setAttribute('aria-label', describeAll());
     if (started()) draw();
     if (attached()) attach();
     // Законът позволява запис без питане само за поискано от човека: докато не е пипнал скицата, нищо не се пази
-    if (ready) try { sessionStorage.setItem(STORE, serializeSketch(items)); } catch { /* Без хранилище скицата просто не се помни */ }
+    if (ready) try { sessionStorage.setItem(store, serializeSketch(items)); } catch { /* Без хранилище скицата просто не се помни */ }
   }
   function select(item: Mebel) {
     if (typeOf(item) !== typeOf(active)) part = 0;
     active = item;
-    choosing = null;
+    choosing = false;
     showTabs();
     refresh();
   }
   /** Другата форма е друга мебел на листа: рисува се отначало, но с вече избраните цветове. */
   function changeForm(forma: Forma) {
-    const next = { ...withId(initialSketch(forma)), pomni: active.pomni.set(active.forma, active.razmeri), deseni: active.deseni };
+    const next = { ...withId(initialSketch(forma)), pomni: active.pomni.set(active.forma, active.razmeri), deseni: active.deseni, dobavki: active.dobavki };
     // Връщане към предишната форма връща и нейните размери
     next.razmeri = [...(active.pomni.get(forma) ?? next.razmeri)];
     items[items.indexOf(active)] = next;
@@ -263,8 +302,16 @@ function setup(section: HTMLElement): void {
     });
   });
   section.addEventListener('change', ({ target }) => {
-    if (!(target instanceof HTMLInputElement) || target.type !== 'radio') return;
-    if (target.hasAttribute('data-chast')) {
+    if (!(target instanceof HTMLInputElement) || !['radio', 'checkbox'].includes(target.type)) return;
+    if (target.name === 'skitsa-plot') {
+      active.dobavki = active.dobavki.filter((d) => !DOBAVKI[d].plot);
+      if (target.value) active.dobavki.push(target.value as Dobavka);
+      refresh();
+    } else if (target.name === 'skitsa-dobavka') {
+      active.dobavki = active.dobavki.filter((d) => d !== target.value);
+      if (target.checked) active.dobavki.push(target.value as Dobavka);
+      refresh();
+    } else if (target.hasAttribute('data-chast')) {
       part = Number(target.value);
       showControls();
     } else if (target.closest('[data-palitra]')) {
@@ -272,41 +319,18 @@ function setup(section: HTMLElement): void {
       refresh();
     } else changeForm(target.value as Forma);
   });
-  addButton.addEventListener('click', () => { if (choosing === 'nova') select(active); else if (choosing !== 'prazno') choose('nova'); });
+  addButton.addEventListener('click', () => { choosing = !choosing; showTabs(); });
   cancelButton.addEventListener('click', () => { select(active); focusTab(); });
   chooser.addEventListener('click', ({ target }) => {
     const button = (target as Element).closest<HTMLButtonElement>('[data-vid]');
     if (!button) return;
     const item = withId(initialSketch(formsOf(button.value as VidMebel)[0]!));
-    if (choosing !== 'nova') {
-      const old = active;
-      const name = nameOf(old);
-      // Мястото се помни: преди „Върнете“ човек може да е избрал друга мебел
-      const place = items.indexOf(old);
-      items[place] = item;
-      offerUndo(`${choosing === 'prazno' ? 'Изтрихте' : 'Сменихте'}: ${name}.`, () => { items[place] = old; select(old); });
-    } else {
-      items.push(item);
-      offerUndo('', null);
-    }
+    items.push(item);
+    offerUndo('', null);
     select(item);
     focusTab();
   });
-  function openChooser(purpose: 'vmesto' | 'prazno') {
-    choose(purpose);
-    chooser.querySelector<HTMLElement>('[data-vid]')!.focus({ preventScroll: true });
-  }
-  find<HTMLButtonElement>('[data-smeni]').addEventListener('click', () => openChooser('vmesto'));
   removeButton.addEventListener('click', () => {
-    if (items.length === 1) {
-      const name = nameOf(active);
-      if (attached()) detach();
-      openChooser('prazno');
-      // Изтритата да не се върне сама при презареждане
-      try { sessionStorage.removeItem(STORE); } catch { /* Без хранилище няма и какво да се трие */ }
-      offerUndo(`Изтрихте: ${name}.`, () => select(active));
-      return;
-    }
     const old = active;
     const place = items.indexOf(old);
     const name = nameOf(old);
@@ -333,7 +357,7 @@ function setup(section: HTMLElement): void {
     event.preventDefault();
     if (!started()) start();
     attach();
-    const needs = new Set(items.map((m) => MEBELI[typeOf(m)].nuzhda));
+    const needs = new Set(items.map((m) => (typeOf(m) === own ? section.dataset.nuzhda! : MEBELI[typeOf(m)].nuzhda)));
     const need = form.elements.namedItem('nuzhda') as HTMLSelectElement;
     need.value = needs.size > 1 ? 'Мебели за целия дом' : [...needs][0]!;
     need.dispatchEvent(new Event('input', { bubbles: true }));

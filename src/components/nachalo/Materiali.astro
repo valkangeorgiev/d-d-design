@@ -15,10 +15,10 @@ function framed({ viewBox, chasti }: Danni): Danni {
 }
 
 const materiali = [
-  { chertezh: 'pdch', ime: 'ПДЧ', tekst: 'Плоча с готово покритие: дърво, камък или чист цвят. За корпуси, рафтове и гладки вратички.' },
-  { chertezh: 'mdf', ime: 'МДФ', tekst: 'По-плътна и по-гладка плоча. За вратички с рамка, с мембрана, с гланц или боядисани по RAL.' },
-  { chertezh: 'plot', ime: 'Плотове', tekst: 'С десен на дърво, камък или бетон. Същият десен може да продължи и по гърба.' },
-  { chertezh: 'obkov', ime: 'Механизми', tekst: 'Панти, водачи за чекмеджета и механизми за вратички, които се вдигат нагоре.' },
+  { chertezh: 'pdch', ime: 'ПДЧ', tekst: 'С готово покритие в дърво, камък или цвят. За корпуси и гладки вратички.' },
+  { chertezh: 'mdf', ime: 'МДФ', tekst: 'По-гладка плоча. За вратички с рамка, с гланц или боядисани по RAL.' },
+  { chertezh: 'plot', ime: 'Плотове', tekst: 'Дърво, камък или бетон. Десенът може да продължи и по гърба.' },
+  { chertezh: 'obkov', ime: 'Механизми', tekst: 'Панти, водачи за чекмеджета и вратички, които се вдигат нагоре.' },
 ] as const;
 ---
 
@@ -53,8 +53,8 @@ const materiali = [
   li p { margin-top: 0.3rem; font-size: 1rem; line-height: 1.5; }
   .marki { margin-top: clamp(1.75rem, 2.5vw, 2.5rem); font-size: var(--t-uvod); }
   @media (max-width: 899.98px) {
-    ul { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
-    li { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: 1.1rem; align-items: center; }
-    h3 { margin-top: 0; }
+    ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1.25rem; }
+    li :global(.chertezh) { width: 6.5rem; }
+    h3 { margin-top: 0.4rem; }
   }
 </style>

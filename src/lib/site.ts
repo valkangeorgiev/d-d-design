@@ -1,5 +1,6 @@
 import { cleanPhone } from './zapitvane';
 import { firma, type Primerno, type Stoynost } from '../data/firma';
+import { PRIMERNI } from '../data/tseni';
 
 const isSample = (v: Stoynost): v is Primerno => typeof v !== 'string';
 
@@ -43,6 +44,8 @@ export const site = {
   /** Празно, докато срокът за обаждане не е потвърден */
   callback: visible(firma.obazhdane),
   brands: firma.ploskosti.map((v) => ({ name: visible(v), sample: isSample(v) })).filter((b) => b.name !== null),
+  /** Цените в „Начертайте мебелите си“: примерните са само за демото */
+  tseni: { pokazani: firma.demo || !PRIMERNI, primerni: PRIMERNI },
   /** Град и работно време на един ред */
   kadeIKoga: [city, hours].filter(Boolean).join(', '),
   facebook: visible(firma.facebook),

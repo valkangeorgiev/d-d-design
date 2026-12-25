@@ -1,0 +1,60 @@
+---
+/** Началото на „Начертайте мебелите си“: избира се мебел, а чертежът с цената е на нейната страница (Nachertayte.astro). */
+import { KATEGORII, type Kategoriya } from '@/data/kategorii';
+import { kategoriiTekst } from '@/data/kategorii-tekst';
+import { site } from '@/lib/site';
+import { describeSize, initialSketch, PARVA_FORMA } from '@/lib/skitsa';
+import { drawSketch, sketchMarkup } from '@/lib/skitsaChertezh';
+import { formatPrice, priceOf } from '@/lib/tsena';
+import Etiket from '../Etiket.astro';
+import '@/styles/skitsa.css';
+
+const { pokazani, primerni } = site.tseni;
+const izbor = (Object.keys(KATEGORII) as Kategoriya[]).map((id) => {
+  const skitsa = initialSketch(PARVA_FORMA[id]);
+  return { href: `/${id}/#nachertayte`, ime: kategoriiTekst[id].chertezh.ime, razmer: describeSize(skitsa), tsena: formatPrice(priceOf([skitsa])), list: drawSketch([skitsa]) };
+});
+---
+
+<section class="sektsiya cherta" id="nachertayte">
+  <div class="obvivka">
+    <h2>Начертайте мебелите си</h2>
+    <p class="uvod">{pokazani ? 'Изберете какво ви трябва, задайте размерите и вижте веднага колко би струвало.' : 'Изберете какво ви трябва, задайте размерите и ни изпратете скицата.'} {pokazani && primerni && <Etiket>Примерни цени</Etiket>}</p>
+    <ul>
+      {izbor.map((m) => (
+        <li>
+          <svg viewBox={m.list.viewBox} style={`--ed:${(m.list.shirina / 100).toFixed(3)}px`} aria-hidden="true" data-malka><g data-parcheta set:html={sketchMarkup(m.list)} /></svg>
+          <h3><a href={m.href}><span>{m.ime}</span></a></h3>
+          <p>{m.razmer}</p>
+          {pokazani && <p class="tsena">{m.tsena}</p>}
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  /* От менюто се идва право при заглавието */
+  #nachertayte { scroll-margin-top: calc(-1 * var(--sektsiya) + 2rem); }
+  .uvod { max-width: none; }
+  ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(1rem, 1.6vw, 2rem); margin-top: clamp(1.75rem, 2.5vw, 2.75rem); }
+  li { position: relative; display: grid; grid-template-rows: auto auto 1fr auto; gap: 0.3rem; padding: 0.9rem 1rem 1.1rem; border: 1px solid color-mix(in srgb, var(--dab) 70%, transparent); border-radius: 4px; transition: border-color 0.25s; }
+  li:hover { border-color: var(--grafit); }
+  svg { width: 100%; aspect-ratio: 4 / 3; }
+  a { text-decoration: none; }
+  a::after { content: ''; position: absolute; inset: 0; }
+  a:focus-visible { outline: none; }
+  a:focus-visible::after { outline: 3px solid var(--lice); outline-offset: 3px; border-radius: 4px; }
+  li:hover a { text-decoration: underline; text-decoration-color: var(--dab); text-decoration-thickness: 2px; }
+  p { font-size: var(--t-drebno); line-height: 1.4; }
+  .uvod { font-size: var(--t-uvod); line-height: 1.6; }
+  .tsena { margin-top: 0.35rem; font-size: 1.0625rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  @media (max-width: 1099.98px) { ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  /* На телефон кухнята е на цял ред, а останалите са по две */
+  @media (max-width: 699.98px) {
+    ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+    li { padding: 0.6rem 0.75rem 0.9rem; }
+    li:first-child { grid-column: 1 / -1; }
+    li:first-child svg { width: min(100%, 15rem); margin-inline: auto; }
+  }
+</style>

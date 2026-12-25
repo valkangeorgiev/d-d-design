@@ -1,14 +1,19 @@
+import { site } from '@/lib/site';
+
 export interface Vapros { vapros: string; otgovor: string }
+
+/** Само докато цените в чертежа се показват (src/data/tseni.ts) */
+const PRIMERNA = site.tseni.pokazani ? ' За ориентир начертайте мебелите си на страницата за съответния вид: там примерната цена се смята веднага.' : '';
 
 /** Всеки въпрос има име. По него страниците по-долу избират какво да покажат, затова редът няма значение. */
 const V = {
   tsenaKuhnya: {
     vapros: 'Колко ще струва?',
-    otgovor: 'Зависи от размера, от материала на вратичките и плота, от механизмите вътре и от това кои уреди се вграждат. Две кухни с еднаква дължина могат да са с много различна цена, затова не пишем числа тук. Първо уточняваме размерите и проекта, после получавате оферта за точно вашите мебели.',
+    otgovor: 'Зависи от размера, от материала на вратичките и плота, от механизмите вътре и от това кои уреди се вграждат. Две кухни с еднаква дължина могат да са с много различна цена. Първо уточняваме размерите и проекта, после получавате оферта за точно вашите мебели.' + PRIMERNA,
   },
   tsenaMebeli: {
     vapros: 'Колко ще струва?',
-    otgovor: 'Зависи от размера, от материала и от това какво има вътре: чекмеджета, механизми, огледала, осветление. Първо уточняваме размерите и проекта, после получавате оферта за точно вашите мебели.',
+    otgovor: 'Зависи от размера, от материала и от това какво има вътре: чекмеджета, механизми, огледала, осветление. Първо уточняваме размерите и проекта, после получавате оферта за точно вашите мебели.' + PRIMERNA,
   },
   srok: {
     vapros: 'За колко време става?',
@@ -43,7 +48,7 @@ const V = {
 /** „Кухни“ и „Как работим“ */
 export const vaprosiKuhni: Vapros[] = [V.tsenaKuhnya, V.srok, V.ogled, V.proekt, V.materiali, V.rayon];
 /** Начална страница: говори за всички мебели */
-export const vaprosiVsichki: Vapros[] = [V.samoEdna, V.tsenaMebeli, V.srok, V.ogled, V.proektMebeli, V.materiali, V.rayon];
+export const vaprosiVsichki: Vapros[] = [V.tsenaMebeli, V.srok, V.samoEdna, V.ogled, V.proektMebeli, V.materiali, V.rayon];
 /** Гардероби, спални, антрета, ТВ секции */
 export const vaprosiMebeli: Vapros[] = [V.tsenaMebeli, V.srok, V.rayon];
 export const vaprosiZaNas: Vapros[] = [V.tsenaKuhnya, V.ogled, V.rayon];

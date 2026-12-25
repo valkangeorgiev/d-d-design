@@ -1,4 +1,6 @@
+import { site } from './site';
 import { describeSketch } from './skitsa';
+import { formatPrice, priceOf } from './tsena';
 import { photoExtension, type Zapitvane } from './zapitvane';
 
 interface Nastroyki { klyuch: string; ot: string; do: string[] }
@@ -11,6 +13,8 @@ export async function sendInquiry(z: Zapitvane, { klyuch, ot, do: to }: Nastroyk
     `Нужда: ${z.nuzhda}`,
     z.proekt && `Харесан проект: ${z.proekt}`,
     z.skitsa && z.skitsa !== 'greshna' && z.skitsa.map((m, i, all) => `Скица${all.length > 1 ? ` ${i + 1}` : ''}: ${describeSketch(m)}`).join('\n'),
+    // Смята се наново тук: браузърът праща само избора, не и цената
+    site.tseni.pokazani && z.skitsa && z.skitsa !== 'greshna' && `Видяна цена на сайта: ${formatPrice(priceOf(z.skitsa))}`,
     z.saobshtenie && `\n${z.saobshtenie}`,
   ].filter(Boolean);
   const attachments = z.snimka

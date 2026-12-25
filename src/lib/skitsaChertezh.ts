@@ -79,6 +79,22 @@ export function drawSketch(mebeli: Pick<Skitsa, 'forma' | 'razmeri'>[]): Risunak
   return { grupi, shirina, viewBox: [(right - shirina) / 2, top + (H - shirina / LIST) / 2, shirina, shirina / LIST].map(n).join(' ') };
 }
 
+/** Готовият чертеж като SVG, за страниците от сървъра. В браузъра парчетата се сменят едно по едно (scripts/nachertayte.ts). */
+export const sketchMarkup = ({ grupi }: Risunak) => grupi.map((g) => `<g data-aktivna transform="translate(${n(g.x)} ${n(g.y)})">${g.parcheta.map((p) => p.svg).join('')}</g>`).join('');
+
+/** Какво се побира в тези размери, преброено от самия чертеж. Празно за мебелите, при които броят не казва нищо. */
+export function countPieces(mebel: Pick<Skitsa, 'forma' | 'razmeri'>): string {
+  const names = drawPiece(mebel).parcheta.map((p) => p.klyuch);
+  const count = (pattern: RegExp) => names.filter((name) => pattern.test(name)).length;
+  const many = (value: number, one: string, more: string) => `${value} ${value === 1 ? one : more}`;
+  if (FORMI[mebel.forma].mebel === 'garderob') return `Побират се около ${many(count(/-krilo-/), 'висока вратичка', 'високи вратички')}`;
+  if (FORMI[mebel.forma].mebel !== 'kuhnya') return '';
+  // Ъгълът е начертан от две части: долу е закрит (99), а горе е един шкаф (-1 на двете стени)
+  const lower = count(/-dolen-(?!99)/);
+  const upper = count(/-goren-/) - (names.includes('lred-goren--1') ? 1 : 0);
+  return `Побират се около ${many(lower, 'долен', 'долни')} и ${many(upper, 'горен', 'горни')} шкафа${count(/-kolona/) ? ' и един висок' : ''}`;
+}
+
 const line = (d: string, klas?: string) => `<path pathLength="1"${klas ? ` class="${klas}"` : ''} d="${d}"/>`;
 const thin = (d: string) => line(d, 'linii');
 

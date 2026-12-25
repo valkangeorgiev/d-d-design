@@ -40,5 +40,12 @@ const kadri = otvoreno.map((o) => ({ ...o, href: projectBySlug(o.proekt, 'src/da
   .kadri :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
   .kadri p { margin: 0.4rem 0 0.7rem; }
   @media (max-width: 1099.98px) { .kadri { grid-template-columns: 1fr; } }
+  /* На телефон двете снимки са една до друга, само с име и връзка */
+  @media (max-width: 599.98px) {
+    .kadri { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    .kadri li { grid-template-columns: minmax(0, 1fr); align-content: start; align-items: start; gap: 0.8rem; }
+    .kadri p { display: none; }
+    .kadri h3 { font-size: var(--t-m); }
+  }
   .otvatre :global(.obadete) { margin-top: clamp(3rem, 6vw, 6rem); }
 </style>

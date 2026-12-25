@@ -7,7 +7,7 @@ const here = 'src/components/nachalo/Proekti.astro';
 /** Проектът, чиято снимка порасва на цял екран */
 const golyam = { proekt: 'kuhnya-ostrov-siv-mramor', snimka: 2 };
 /** Най-много толкова снимки; останалите са зад бутона. Мозайката иска 2, 5, 8, 11, 14… */
-const NAY_MNOGO = 11;
+const NAY_MNOGO = 5;
 
 const vsichki = proekti.filter((p) => p.slug !== golyam.proekt);
 const kuhni = vsichki.filter((p) => p.kategorii.includes('kuhni'));
@@ -16,7 +16,7 @@ const poVid = Map.groupBy(vsichki.filter((p) => !p.kategorii.includes('kuhni')),
 const drugi = [...poVid.values()].flatMap((g) => g.map((p, red) => ({ p, red }))).sort((a, b) => a.red - b.red).map(({ p }) => p);
 const broy = Math.floor((Math.min(NAY_MNOGO, vsichki.length) - 2) / 3) * 3 + 2;
 /** Местата на другите мебели сред кухните: разпръснати по колоните и на компютър, и на телефон */
-const MESTA_DRUGI = [0, 2, 4, 6, 8];
+const MESTA_DRUGI = [1, 3];
 const pokazani = Array.from({ length: broy }, (_, i) => (MESTA_DRUGI.includes(i) ? drugi.shift() ?? kuhni.shift() : kuhni.shift() ?? drugi.shift())!);
 ---
 
