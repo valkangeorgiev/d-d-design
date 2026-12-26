@@ -45,6 +45,18 @@ function setup(form: HTMLFormElement): void {
   // Проверяваме сами, за да са съобщенията на български и до самото поле
   form.noValidate = true;
 
+  // Без съгласие не се изпраща: бутонът чака отметката. Без скрипт браузърът я иска сам (required), а сървърът проверява винаги
+  const syncConsent = () => {
+    const agreed = control('saglasie').checked;
+    submit.disabled = !agreed;
+    find('[data-chaka-saglasie]').hidden = agreed;
+    form.querySelector<HTMLElement>('.kakvo')!.hidden = !agreed;
+  };
+  syncConsent();
+  control('saglasie').addEventListener('change', syncConsent);
+  // При връщане назад браузърът възстановява отметката, без да съобщи
+  addEventListener('pageshow', syncConsent);
+
   const show = (errors: Greshki) => {
     form.querySelectorAll<HTMLElement>('[data-greshka]').forEach((slot) => {
       const name = slot.dataset.greshka as Pole;
@@ -142,6 +154,7 @@ function setup(form: HTMLFormElement): void {
 
   find('[data-novo]').addEventListener('click', () => {
     form.reset();
+    syncConsent();
     checked = false;
     showFile();
     show({});

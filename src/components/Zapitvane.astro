@@ -102,7 +102,10 @@ const Podzaglavie = Zaglavie === 'h1' ? 'h2' : 'h3';
         <input type="hidden" name="vreme" value="" />
       </div>
       <button class="buton izprati" type="submit" data-izprati><span>Изпратете запитването</span></button>
+      <div class="pod-butona">
+      <p class="chaka-saglasie" data-chaka-saglasie hidden>Отбележете съгласието по-горе, за да изпратите запитването.</p>
       <p class="kakvo">Ще ви се обадим на този телефон {site.callback ?? 'в работно време'}{site.hours && ` (${site.hours})`}.</p>
+      </div>
       <div class="sastoyanie" data-sastoyanie role="alert"></div>
     </form>
 
@@ -160,8 +163,11 @@ const Podzaglavie = Zaglavie === 'h1' ? 'h2' : 'h3';
   .mahni-snimka { margin-top: 0.4rem; padding: 0.35rem 0; border: 0; background: none; font-size: 1rem; text-decoration: underline; text-underline-offset: 0.22em; cursor: pointer; }
   .fayl-ime { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1rem; }
   [aria-invalid='true'] { border-color: var(--grafit) !important; box-shadow: 0 0 0 1.5px var(--grafit); }
-  .podskazka, .kakvo { margin-top: 0.4rem; }
-  .kakvo { margin-top: -0.4rem; }
+  .podskazka { margin-top: 0.4rem; }
+  /* Двата реда са на едно място, за да не подскача формулярът, когато единият смени другия */
+  .pod-butona { display: grid; margin-top: -0.4rem; }
+  .pod-butona > p { grid-area: 1 / 1; }
+  .pod-butona > [hidden] { display: block !important; visibility: hidden; }
   .greshka { font-weight: 600; }
   .greshka:not(:empty) { margin-top: 0.5rem; padding-left: 0.65rem; border-left: 4px solid var(--dab); }
   .saglasie { display: flex; gap: 0.75rem; align-items: flex-start; font-size: 1rem; line-height: 1.45; cursor: pointer; }
@@ -170,6 +176,12 @@ const Podzaglavie = Zaglavie === 'h1' ? 'h2' : 'h3';
   .saglasie input:checked::before { content: ''; width: 0.4rem; height: 0.75rem; margin-top: -0.15rem; border: solid var(--krem); border-width: 0 2px 2px 0; rotate: 45deg; }
   @media (forced-colors: active) { .saglasie input { appearance: auto; } }
   .kapan { position: absolute; left: -200vw; }
+  /* Без съгласие бутонът е само скица. Щом се отбележи, цветът ляга в него */
+  .buton.izprati::before { transition-delay: 0s; }
+  .izprati { transition: color 0.3s, opacity 0.3s; }
+  .izprati:disabled { opacity: 0.6; pointer-events: none; }
+  .izprati:disabled::before { clip-path: inset(0 100% 0 0); }
+  @media (forced-colors: active) { .izprati:disabled { border-color: GrayText; color: GrayText; } }
   .izprati[aria-disabled='true'] { opacity: 0.7; cursor: progress; }
   .sastoyanie:empty { display: none; }
   .sastoyanie { padding: 0.9rem 1rem; border: 3px solid var(--dab); border-radius: 3px; font-weight: 600; }
