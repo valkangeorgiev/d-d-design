@@ -52,7 +52,7 @@ const vkashti = photoOf('tv-sektsiya-s-letvi', 2, here);
     </div>
   </section>
 
-  <section class="sektsiya prigotvi">
+  <section class="sektsiya prigotvi" id="prigotvi">
     <div class="obvivka s-chertezh golyam" style="--wm:17rem">
       <Chertezh ime="plan" />
       <div>
@@ -94,6 +94,8 @@ const vkashti = photoOf('tv-sektsiya-s-letvi', 2, here);
   .dve { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(0.75rem, 3vw, 3.5rem); margin-top: clamp(2rem, 4vw, 3.5rem); align-items: end; }
   .dve :global(img) { width: 100%; aspect-ratio: 1 / 1.1; object-fit: cover; }
   .dve figcaption { margin-top: 0.6rem; }
+  /* Линкът от началната води дотук: спира при заглавието, а не при празното над него */
+  .prigotvi { scroll-margin-top: calc(-0.6 * var(--sektsiya)); }
   .prigotvi ul { display: grid; gap: clamp(1.5rem, 2vw, 2.25rem); margin-top: clamp(2rem, 3vw, 3rem); }
   .prigotvi li { position: relative; padding-top: 1.1rem; }
   .prigotvi li::before { content: ''; position: absolute; inset: -0.55rem 0 auto; height: 1.1rem; background: var(--dab); mask: var(--merka-shirina); }
