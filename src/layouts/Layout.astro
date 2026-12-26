@@ -50,6 +50,23 @@ const jsonLd = [businessJsonLd(Astro.site!), ...(trohi ? [breadcrumbJsonLd(trohi
       document.documentElement.classList.add('js');
       addEventListener('error', function (e) { if (e.target.src && e.target.src.indexOf('/_astro/') > 0 && e.target.tagName === 'SCRIPT') document.documentElement.classList.remove('js'); }, true);
     </script>
+    <script is:inline>
+      // Презареждането започва от началото на страницата, и когато адресът сочи към част от нея.
+      // При връщане назад мястото се пази, затова преди напускане настройката се връща
+      (function () {
+        var nav = performance.getEntriesByType('navigation')[0];
+        if (!nav || nav.type !== 'reload') return;
+        history.scrollRestoration = 'manual';
+        if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
+        addEventListener('pagehide', function () { history.scrollRestoration = 'auto'; });
+        // Chrome връща старото място въпреки настройката. Качваме се преди анимациите да тръгнат и още веднъж накрая, освен ако човекът вече не скролва
+        var touched = false;
+        ['wheel', 'touchstart', 'pointerdown'].forEach(function (e) { addEventListener(e, function () { touched = true; }, { passive: true, once: true }); });
+        var up = function () { if (!touched) scrollTo({ top: 0, behavior: 'instant' }); };
+        document.addEventListener('readystatechange', up);
+        addEventListener('load', up);
+      })();
+    </script>
     <script is:inline type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@graph': jsonLd }).replace(/</g, '\\u003c')} />
     <slot name="head" />
   </head>
