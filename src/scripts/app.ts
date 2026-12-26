@@ -43,7 +43,7 @@ if (drop) {
   drop.addEventListener('focusout', (e) => { if (e.relatedTarget && !drop.contains(e.relatedTarget as Node)) show(false); });
 }
 
-// Рисунките се дорисуват веднъж, когато се покажат
+// Рисунките се дорисуват веднъж, когато се покажат. Тези до ролетката ги пуска тя (nachalo/Zashto.astro)
 const drawn = new IntersectionObserver((entries) => {
   for (const entry of entries) {
     if (!entry.isIntersecting) continue;
@@ -51,5 +51,5 @@ const drawn = new IntersectionObserver((entries) => {
     drawn.unobserve(entry.target);
   }
 }, { rootMargin: '0px 0px -12% 0px' });
-document.querySelectorAll('[data-risuva]').forEach((el) => drawn.observe(el));
+document.querySelectorAll('[data-risuva]:not([data-risuva="ruletka"])').forEach((el) => drawn.observe(el));
 

@@ -13,7 +13,7 @@
 | проект, снимки, материали към проект | `src/content/proekti/` |
 | отзиви | `src/data/otzivi.ts` |
 | клиповете и снимките „отвътре“ | `src/data/klipove.ts` |
-| обещанията („Държим на думата си“) и какво влиза в консултацията | `src/data/obeshtaniya.ts` |
+| причините в „Защо точно нас?“ и какво влиза в консултацията | `src/data/obeshtaniya.ts` |
 | въпроси и отговори | `src/data/vaprosi.ts` |
 | петте стъпки „Как работим“ | `src/data/stapki.ts` |
 | текстовете на страниците Кухни, Гардероби… | `src/data/kategorii-tekst.ts` |

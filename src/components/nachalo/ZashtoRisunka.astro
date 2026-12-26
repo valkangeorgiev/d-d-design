@@ -1,0 +1,121 @@
+---
+/** Рисунките в „Защо точно нас?“: изчертават се, щом ролетката стигне до тях (Zashto.astro), после се раздвижват. Без движение стоят завършени. */
+import type { Obeshtanie } from '@/data/obeshtaniya';
+interface Props { ime: Obeshtanie['risunka'] }
+const { ime } = Astro.props;
+/** Квадратчетата в календара: дните, които минават до уговорената дата */
+const dni = [0, 1, 2, 3, 4, 5, 6].map((i) => [47 + (i % 4) * 19, 53 + Math.floor(i / 4) * 19] as const);
+/** Мострите в ветрилото, отдолу нагоре: ъгъл и цвят */
+const mostri = [[-62, 'grafit'], [-31, 'dab'], [0, 'krem'], [31, 'oranzh']] as const;
+---
+
+<svg class={`risunka ${ime}`} viewBox="0 0 160 120" stroke-width="1.6" data-risuva="ruletka" aria-hidden="true">
+  {ime === 'trion' && <>
+    <g transform="rotate(-24 78 82)"><g class="rezhe">
+      <path class="fon" pathLength="1" d="M52 74.500 104 58.500 106 82 100 84 96 81.500 92 84 88 81.500 84 84 80 81.500 76 84 72 81.500 68 84 64 81.500 60 84 53 82Z" />
+      <path class="tsvyat" d="M105 57C116 52 132 54 135 62 138 71 134 84 126 87 118 89 109 87 106 83ZM114 65C113 71 114 77 117 79 122 80 127 75 127 69 126 63 118 61 114 65Z" />
+      <path pathLength="1" d="M104 56C115 51 131 53 134 61 137 70 133 83 125 86 117 88 108 86 105 82M113 64C112 70 113 76 116 78 121 79 126 74 126 68 125 62 117 60 113 64Z" />
+    </g></g>
+    <path class="tsvyat" d="M10 85H77V103H10Z" />
+    <path class="fon" pathLength="1" d="M8 82.500C30 81.800 54 82.300 75 82.100L74.600 100.500C52 101 30 100.600 8.300 100.800Z" />
+    <path class="mek" pathLength="1" d="M15 88.500C30 87 42 90.500 66 88M20 95C34 93.500 50 96.500 70 94.500" />
+    <g class="pada"><path class="fon" pathLength="1" d="M79.500 82.200C96 81.900 124 82.300 145 82L145.300 100.400C122 100.800 98 100.500 79.200 100.700Z" /><path class="mek" pathLength="1" d="M86 88.500C100 87 118 90 138 88M92 95C108 93.500 120 96 139 94.500" /></g>
+  </>}
+  {ime === 'chertezh' && <>
+    <path class="mek" pathLength="1" d="M20 14V108M140 14V108M12 22H148M12 100H148" />
+    <g class="otsvetyava"><path class="tsvyat stoi" d="M28 25H136V103H28Z" /><path class="svetlo" d="M34 45H79V97H34ZM86 45H130V68H86ZM86 74H130V97H86Z" /></g>
+    <path pathLength="1" d="M25.500 22.300C60 21.600 98 22.400 134.500 21.900L134 100.300C98 100.800 62 100.200 25.800 100.600Z" />
+    <path pathLength="1" d="M26 38.500H134M80 39V100M80.500 69H134M72 63V75M101 53.500H113M101 84.500H113" />
+    <path pathLength="1" d="M32 101V109M128 101V109" />
+    <g class="moliv-g"><path class="fon" pathLength="1" d="M134 62 137 52 153 34 160 40 144 58Z" /><path pathLength="1" d="M137 52 144 58" /></g>
+  </>}
+  {ime === 'kashta' && <>
+    <path pathLength="1" d="M8 53.500 80 9.500 152 53M18 48V111M142 47.500V111M12 111.200C56 110.600 104 111.400 148 110.900M18 73.500H142" />
+    <g class="vliza" style="--n:0"><path class="tsvyat stoi" d="M33 47H57V73H33Z" /><path pathLength="1" d="M31 45H55V73H31ZM43 45V73M40.500 57V62M45.500 57V62" /></g>
+    <g class="vliza" style="--n:1"><path class="svetlo" d="M88 57H128V61H88Z" /><path pathLength="1" d="M86 56H126V59.500H86ZM89 60V73M123 60V73M110 60V73M97 42H115V53H97ZM106 53V56M111 66H122" /></g>
+    <g class="vliza" style="--n:2"><path class="tsvyat stoi" d="M27 80H71V90H27Z" /><path pathLength="1" d="M25 78H69V88H25ZM40 78V88M54.500 78V88M25 97H69V110H25ZM40 98V110M54.500 98V110" /></g>
+    <g class="vliza" style="--n:3"><path class="svetlo" d="M86 103H136V110H86Z" /><path pathLength="1" d="M94 80H126V97H94ZM84 101.500H134V110H84ZM101 102V110M117 102V110" /></g>
+  </>}
+  {ime === 'kalendar' && <>
+    <path class="tsvyat" d="M36 20H128V38H36Z" />
+    <path pathLength="1" d="M33.500 17.500C64 16.900 96 17.600 126 17.100L126.300 107C96 107.600 64 106.900 33.200 107.300ZM33.500 35.500H126" />
+    <path pathLength="1" d="M52 11V23M80 11V23M108 11V23" />
+    <path class="mek" pathLength="1" d="M56.500 42V101M75.500 42V101M94.500 42V101M113.500 62V62M39 62.500H121M39 81.500H121" />
+    {dni.map(([x, y], i) => <path class="den" style={`--n:${i}`} pathLength="1" d={`M${x - 4} ${y + 3.5} ${x + 4} ${y - 3.5}`} />)}
+    <path class="tsvyat data" d="M104 63C112 62 117 67 116 74 115 81 109 84 103 82 97 80 95 74 97 69 98 65 101 63 104 63Z" />
+    <path class="den" style="--n:8" pathLength="1" d="M105 60.500C113 60 118 66 117 73 116 81 109 84.500 102 82.500 95 80 93 73 96 67 98 62.500 103 60 109 62" />
+    <path class="den" style="--n:10" pathLength="1" stroke-width="2.4" d="M100.500 72 104.500 76.500 112 66.500" />
+  </>}
+  {ime === 'metla' && <>
+    <path pathLength="1" d="M8 105.500C52 104.900 108 105.700 152 105.100" />
+    <g class="otlita" style="--n:0"><path pathLength="1" d="M48 101C42 100 42 92 48 92 53 92 53 98 49 98" /></g>
+    <g class="otlita" style="--n:1"><path pathLength="1" d="M66 102C61 101 61 95 66 95 70 95 70 100 67 100" /></g>
+    <g class="otlita" style="--n:2"><path pathLength="1" d="M34 102 40 99M57 101 60 97M75 102 81 100" /></g>
+    <g class="mete">
+      <path class="tsvyat" d="M103 74 127 78 129 104H92Z" />
+      <path pathLength="1" d="M126 6 116 62M130 7 120 62.500M126 6C127 4.500 129.500 5 130 7M106 63 129 67 130 74 103.500 70Z" />
+      <path pathLength="1" d="M103.500 70C101 82 96 94 89 103.500M130 74C130.500 85 129 95 126.500 104M89 103.500 126.500 104" />
+      <path class="mek" pathLength="1" d="M110 73C108 84 104 95 99 103M117 74C116 85 113 95 109 103M124 75C124 86 121 96 118 103" />
+    </g>
+    <g class="blyasak" style="--n:0"><path pathLength="1" d="M38 62V80M29 71H47" /></g>
+    <g class="blyasak" style="--n:1"><path pathLength="1" d="M62 40V52M56 46H68" /></g>
+    <g class="blyasak" style="--n:2"><path pathLength="1" d="M68 78V86M64 82H72" /></g>
+  </>}
+  {ime === 'mostri' && <>
+    {mostri.map(([agal, tsvyat]) => (
+      <g class="mostra" style={`--agal:${agal}deg`}>
+        <path class="fon" pathLength="1" d="M66.500 20C75 19.500 86 19.700 93.600 20.100L93.300 104.500C85 105 74 104.700 66.300 104.300Z" />
+        {tsvyat !== 'krem' && <path class={`tsvyat ${tsvyat}`} d="M70 24H90V82H70Z" />}
+        <path class="mek" pathLength="1" d={tsvyat === 'krem' ? 'M70 24H90V82H70ZM71 62C77 50 82 58 89 42M71 38C76 36 79 30 84 25' : tsvyat === 'oranzh' ? 'M74 25C76 42 72 60 75 81M80 25C78 44 84 60 80 81M86 25C87 44 83 62 86 81' : 'M70 24H90V82H70Z'} />
+      </g>
+    ))}
+    <path class="fon" pathLength="1" d="M80 92C82.500 92 84.200 94 84 96.300 83.900 98.600 82.200 100 80 100 77.700 100 76 98.300 76 96 76 93.700 77.700 92 80 92Z" />
+  </>}
+</svg>
+
+<style>
+  svg { width: 100%; }
+  .fon { fill: var(--fon); }
+  .tsvyat, .svetlo { stroke: none; fill: var(--oranzh); }
+  .svetlo { fill: var(--krem); }
+  .kashta .svetlo { fill: color-mix(in srgb, var(--dab) 55%, var(--krem)); }
+  .tsvyat.grafit { fill: var(--grafit); }
+  .tsvyat.dab { fill: var(--dab); }
+  .rezhe { translate: -6px 0; }
+  .pada { rotate: 5deg; translate: 3px 3px; transform-box: fill-box; transform-origin: 0 0; }
+  .mostra { transform-origin: 80px 96px; rotate: var(--agal); }
+  .mostri { transform: translateY(-2px); }
+  /* Стружките ги няма: вече е пометено */
+  .otlita { opacity: 0; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Цветът ляга след линиите. Правилото за линиите (global.css) не важи за него */
+    :global(.js) .tsvyat:not(.stoi) { opacity: 0; }
+    :global(.js) .narisuvana .tsvyat:not(.stoi) { opacity: 1; transition: opacity 0.7s 0.9s; }
+    :global(.js) .narisuvana .rezhe { animation: zashto-rezhe 1.7s 0.8s ease-in-out both; }
+    :global(.js) .narisuvana .pada { animation: zashto-pada 0.5s 2.5s cubic-bezier(0.4, 0, 0.6, 1.4) both; }
+    :global(.js) svg:not(.narisuvana) .otsvetyava { visibility: hidden; }
+    :global(.js) .narisuvana .otsvetyava { animation: zashto-otsvetyava 1.9s 0.8s ease-in-out both; }
+    :global(.js) .narisuvana .moliv-g { animation: zashto-moliv 1.9s 0.8s ease-in-out both; }
+    :global(.js) svg:not(.narisuvana) .vliza { opacity: 0; }
+    :global(.js) .narisuvana .vliza { animation: zashto-vliza 0.6s calc(0.8s + var(--n) * 0.35s) var(--ease) both; }
+    :global(.js) .risunka.narisuvana .den { transition: none; stroke-dashoffset: 0; animation: zashto-den 0.35s calc(0.8s + var(--n) * 0.17s) ease-out both; }
+    :global(.js) .narisuvana .tsvyat.data { transition-delay: 2.6s; }
+    :global(.js) .narisuvana .mete { animation: zashto-mete 2.2s 0.8s ease-in-out both; transform-origin: 128px 6px; }
+    :global(.js) .narisuvana .otlita { animation: zashto-otlita 1.5s calc(0.9s + var(--n) * 0.3s) ease-in both; }
+    :global(.js) svg:not(.narisuvana) .blyasak { opacity: 0; }
+    :global(.js) .narisuvana .blyasak { animation: zashto-blyasak 0.6s calc(2.7s + var(--n) * 0.18s) var(--ease) both; transform-box: fill-box; transform-origin: center; }
+    :global(.js) svg:not(.narisuvana) .mostra { rotate: 0deg; }
+    :global(.js) .narisuvana .mostra { animation: zashto-mostra 1.3s 0.8s cubic-bezier(0.3, 1.35, 0.5, 1) both; }
+  }
+  @keyframes zashto-rezhe { 0% { translate: 14px 0; } 16%, 50%, 84% { translate: -12px 0; } 33%, 67% { translate: 14px 0; } 100% { translate: -6px 0; } }
+  @keyframes zashto-pada { from { rotate: 0deg; translate: 0 0; } }
+  @keyframes zashto-otsvetyava { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+  @keyframes zashto-moliv { 0% { translate: -108px 34px; } 20% { translate: -84px -34px; } 40% { translate: -62px 34px; } 60% { translate: -40px -34px; } 80% { translate: -18px 34px; } 100% { translate: 0 0; } }
+  @keyframes zashto-vliza { from { opacity: 0; translate: 0 -9px; } to { opacity: 1; translate: 0 0; } }
+  @keyframes zashto-den { from { stroke-dashoffset: 1.05; } to { stroke-dashoffset: 0; } }
+  @keyframes zashto-mete { 0% { translate: -72px 0; rotate: 12deg; } 22% { translate: -52px 0; rotate: -10deg; } 44% { translate: -36px 0; rotate: 10deg; } 66% { translate: -16px 0; rotate: -9deg; } 100% { translate: 0 0; rotate: 0deg; } }
+  @keyframes zashto-otlita { 0% { opacity: 1; translate: 0 0; } 70% { opacity: 1; translate: 46px -5px; } 100% { opacity: 0; translate: 82px -16px; } }
+  @keyframes zashto-blyasak { from { opacity: 0; scale: 0.2; rotate: -40deg; } to { opacity: 1; scale: 1; rotate: 0deg; } }
+  @keyframes zashto-mostra { from { rotate: 0deg; } }
+</style>
