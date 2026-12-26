@@ -10,12 +10,13 @@ export async function sendInquiry(z: Zapitvane, { klyuch, ot, do: to }: Nastroyk
   const lines = [
     `Име: ${z.ime}`,
     `Телефон: ${z.telefon}`,
-    `Нужда: ${z.nuzhda}`,
+    `Имейл: ${z.imeyl}`,
+    z.nuzhda && `Нужда: ${z.nuzhda}`,
     z.proekt && `Харесан проект: ${z.proekt}`,
     z.skitsa && z.skitsa !== 'greshna' && z.skitsa.map((m, i, all) => `Скица${all.length > 1 ? ` ${i + 1}` : ''}: ${describeSketch(m)}`).join('\n'),
     // Смята се наново тук: браузърът праща само избора, не и цената
     site.tseni.pokazani && z.skitsa && z.skitsa !== 'greshna' && `Видяна цена на сайта: ${formatPrice(priceOf(z.skitsa))}`,
-    z.saobshtenie && `\n${z.saobshtenie}`,
+    `\n${z.saobshtenie}`,
   ].filter(Boolean);
   const attachments = z.snimka
     ? [{ filename: `snimka.${photoExtension(z.snimka)}`, content: Buffer.from(await z.snimka.arrayBuffer()).toString('base64') }]
@@ -27,7 +28,9 @@ export async function sendInquiry(z: Zapitvane, { klyuch, ot, do: to }: Nastroyk
     body: JSON.stringify({
       from: ot,
       to,
-      subject: `Запитване от сайта: ${z.nuzhda}, ${z.ime}`.replace(/[\r\n]+/g, ' '),
+      // „Отговор“ в пощата отива направо при клиента
+      reply_to: z.imeyl,
+      subject: `Запитване от сайта: ${[z.nuzhda, z.ime].filter(Boolean).join(', ')}`.replace(/[\r\n]+/g, ' '),
       text: lines.join('\n'),
       attachments,
     }),

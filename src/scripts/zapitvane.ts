@@ -39,6 +39,8 @@ function setup(form: HTMLFormElement): void {
   const control = (name: Pole) => form.elements.namedItem(name) as HTMLInputElement;
   let busy = false;
   let checked = false;
+  /** Полетата, на които вече се показва грешка: тези, които човекът е попълвал и напуснал */
+  const visited = new Set<Pole>();
   /** Проблем със снимката, който се вижда чак при изпращане. Стои на екрана до следващия опит или друга снимка. */
   let photoError = '';
 
@@ -57,7 +59,8 @@ function setup(form: HTMLFormElement): void {
   // При връщане назад браузърът възстановява отметката, без да съобщи
   addEventListener('pageshow', syncConsent);
 
-  const show = (errors: Greshki) => {
+  const show = (all: Greshki) => {
+    const errors = checked ? all : (Object.fromEntries(Object.entries(all).filter(([name]) => visited.has(name as Pole))) as Greshki);
     form.querySelectorAll<HTMLElement>('[data-greshka]').forEach((slot) => {
       const name = slot.dataset.greshka as Pole;
       slot.textContent = errors[name] ?? '';
@@ -92,12 +95,14 @@ function setup(form: HTMLFormElement): void {
   };
 
   const check = (data: FormData): Greshki => ({ ...validate(readForm(data)), ...(photoError && { snimka: photoError }) });
+  const refresh = () => show(check(new FormData(form)));
   const showFile = () => {
     photoError = '';
     const file = control('snimka').files?.[0];
     find('[data-fayl-ime]').textContent = file?.name ?? '';
     removePhoto.hidden = !file;
-    if (checked) show(check(new FormData(form)));
+    if (file) visited.add('snimka');
+    refresh();
   };
   control('snimka').addEventListener('change', showFile);
   removePhoto.addEventListener('click', () => {
@@ -106,7 +111,20 @@ function setup(form: HTMLFormElement): void {
     control('snimka').focus();
   });
 
-  form.addEventListener('input', () => { if (checked) show(check(new FormData(form))); });
+  form.addEventListener('input', refresh);
+
+  // Грешката излиза, щом човекът попълни полето и продължи нататък. Не докато пише и не за поле, което само е подминал.
+  // Чака пръста или мишката да се вдигнат: съобщението избутва полетата надолу и натискането би отишло на друго място
+  let pressing = false;
+  addEventListener('pointerdown', () => { pressing = true; }, true);
+  for (const end of ['pointerup', 'pointercancel']) addEventListener(end, () => { pressing = false; }, true);
+  const settle = () => { if (pressing) setTimeout(settle, 80); else refresh(); };
+  form.addEventListener('focusout', (event) => {
+    const field = event.target as HTMLInputElement;
+    if (!form.querySelector(`[data-greshka="${field.name}"]`) || field.type === 'file' || field.type === 'checkbox' || !field.value.trim() || visited.has(field.name as Pole)) return;
+    visited.add(field.name as Pole);
+    setTimeout(settle, 120);
+  });
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -156,8 +174,8 @@ function setup(form: HTMLFormElement): void {
     form.reset();
     syncConsent();
     checked = false;
+    visited.clear();
     showFile();
-    show({});
     done.hidden = true;
     form.hidden = false;
     control('ime').focus();

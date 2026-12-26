@@ -5,7 +5,7 @@ import Merka from './Merka.astro';
 import Otmetka from './Otmetka.astro';
 import { site } from '@/lib/site';
 import { konsultatsiya } from '@/data/obeshtaniya';
-import { LIMITS, NUZHDI } from '@/lib/zapitvane';
+import { LIMITS, MIN_MESSAGE, NUZHDI } from '@/lib/zapitvane';
 interface Props { zaglavie?: string; uvod?: string; nuzhda?: (typeof NUZHDI)[number]; proekt?: string; nivo?: 'h1' | 'h2'; chertezh?: 'zamervane' }
 const {
   zaglavie = 'Разкажете ни какво ви трябва',
@@ -52,22 +52,27 @@ const Podzaglavie = Zaglavie === 'h1' ? 'h2' : 'h3';
           <button type="button" data-mahni-proekt hidden aria-label="Махни избрания проект"><Ikona ime="zatvori" razmer="1.1rem" /></button>
         </p>
       )}
+      <div class="pole">
+        <label for="ime">Име</label>
+        <input id="ime" name="ime" type="text" autocomplete="name" maxlength={LIMITS.ime} required aria-describedby="ime-g" />
+        <p class="greshka" id="ime-g" data-greshka="ime"></p>
+      </div>
       <div class="dve">
-        <div class="pole">
-          <label for="ime">Име</label>
-          <input id="ime" name="ime" type="text" autocomplete="name" maxlength={LIMITS.ime} required aria-describedby="ime-g" />
-          <p class="greshka" id="ime-g" data-greshka="ime"></p>
-        </div>
         <div class="pole">
           <label for="telefon">Телефон</label>
           <input id="telefon" name="telefon" type="tel" inputmode="tel" autocomplete="tel" maxlength={LIMITS.telefon} required aria-describedby="telefon-g" />
           <p class="greshka" id="telefon-g" data-greshka="telefon"></p>
         </div>
+        <div class="pole">
+          <label for="imeyl">Имейл</label>
+          <input id="imeyl" name="imeyl" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength={LIMITS.imeyl} required aria-describedby="imeyl-g" />
+          <p class="greshka" id="imeyl-g" data-greshka="imeyl"></p>
+        </div>
       </div>
       <div class="pole">
-        <label for="nuzhda">Какво ви трябва</label>
+        <label for="nuzhda">Какво ви трябва <span>(по желание)</span></label>
         <div class="izbor">
-          <select id="nuzhda" name="nuzhda" required aria-describedby="nuzhda-g">
+          <select id="nuzhda" name="nuzhda" aria-describedby="nuzhda-g">
             <option value="">Изберете</option>
             {NUZHDI.map((n) => <option selected={n === nuzhda}>{n}</option>)}
           </select>
@@ -76,8 +81,8 @@ const Podzaglavie = Zaglavie === 'h1' ? 'h2' : 'h3';
         <p class="greshka" id="nuzhda-g" data-greshka="nuzhda"></p>
       </div>
       <div class="pole">
-        <label for="saobshtenie">Съобщение <span>(по желание)</span></label>
-        <textarea id="saobshtenie" name="saobshtenie" rows="4" maxlength={LIMITS.saobshtenie} aria-describedby="saobshtenie-p saobshtenie-g"></textarea>
+        <label for="saobshtenie">Съобщение</label>
+        <textarea id="saobshtenie" name="saobshtenie" rows="4" minlength={MIN_MESSAGE} maxlength={LIMITS.saobshtenie} required aria-describedby="saobshtenie-p saobshtenie-g"></textarea>
         <p class="podskazka" id="saobshtenie-p">Например: ъглова кухня, около 3 на 2 метра, котлонът остава.</p>
         <p class="greshka" id="saobshtenie-g" data-greshka="saobshtenie"></p>
       </div>
@@ -94,7 +99,7 @@ const Podzaglavie = Zaglavie === 'h1' ? 'h2' : 'h3';
         <p class="greshka" id="snimka-g" data-greshka="snimka"></p>
       </div>
       <div class="pole">
-        <label class="saglasie"><input type="checkbox" name="saglasie" value="da" required aria-describedby="saglasie-g" /><span>Съгласен/на съм D&amp;D Design да използва данните ми, за да ми се обади и да подготви оферта. Мога да се откажа по всяко време. <a href="/poveritelnost/" target="_blank">Как пазим данните</a></span></label>
+        <label class="saglasie"><input type="checkbox" name="saglasie" value="da" required aria-describedby="saglasie-g" /><span>Съгласен/на съм D&amp;D Design да използва данните ми, за да се свърже с мен и да подготви оферта. Мога да се откажа по всяко време. <a href="/poveritelnost/" target="_blank">Как пазим данните</a></span></label>
         <p class="greshka" id="saglasie-g" data-greshka="saglasie"></p>
       </div>
       <div class="kapan" aria-hidden="true">
@@ -169,7 +174,8 @@ const Podzaglavie = Zaglavie === 'h1' ? 'h2' : 'h3';
   .pod-butona > p { grid-area: 1 / 1; }
   .pod-butona > [hidden] { display: block !important; visibility: hidden; }
   .greshka { font-weight: 600; }
-  .greshka:not(:empty) { margin-top: 0.5rem; padding-left: 0.65rem; border-left: 4px solid var(--dab); }
+  .greshka:not(:empty) { display: flex; gap: 0.55rem; margin-top: 0.5rem; line-height: 1.4; }
+  .greshka:not(:empty)::before { content: '!'; flex: none; display: grid; place-items: center; width: 1.4rem; height: 1.4rem; border-radius: 50%; background: var(--oranzh); font-weight: 700; line-height: 1; }
   .saglasie { display: flex; gap: 0.75rem; align-items: flex-start; font-size: 1rem; line-height: 1.45; cursor: pointer; }
   .saglasie input { appearance: none; flex: none; display: grid; place-items: center; width: 1.4rem; height: 1.4rem; margin: 0.05rem 0 0; border: 1.5px solid var(--grafit); border-radius: 3px; background: var(--krem); cursor: pointer; }
   .saglasie input:checked { background: var(--grafit); }
