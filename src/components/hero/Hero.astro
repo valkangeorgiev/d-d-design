@@ -1,32 +1,50 @@
 ---
 import Ikona from '../Ikona.astro';
+import type { ImageMetadata } from 'astro';
 import { getImage } from 'astro:assets';
-import photo from '@/assets/hero/staya.jpg';
-import sketch from './staya.json';
-// Стаята се чертае при зареждането (zarezhdane.ts), при скрол моливът я оцветява (hero.ts), а на телефон кадърът минава през нея (plazgane.ts).
-// Чертежът и редът на молива се правят с `npm run hero` по снимката.
+import kitchenPhoto from '@/assets/hero/kuhnya-otpred.jpg';
+import roomPhoto from '@/assets/hero/staya.jpg';
+import kitchen from './kuhnya.json';
+import room from './staya.json';
+// Чертежът се рисува при зареждането (zarezhdane.ts), а при скрол моливът го оцветява (hero.ts).
+// На широк екран е цялата стая, а на изправен телефон е П-образна кухня, гледана отпред: тя се събира цяла в тесния кадър.
+// Чертежите и редът на молива се правят с `npm run hero` по снимките.
 
 const strokes = (html: string) => html.replace(/stroke-width="([\d.]+)"/g, 'style="--w:$1"');
-const { width, height } = photo;
-const large = await getImage({ src: photo, width: 1600, format: 'webp', quality: 80 });
-const small = await getImage({ src: photo, width: 960, format: 'webp', quality: 76 });
+const webp = (src: ImageMetadata, width: number, quality: number) => getImage({ src, width, format: 'webp', quality });
+const sceni = [
+  {
+    klas: 'shiroka', sketch: room, width: roomPhoto.width, height: roomPhoto.height, karta: '/hero/moliv-ot-kuhnyata.webp',
+    large: await webp(roomPhoto, 1600, 80), small: await webp(roomPhoto, 960, 76),
+    opisanie: 'Чертеж на стая с гардероб с ниша и пейка, ТВ секция с летви и рафтове и ъглова кухня',
+    imena: [['кухня', 22.5, 16.5], ['ТВ секция', 58, 16], ['гардероб', 85, 12]],
+  },
+  {
+    klas: 'visoka', sketch: kitchen, width: kitchen.width, height: kitchen.height, karta: '/hero/moliv-kuhnya-otpred.webp',
+    large: await webp(kitchenPhoto, 1400, 78), small: await webp(kitchenPhoto, 800, 76),
+    opisanie: 'Чертеж на П-образна кухня, гледана отпред: фурна по средата, мивка отдясно и висок шкаф отляво',
+    imena: [],
+  },
+] as const;
+const [wide, tall] = sceni;
+const VISOKO = '(max-width: 899.98px) and (orientation: portrait)';
 ---
 
-<section class="hero" data-hero data-staya data-karta="/hero/moliv-ot-kuhnyata.webp" data-snimka={large.src} data-snimka-malka={small.src}>
+<section class="hero" data-hero data-staya>
   <div class="pin">
     <div class="list" data-ramka>
-      <div class="stsena" style={`--ar:${width / height}`} data-stsena>
-        <svg class="skitsa" viewBox={`0 0 ${width} ${height}`} data-skitsa role="img" aria-label="Чертеж на стая с гардероб с ниша и пейка, ТВ секция с летви и рафтове и ъглова кухня">
-          <g set:html={strokes(sketch.base)} data-osnova />
-          <g class="detayli" set:html={strokes(sketch.detail)} data-detayli />
-        </svg>
-        <canvas data-platno aria-hidden="true"></canvas>
-        <p class="ime" style="left:22.5%;top:16.5%" aria-hidden="true">кухня</p>
-        <p class="ime" style="left:58%;top:16%" aria-hidden="true">ТВ секция</p>
-        <p class="ime" style="left:85%;top:12%" aria-hidden="true">гардероб</p>
-      </div>
+      {sceni.map((s) => (
+        <div class:list={['stsena', s.klas]} style={`--ar:${s.width / s.height}`} data-stsena data-karta={s.karta} data-snimka={s.large.src} data-snimka-malka={s.small.src}>
+          <svg class="skitsa" viewBox={`0 0 ${s.width} ${s.height}`} data-skitsa role="img" aria-label={s.opisanie}>
+            <g set:html={strokes(s.sketch.base)} data-osnova />
+            <g class="detayli" set:html={strokes(s.sketch.detail)} data-detayli />
+          </svg>
+          <canvas data-platno aria-hidden="true"></canvas>
+          {s.imena.map(([ime, x, y]) => <p class="ime" style={`left:${x}%;top:${y}%`} aria-hidden="true">{ime}</p>)}
+        </div>
+      ))}
       <p class="broyach" aria-hidden="true"><span data-broyach>0</span><small>%</small></p>
-      <p class="belezhka podkana" aria-hidden="true">Скролнете и стаята ще оживее <Ikona ime="strelka" razmer="1.5rem" /></p>
+      <p class="belezhka podkana" aria-hidden="true"><span>Скролнете и <span class="za-shiroko">стаята</span><span class="za-visoko">кухнята</span> ще оживее</span> <Ikona ime="strelka" razmer="1.5rem" /></p>
       <p class="belezhka vizualizatsiya">Визуализация</p>
     </div>
     <div class="tekst">
@@ -39,18 +57,20 @@ const small = await getImage({ src: photo, width: 960, format: 'webp', quality: 
     </div>
   </div>
 </section>
-{/* Без движение или без JavaScript: чертежът остава горе, а готовата стая стои веднага под него */}
+{/* Без движение или без JavaScript: чертежът остава горе, а готовите мебели стоят веднага под него */}
 <figure class="gotova-snimka obvivka">
-  <img src={large.src} srcset={`${small.src} 960w, ${large.src} 1600w`} sizes="(min-width: 1400px) 1300px, 92vw" width={width} height={height} loading="lazy" decoding="async" alt="Визуализация на същата стая: гардероб с дъбова ниша, ТВ секция с летви и бяла кухня с дъбов плот" />
+  <picture>
+    <source media={VISOKO} srcset={`${tall.small.src} 800w, ${tall.large.src} 1400w`} sizes="92vw" width={tall.width} height={tall.height} />
+    <img src={wide.large.src} srcset={`${wide.small.src} 960w, ${wide.large.src} 1600w`} sizes="(min-width: 1400px) 1300px, 92vw" width={wide.width} height={wide.height} loading="lazy" decoding="async" alt="Визуализация на същите мебели, готови: бяла кухня с рамки на вратичките и дъбов плот" />
+  </picture>
   <figcaption class="belezhka">Визуализация</figcaption>
 </figure>
 
 <script>
   import { startHero } from './hero';
   import { startLoader } from './zarezhdane';
-  import { startPan } from './plazgane';
   const root = document.querySelector<HTMLElement>('[data-staya]');
-  if (root) { startPan(root); startHero(root, startLoader(root)); }
+  if (root) startHero(root, startLoader(root));
 </script>
 
 <style>
@@ -59,8 +79,10 @@ const small = await getImage({ src: photo, width: 960, format: 'webp', quality: 
   /* Листът и текстът са еднакво широки. На нисък екран се стесняват заедно, за да се вижда цялата мебел и да остане въздух около текста */
   .pin { --lista: min(100% - 2 * var(--pole), var(--shirina), max(54rem, (100svh - var(--hedar) - 16.5rem) * 2.4)); --rab: calc((100% - var(--lista)) / 2); }
   .list { position: relative; flex: 1; min-height: 0; margin: clamp(0.4rem, 1svh, 0.75rem) var(--rab) 0; container-type: size; overflow: clip; }
-  /* Стаята покрива листа. Излишъкът отгоре и отдолу е таван и под, а отстрани кадърът се плъзга (plazgane.ts) */
+  /* Чертежът покрива листа. Излишъкът отгоре и отдолу е таван и под */
   .stsena { --w: max(100cqw, 100cqh * var(--ar)); position: absolute; left: 0; top: calc((100cqh - var(--w) / var(--ar)) * 0.2); width: var(--w); aspect-ratio: var(--ar); translate: calc((100cqw - var(--w)) * 0.6); }
+  .visoka { top: calc((100cqh - var(--w) / var(--ar)) * 0.5); translate: calc((100cqw - var(--w)) * 0.5); }
+  .visoka, .za-visoko { display: none; }
   .skitsa, canvas { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
   .skitsa { fill: none; stroke: var(--grafit); stroke-linecap: round; stroke-linejoin: round; --m: 1.25; }
   .skitsa :global(path) { stroke-width: calc(var(--w, 1) * var(--m) * 1px); }
@@ -119,9 +141,14 @@ const small = await getImage({ src: photo, width: 960, format: 'webp', quality: 
     .deystviya .buton::after { display: none; }
   }
   @media (max-width: 899.98px) and (prefers-reduced-motion: no-preference) {
-    :global(.js) .hero, .hero[data-aktiven] { height: 300svh; }
-    /* В свой слой: плъзгането само мести готовата картина, без да я рисува отново */
-    .stsena { will-change: translate; }
+    :global(.js) .hero, .hero[data-aktiven] { height: 200svh; }
+  }
+  /* Изправен телефон и таблет (същото условие е VISOKO горе) */
+  @media (max-width: 899.98px) and (orientation: portrait) {
+    .shiroka, .za-shiroko { display: none; }
+    .visoka { display: block; }
+    .za-visoko { display: inline; }
+    .visoka .skitsa { --m: 2.4; }
   }
   /* Легнал телефон */
   @media (max-width: 899.98px) and (orientation: landscape) {

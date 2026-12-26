@@ -1,9 +1,11 @@
 /**
- * Зареждане от 0 до 100: скицата на кухнята се чертае черта по черта толкова, колкото вече е дошло.
+ * Зареждане от 0 до 100: скицата се чертае черта по черта толкова, колкото вече е дошло.
  * Текстът, бутоните и менюто са на екрана от самото начало. Накрая до скицата идват бележките по нея.
  *
  * Класът zarezhda се слага в <head> на началната страница (index.astro), преди да се е показало каквото и да е.
  */
+import { shownScene } from './hero';
+
 /** Толкова трае рисуването, ако всичко е дошло веднага. */
 const DRAW_MS = 2800;
 /** Повече не държим никого: останалото се дозарежда, докато човек чете. */
@@ -20,10 +22,11 @@ export function startLoader(root: HTMLElement): ((part: number) => void) | undef
   const html = document.documentElement;
   if (!html.classList.contains('zarezhda')) return undefined;
   const counter = root.querySelector<HTMLElement>('[data-broyach]')!;
-  const paths = [...root.querySelectorAll<SVGPathElement>('[data-osnova] path')];
+  const scene = shownScene(root);
+  const paths = [...scene.querySelectorAll<SVGPathElement>('[data-osnova] path')];
 
   // Първите линии са стаята (излизат извън листа). Чертаят се успоредно с кухнята, за да тръгне тя веднага
-  const { width, height } = root.querySelector<SVGSVGElement>('[data-skitsa]')!.viewBox.baseVal;
+  const { width, height } = scene.querySelector<SVGSVGElement>('[data-skitsa]')!.viewBox.baseVal;
   const kitchenAt = Math.max(0, paths.findIndex((path) => {
     const box = path.getBBox();
     return box.x >= 0 && box.y >= 0 && box.x + box.width <= width && box.y + box.height <= height;

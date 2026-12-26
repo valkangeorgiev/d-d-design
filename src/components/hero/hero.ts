@@ -1,6 +1,6 @@
 import { clamp01, colourIn, context, loadImage, Mask, rasterise as toImage } from '@/lib/ozhivyavane';
 
-/** Началният екран: чертеж, който се дорисува, и молив, който го оцветява, докато стане истинската стая. */
+/** Началният екран: чертеж, който се дорисува, и молив, който го оцветява, докато мебелите станат истински. */
 const TIMING = {
   /** част от скрола, в която се дорисуват детайлите на чертежа */
   drawEnd: 0.26,
@@ -13,18 +13,23 @@ const FOLLOW = 0.18;
 /** Пуска браузъра да обработи скрол и докосване между тежките стъпки. */
 const breathe = () => new Promise((done) => setTimeout(done));
 
+/** Сцените са две: цялата стая и кухнята за изправен телефон. CSS показва само едната. */
+export const shownScene = (root: HTMLElement): HTMLElement => {
+  const scenes = [...root.querySelectorAll<HTMLElement>('[data-stsena]')];
+  return scenes.find((scene) => scene.clientWidth > 0) ?? scenes[0]!;
+};
+
 /** report получава каква част от началния екран е дошла (0–1); има го само докато върви зареждането. */
 export function startHero(root: HTMLElement, report?: (part: number) => void): void {
-  const scene = root.querySelector<HTMLElement>('[data-stsena]')!;
-  const svg = root.querySelector<SVGSVGElement>('[data-skitsa]')!;
-  const canvas = root.querySelector<HTMLCanvasElement>('[data-platno]')!;
-  const details = [...root.querySelectorAll<SVGPathElement>('[data-detayli] path')];
-  const out = canvas.getContext('2d');
+  const partsOf = (scene: HTMLElement) => {
+    const canvas = scene.querySelector<HTMLCanvasElement>('[data-platno]')!;
+    return { scene, svg: scene.querySelector<SVGSVGElement>('[data-skitsa]')!, canvas, out: canvas.getContext('2d')!, details: [...scene.querySelectorAll<SVGPathElement>('[data-detayli] path')] };
+  };
+  let { scene, svg, canvas, out, details } = partsOf(shownScene(root));
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   // Без платно няма анимация: страницата показва скицата и готовата снимка
   if (!out) { document.documentElement.classList.remove('js', 'zarezhda'); return; }
 
-  const aspect = scene.style.getPropertyValue('--ar');
   let photo: HTMLImageElement | undefined;
   let lines: HTMLImageElement | undefined;
   let mask: Mask | undefined;
@@ -50,8 +55,9 @@ export function startHero(root: HTMLElement, report?: (part: number) => void): v
     if (canvas.width !== w || canvas.height !== h) {
       canvas.width = w;
       canvas.height = h;
-      layer = context(w, h);
     }
+    // Отделно: при връщане към предишната сцена платното ѝ е с верния размер, а листът е от другата
+    if (layer.canvas.width !== w || layer.canvas.height !== h) layer = context(w, h);
     dirty = true;
   };
 
@@ -96,7 +102,18 @@ export function startHero(root: HTMLElement, report?: (part: number) => void): v
     raf = requestAnimationFrame(tick);
   };
   /** Без догонване: при отваряне, презареждане и завъртане. */
-  const jump = () => { measure(); readScroll(); shown = target; dirty = true; schedule(); refitSoon(); };
+  const jump = () => { changeScene(); measure(); readScroll(); shown = target; dirty = true; schedule(); refitSoon(); };
+
+  /** Телефонът се е завъртял: показва се другата сцена, със своя чертеж, снимка и карта. */
+  const changeScene = () => {
+    const next = shownScene(root);
+    if (next === scene) return;
+    ({ scene, svg, canvas, out, details } = partsOf(next));
+    photo = lines = mask = undefined;
+    sketchKey = '';
+    ready = requested = false;
+    if (document.readyState === 'complete') begin();
+  };
 
   /** За каква големина и дебелина е начертана скицата в момента */
   let sketchKey = '';
@@ -134,7 +151,10 @@ export function startHero(root: HTMLElement, report?: (part: number) => void): v
     if (!ready || calm.matches) return;
     if (smallPhoto && !isSmall()) {
       smallPhoto = false;
-      photo = await loadImage(root.dataset.snimka!).catch(() => photo);
+      const mine = scene;
+      const larger = await loadImage(scene.dataset.snimka!).catch(() => photo);
+      if (mine !== scene) return;
+      photo = larger;
       dirty = true;
       schedule();
     }
@@ -154,31 +174,37 @@ export function startHero(root: HTMLElement, report?: (part: number) => void): v
   const load = async () => {
     if (requested || calm.matches) return;
     requested = true;
+    const mine = scene;
     smallPhoto = isSmall();
     const [picture, mapImage] = await Promise.all([
-      loadImage((smallPhoto ? root.dataset.snimkaMalka : root.dataset.snimka)!).finally(arrive),
-      loadImage(root.dataset.karta!).finally(arrive),
+      loadImage((smallPhoto ? scene.dataset.snimkaMalka : scene.dataset.snimka)!).finally(arrive),
+      loadImage(scene.dataset.karta!).finally(arrive),
     ]);
     await breathe();
+    if (mine !== scene) return;
     mask = new Mask(mapImage);
     photo = picture;
     dirty = true;
     schedule();
     await breathe();
     await rasterise();
+    if (mine !== scene) return;
     ready = true;
     await refit(); // ако екранът се е завъртял междувременно
   };
 
+  const begin = () => {
+    const mine = scene;
+    load().catch(() => {
+      // Снимката не дойде: остава скицата, а при следващ скрол опитваме пак
+      if (mine === scene) requested = false;
+      report?.(1);
+    });
+  };
   const start = () => {
     if (calm.matches) return;
     root.toggleAttribute('data-aktiven', true);
     jump();
-    const begin = () => load().catch(() => {
-      // Снимката не дойде: остава скицата, а при следващ скрол опитваме пак
-      requested = false;
-      report?.(1);
-    });
     if (report) {
       document.fonts.ready.finally(arrive);
       if (document.readyState === 'complete') arrive();
@@ -192,7 +218,7 @@ export function startHero(root: HTMLElement, report?: (part: number) => void): v
     if (calm.matches) return;
     readScroll();
     schedule();
-    if (!photo && !requested && document.readyState === 'complete') load().catch(() => { requested = false; });
+    if (!photo && !requested && document.readyState === 'complete') begin();
   }, { passive: true });
   new ResizeObserver(() => { if (!calm.matches) jump(); }).observe(root);
   calm.addEventListener('change', () => {
@@ -201,8 +227,6 @@ export function startHero(root: HTMLElement, report?: (part: number) => void): v
       details.forEach((path) => path.style.removeProperty('stroke-dashoffset'));
       out.clearRect(0, 0, canvas.width, canvas.height);
       root.removeAttribute('style');
-      scene.removeAttribute('style');
-      scene.style.setProperty('--ar', aspect);
     } else start();
   });
   start();
