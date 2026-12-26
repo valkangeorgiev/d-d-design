@@ -45,6 +45,7 @@ const Podzaglavie = Zaglavie === 'h1' ? 'h2' : 'h3';
     <Merka posoka="visochina" class="do-formata" />
     <form method="post" action="/api/zapitvane/" enctype="multipart/form-data" data-zapitvane data-telefon={site.phone}>
       <slot name="skitsa" />
+      <p class="zadalzhitelni">Полетата със <b class="zv">*</b> са задължителни.</p>
       {proekt && (
         <p class="haresan" data-haresan>
           <span>Искате подобно на: <strong>{proekt}</strong></span>
@@ -53,18 +54,18 @@ const Podzaglavie = Zaglavie === 'h1' ? 'h2' : 'h3';
         </p>
       )}
       <div class="pole">
-        <label for="ime">Име</label>
+        <label for="ime">Име <b class="zv" aria-hidden="true">*</b></label>
         <input id="ime" name="ime" type="text" autocomplete="name" maxlength={LIMITS.ime} required aria-describedby="ime-g" />
         <p class="greshka" id="ime-g" data-greshka="ime"></p>
       </div>
       <div class="dve">
         <div class="pole">
-          <label for="telefon">Телефон</label>
+          <label for="telefon">Телефон <b class="zv" aria-hidden="true">*</b></label>
           <input id="telefon" name="telefon" type="tel" inputmode="tel" autocomplete="tel" maxlength={LIMITS.telefon} required aria-describedby="telefon-g" />
           <p class="greshka" id="telefon-g" data-greshka="telefon"></p>
         </div>
         <div class="pole">
-          <label for="imeyl">Имейл</label>
+          <label for="imeyl">Имейл <b class="zv" aria-hidden="true">*</b></label>
           <input id="imeyl" name="imeyl" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength={LIMITS.imeyl} required aria-describedby="imeyl-g" />
           <p class="greshka" id="imeyl-g" data-greshka="imeyl"></p>
         </div>
@@ -81,7 +82,7 @@ const Podzaglavie = Zaglavie === 'h1' ? 'h2' : 'h3';
         <p class="greshka" id="nuzhda-g" data-greshka="nuzhda"></p>
       </div>
       <div class="pole">
-        <label for="saobshtenie">Съобщение</label>
+        <label for="saobshtenie">Съобщение <b class="zv" aria-hidden="true">*</b></label>
         <textarea id="saobshtenie" name="saobshtenie" rows="4" minlength={MIN_MESSAGE} maxlength={LIMITS.saobshtenie} required aria-describedby="saobshtenie-p saobshtenie-g"></textarea>
         <p class="podskazka" id="saobshtenie-p">Например: ъглова кухня, около 3 на 2 метра, котлонът остава.</p>
         <p class="greshka" id="saobshtenie-g" data-greshka="saobshtenie"></p>
@@ -99,7 +100,7 @@ const Podzaglavie = Zaglavie === 'h1' ? 'h2' : 'h3';
         <p class="greshka" id="snimka-g" data-greshka="snimka"></p>
       </div>
       <div class="pole">
-        <label class="saglasie"><input type="checkbox" name="saglasie" value="da" required aria-describedby="saglasie-g" /><span>Съгласен/на съм D&amp;D Design да използва данните ми, за да се свърже с мен и да подготви оферта. Мога да се откажа по всяко време. <a href="/poveritelnost/" target="_blank">Как пазим данните</a></span></label>
+        <label class="saglasie"><input type="checkbox" name="saglasie" value="da" required aria-describedby="saglasie-g" /><span>Съгласен/на съм D&amp;D Design да използва данните ми, за да се свърже с мен и да подготви оферта. Мога да се откажа по всяко време. <a href="/poveritelnost/" target="_blank">Как пазим данните</a> <b class="zv" aria-hidden="true">*</b></span></label>
         <p class="greshka" id="saglasie-g" data-greshka="saglasie"></p>
       </div>
       <div class="kapan" aria-hidden="true">
@@ -153,6 +154,7 @@ const Podzaglavie = Zaglavie === 'h1' ? 'h2' : 'h3';
   .dve { display: grid; grid-template-columns: 1fr 1fr; gap: 1.15rem; align-items: start; }
   .pole label:not(.saglasie) { display: block; margin-bottom: 0.4rem; font-weight: 600; }
   .pole label > span { font-weight: 400; }
+  .zv { font-weight: 700; }
   .pole > input:not([type='file']), select, textarea { width: 100%; min-height: 3.1rem; padding: 0.65rem 0.85rem; border: 1.5px solid color-mix(in srgb, var(--grafit) 70%, transparent); border-radius: 3px; background: var(--krem); }
   textarea { display: block; resize: vertical; }
   select { appearance: none; padding-right: 2.6rem; }
