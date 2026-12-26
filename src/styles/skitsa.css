@@ -1,4 +1,4 @@
-/* Чертежът на мебелите: в „Начертайте мебелите си“, във формуляра и на началната страница */
+/* Чертежът на мебелите: в „Начертайте своите мебели“, във формуляра и на началната страница */
 [data-parcheta] { fill: var(--krem); stroke: var(--grafit); stroke-width: calc(var(--ed) * 0.3); stroke-linejoin: round; stroke-linecap: round; }
 [data-parcheta] .linii { fill: none; }
 [data-parcheta] .merka-l { stroke: var(--dab); }

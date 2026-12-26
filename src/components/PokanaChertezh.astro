@@ -31,7 +31,7 @@ const vednaga = 'Цената се смята веднага, без да ост
 <section class:list={['pokana', edna ? 'karta edna' : 'nyakolko']} aria-labelledby="pokana-chertezh">
   {!edna && (
     <div>
-      <h2 id="pokana-chertezh">Начертайте мебелите си{pokazani && <>{' '}<span>и вижте цена</span></>}</h2>
+      <h2 id="pokana-chertezh">Начертайте своите мебели{pokazani && <>{' '}<span>и вижте цена</span></>}</h2>
       <p>{pokazani ? `Изберете мебел и сложете вашите размери и материали. ${vednaga}` : 'Изберете мебел, задайте форма, размери и цветове и ни изпратете скицата.'} {pokazani && primerni && <Etiket>Примерни цени</Etiket>}</p>
     </div>
   )}

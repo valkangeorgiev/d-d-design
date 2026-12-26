@@ -1,5 +1,5 @@
 ---
-/** Началото на „Начертайте мебелите си“: избира се мебел, а чертежът с цената е на нейната страница (Nachertayte.astro). */
+/** Началото на „Начертайте своите мебели“: избира се мебел, а чертежът с цената е на нейната страница (Nachertayte.astro). */
 import { KATEGORII, type Kategoriya } from '@/data/kategorii';
 import { kategoriiTekst } from '@/data/kategorii-tekst';
 import { site } from '@/lib/site';
@@ -18,7 +18,7 @@ const izbor = (Object.keys(KATEGORII) as Kategoriya[]).map((id) => {
 
 <section class="sektsiya cherta" id="nachertayte">
   <div class="obvivka">
-    <h2>Начертайте мебелите си</h2>
+    <h2>Начертайте своите мебели</h2>
     <p class="uvod">{pokazani ? 'Изберете какво ви трябва, задайте размерите и вижте веднага колко би струвало.' : 'Изберете какво ви трябва, задайте размерите и ни изпратете скицата.'} {pokazani && primerni && <Etiket>Примерни цени</Etiket>}</p>
     <ul>
       {izbor.map((m) => (

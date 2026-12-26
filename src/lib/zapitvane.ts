@@ -33,7 +33,7 @@ export interface Zapitvane {
   nuzhda: string;
   saobshtenie: string;
   proekt: string;
-  /** Скицата от „Начертайте кухнята си“; null, когато няма, и 'greshna', когато записът не е наш */
+  /** Скицата от „Начертайте своята кухня“; null, когато няма, и 'greshna', когато записът не е наш */
   skitsa: Skitsa[] | 'greshna' | null;
   saglasie: boolean;
   snimka: File | null;

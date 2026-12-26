@@ -44,7 +44,7 @@ export const site = {
   /** Празно, докато срокът за обаждане не е потвърден */
   callback: visible(firma.obazhdane),
   brands: firma.ploskosti.map((v) => ({ name: visible(v), sample: isSample(v) })).filter((b) => b.name !== null),
-  /** Цените в „Начертайте мебелите си“: примерните са само за демото */
+  /** Цените в „Начертайте своите мебели“: примерните са само за демото */
   tseni: { pokazani: firma.demo || !PRIMERNI, primerni: PRIMERNI },
   /** Град и работно време на един ред */
   kadeIKoga: [city, hours].filter(Boolean).join(', '),

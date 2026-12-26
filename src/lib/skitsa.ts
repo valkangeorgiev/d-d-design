@@ -2,7 +2,7 @@ import type { Kategoriya } from '@/data/kategorii';
 import { DOBAVKI, MATERIAL_OT, PLOSKOSTI, type Dobavka } from '@/data/tseni';
 
 /**
- * Скицата от „Начертайте мебелите си“: какво може да се избере, как се записва и как се описва с думи.
+ * Скицата от „Начертайте своите мебели“: какво може да се избере, как се записва и как се описва с думи.
  * Ползва се от чертежа, от формуляра и от сървъра. Рисуването е в skitsaChertezh.ts, а сметката в tsena.ts.
  */
 export interface Stena { ime: string; min: number; max: number; nachalo: number }

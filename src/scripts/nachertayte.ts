@@ -1,4 +1,4 @@
-/** „Начертайте мебелите си“: изборът отдясно променя чертежа и цената, а бутонът го слага във формуляра. */
+/** „Начертайте своите мебели“: изборът отдясно променя чертежа и цената, а бутонът го слага във формуляра. */
 import { DOBAVKI, MATERIAL_OT, PLOSKOSTI, type Dobavka } from '@/data/tseni';
 import { DESENI, describeSize, describeSketch, extrasOf, FORMI, formsOf, initialSketch, MEBELI, NAY_MNOGO, PARVA_FORMA, parseSketch, serializeSketch, STAYA, wallsOf, zonesOf, type Desen, type Forma, type Skitsa, type VidMebel } from '@/lib/skitsa';
 import { countPieces, drawSketch } from '@/lib/skitsaChertezh';
